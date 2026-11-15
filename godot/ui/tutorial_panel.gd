@@ -24,7 +24,7 @@ func _init() -> void:
 	_count = UiKit.label("", "Muted")
 	_count.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	head.add_child(_count)
-	head.add_child(UiKit.button("Skip tutorial", func() -> void:
+	head.add_child(UiKit.button("Skip tutorial (hold Alt + click)", func() -> void:
 		if tut != null: tut.skip()
 		if on_skip.is_valid(): on_skip.call()))
 	_text = UiKit.label("", "", true)
