@@ -50,7 +50,8 @@ static func intents(raw: Dictionary) -> Dictionary:
 		if key in ["move_x","move_z","fly_pitch"]:
 			var value: Variant = raw.get(key,0)
 			out[key] = clampf(float(value),-1,1) if (value is int or value is float) and is_finite(float(value)) else 0.0
-		else: out[key] = raw.get(key,false) is bool and bool(raw.get(key,false))
+		elif raw.has(key): out[key] = raw[key] is bool and bool(raw[key])
+		else: out[key] = bool(out[key])   # missing: the solo default (sprint on, every press off)
 	return out
 static func endpoint_valid(url: String) -> bool:
 	return (url.begins_with("wss://") and url.length()>6 or url.begins_with("ws://") and url.length()>5) and "@" not in url and " " not in url and "\n" not in url

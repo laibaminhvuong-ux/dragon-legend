@@ -70,8 +70,7 @@ func _update_friends(rows: Array) -> void:
 		if not seen.has(id): friends[id].fighter.dispose(); friends.erase(id)
 func step(dt: float) -> void:
 	var it: Dictionary = intents() if not is_frozen() else CoopCodec.intents({})
-	for key: String in it:
-		inputs_pending[key] = bool(inputs_pending.get(key,false)) or bool(it[key]) if key in CoopRoom.EDGE else it[key]
+	CoopRoom.latch(inputs_pending,it)
 	send_clock += dt
 	if send_clock>=1.0/30:
 		connection.inputs(inputs_pending); inputs_pending.clear(); send_clock = 0

@@ -400,21 +400,13 @@ static func apply(zone: RuleZone, root: Node3D, built: Array) -> void:
 	for it: Array in built:
 		var g: Node3D = it[0]
 		var l: Dictionary = it[1]
-		var built_cs := build(g)
-		var cs: Array = built_cs[0]
-		g.remove_meta("pieces")   # the recorded pieces are only needed here
-		var near: Array = []
-		var reach := 0.0
-		for c: Dictionary in cs:
-			reach = maxf(reach, Vector2(float(c.x) - g.position.x, float(c.z) - g.position.z).length() + float(c.get("radius", Vector2(c.get("hw", 0), c.get("hd", 0)).length())))
-		for pt: Dictionary in points:
-			if Vector2(pt.p.x - g.position.x, pt.p.z - g.position.z).length() < reach + CLEAR:
-				near.append(pt)
+		var res := _result(zone, g, points)
+		var cs: Array = res[0]
 		if fresh:
-			for sf: Dictionary in built_cs[1]:
+			for sf: Dictionary in res[1]:
 				zone.add_surface(sf)
-		g.set_meta("surfaces", built_cs[1].size())
-		g.set_meta("carved", carve(cs, near, g.position.y, zone))
+		g.set_meta("surfaces", res[1].size())
+		g.set_meta("carved", res[2])
 		g.set_meta("colliders", cs)
 		if cs.is_empty():
 			if l.get("collide") != null:
@@ -424,6 +416,61 @@ static func apply(zone: RuleZone, root: Node3D, built: Array) -> void:
 		if fresh:
 			_drop_legacy(props, l)
 			for c: Dictionary in cs:
+				props._add(c)
+	props.set_meta("landmark_collision", true)
+
+## One built landmark's [colliders (protected points carved out), stand-on surfaces, carved count].
+static func _result(zone: RuleZone, g: Node3D, points: Array) -> Array:
+	var built_cs := build(g)
+	var cs: Array = built_cs[0]
+	g.remove_meta("pieces")   # the recorded pieces are only needed here
+	var near: Array = []
+	var reach := 0.0
+	for c: Dictionary in cs:
+		reach = maxf(reach, Vector2(float(c.x) - g.position.x, float(c.z) - g.position.z).length() + float(c.get("radius", Vector2(c.get("hw", 0), c.get("hd", 0)).length())))
+	for pt: Dictionary in points:
+		if Vector2(pt.p.x - g.position.x, pt.p.z - g.position.z).length() < reach + CLEAR:
+			near.append(pt)
+	var carved := carve(cs, near, g.position.y, zone)
+	return [cs, built_cs[1], carved]
+
+## Co-op task F (2026-11-15): the same landmark colliders and stand-on surfaces WITHOUT a world view. A co-op room
+## (host / headless process) simulates every member on rule zones that no view ever built, so fighters walked
+## through buildings on the host and the host's positions overrode the client's own collision. Builds each
+## landmark's pieces once per zone (no renderer needed: ~0.2 s for all of Earth), caches the result per zone id
+## and re-applies it to any later zone object of the same id. Once per PropSet, like apply (a view building
+## afterwards adds only its StaticBody3D nodes, no second set of rule colliders).
+static var _ensured: Dictionary = {}   # zone id + landmark hash -> [[landmark index, colliders, surfaces], ...]
+static func ensure(zone: RuleZone) -> void:
+	var props: RefCounted = zone.props()
+	if props.has_meta("landmark_collision"):
+		return
+	var key := "%s:%d" % [zone.id, hash(str(zone.landmarks))]
+	_lock.lock()
+	var rows: Variant = _ensured.get(key)
+	_lock.unlock()
+	if rows == null:
+		var list: Array = []
+		var points := protected_points(zone)
+		for i in zone.landmarks.size():
+			var l: Dictionary = zone.landmarks[i]
+			if str(l.type) == "town" or not WorldLandmarks.has_builder(str(l.type)):
+				continue   # towns: RuleTown walls/floors are rule colliders already
+			var g := WorldLandmarks.build_one(zone, l)
+			var res := _result(zone, g, points)
+			g.free()
+			list.append([i, res[0], res[1]])
+		rows = list
+		_lock.lock()
+		_ensured[key] = rows
+		_lock.unlock()
+	for row: Array in rows:
+		var l: Dictionary = zone.landmarks[int(row[0])]
+		for sf: Dictionary in row[2]:
+			zone.add_surface(sf)
+		if not (row[1] as Array).is_empty():
+			_drop_legacy(props, l)
+			for c: Dictionary in row[1]:
 				props._add(c)
 	props.set_meta("landmark_collision", true)
 

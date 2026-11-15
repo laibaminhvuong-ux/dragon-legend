@@ -348,6 +348,11 @@ func props() -> RefCounted:
 		_props = PropSet.new(self)
 	return _props
 
+## Landmark colliders + stand-on surfaces without building a world view (co-op rooms on the host; once per PropSet,
+## cached per zone id). See LandmarkCollision.ensure.
+func ensure_landmark_collision() -> void:
+	load("res://world/landmark_collision.gd").ensure(self)
+
 ## Does a fighter-sized disc (margin m) at (x, z) touch the collider (a circle {x,z,radius} or an oriented box {x,z,rot,hw,hd})?
 static func _overlaps(c: Dictionary,x: float,z: float,m: float) -> bool:
 	var dx: float = x-c.x

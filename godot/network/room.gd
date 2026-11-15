@@ -1,7 +1,21 @@
 class_name CoopRoom
 extends RefCounted
 const LIMIT := 8
-const EDGE := ["jump","dash","flight","melee","ki_blast","transform","kaioken","lock_on","interact"]
+## One-step presses: latched by the client until sent (30 Hz) and by the room until one server step used them.
+## "boost" is Q while flying (play.gd intents); without it here the rocket boost toggled on and off again on the
+## server (two 60 Hz steps per 30 Hz packet) and half the client's presses were overwritten (co-op task F).
+const EDGE := ["jump","dash","boost","flight","melee","ki_blast","transform","kaioken","lock_on","interact"]
+## A member's game with the same landmark colliders/surfaces a world view gives solo play (none is built here).
+static func member_game(slot: Dictionary,sink: Object,identity: String) -> RuleGame:
+	var game := RuleGame.new(-1,slot,sink)
+	game.player.id = "friend:"+identity.left(12)
+	game.zone.ensure_landmark_collision()
+	return game
+## Client side (CoopPlaySession.step, 60 Hz): fold one frame's intents into the packet sent at 30 Hz. Presses
+## (EDGE) stay set until sent; holds and axes take the latest frame.
+static func latch(pending: Dictionary,it: Dictionary) -> void:
+	for key: String in it:
+		pending[key] = (bool(pending.get(key,false)) or bool(it[key])) if key in EDGE else it[key]
 var saved: Dictionary
 var members: Dictionary = {}
 var worlds: Dictionary = {}
@@ -64,8 +78,7 @@ func add(identity: String,name: String,fighter_slot: Dictionary) -> Dictionary:
 	saved.members[identity] = {"name":name.left(24),"slot":imported}
 	var profile: Dictionary = saved.members[identity]
 	var sink := Sink.new(self,identity)
-	var game := RuleGame.new(-1,RuleSchema.new().normalize(profile.slot),sink)
-	game.player.id = "friend:"+identity.left(12)
+	var game := member_game(RuleSchema.new().normalize(profile.slot),sink,identity)
 	var story := RuleStory.new(game,sink)
 	var party_story := PartyStory.new(self,identity)
 	members[identity] = {"game":game,"story":story,"sink":sink,"party":party_story,"name":profile.name,"input":CoopCodec.intents({}),"events":[],"active":false,"sequence":-1,"zeniRevision":0,"nextZeniAt":0.0}
@@ -231,13 +244,23 @@ func step(dt: float) -> void:
 			var target: String = m.travel
 			m.erase("travel")
 			if RuleTables.table("zones").has(target):
-				var slot: Dictionary = m.game.to_save()
-				slot.zone = target; slot.position = null
-				m.game = RuleGame.new(-1,slot,m.sink)
-				m.game.player.id = "friend:"+id.left(12)
-				m.story = RuleStory.new(m.game,m.sink)
-				attach(id)
+				travel_member(id,target)
 	if rift_run!=null and rift_run.active():rift_run.update(dt)
+## Same as solo PlaySession.travel: an area on the same planet map is a flight to its spawn (no new map); else the
+## new map loads where to_save() puts you (leaving a building: outside its door, facing away; was always the spawn).
+func travel_member(id: String,target: String) -> void:
+	var m: Dictionary = members[id]
+	var g: RuleGame = m.game
+	if g.zone is RulePlanet and g.zone.has_region(target):
+		var sp: Dictionary = g.zone.region_spawn(target)
+		g.player.pos = Vector3(sp.x,g.zone.height_at(sp.x,sp.z)+0.2,sp.z)
+		g.player.vel = Vector3.ZERO
+		g.slot.zone = target
+		return
+	g.leaving_to = target
+	m.game = member_game(g.to_save().duplicate(true),m.sink,id)
+	m.story = RuleStory.new(m.game,m.sink)
+	attach(id)
 func snapshot(identity: String) -> Dictionary:
 	var m: Dictionary = members[identity]
 	var g: RuleGame = m.game
@@ -284,8 +307,7 @@ func _rift_rebuild(zone_id: String,pending: String="") -> void:
 		slot.zone=zone_id;slot.position=null
 		if pending!="":slot.rift.pending=pending
 		else:slot.rift.erase("pending")
-		m.game=RuleGame.new(-1,slot,m.sink)
-		m.game.player.id="friend:"+id.left(12)
+		m.game=member_game(slot,m.sink,id)
 		m.story=RuleStory.new(m.game,m.sink)
 	# One clean authoritative mission world; old maps keep their own saved ambient state.
 	var first: RuleGame=members.values()[0].game
