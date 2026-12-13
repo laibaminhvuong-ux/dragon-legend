@@ -16,3 +16,6 @@ All feature work done and tests green (469/469), but a severe fps regression blo
 
 ## 2026-12-13 ~10:00
 0.0.9 work committed (385b591) and installed on the user's PC. Open: measure fps on an idle GPU (close Roblox first); user to playtest; later: distinctiveness redesign and release (both need the user's go-ahead).
+
+## 2026-12-13 afternoon
+0.0.9 (c173303) installed; all 6 local saves hold the Winter Festival items. Now running: TASK G guild hall + event map, TASK R continuous Rift story, TASK C skippable cutscenes (briefs in .agent-handoff/briefs/). Then: full suite, commit, back up save, install, report. No push/release.
