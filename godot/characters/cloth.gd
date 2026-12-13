@@ -24,8 +24,9 @@ static func params(parts: Dictionary, look: Dictionary) -> Dictionary:
 		sleeve = 0.0
 	elif parts.get("sleeves", false):
 		sleeve = BodyRegions.WRIST_X
-	var boots := float(look.get("boots", parts.get("boots", 1.0)))
-	if look.get("shading", "") != "cel" or OS.get_environment("DL_CLOTH") == "0":   # cloth only on cel-styled fighters (dev: DL_CLOTH=0 turns it off)
+	# barefoot outfits (shoes = skin, e.g. FrostBody) keep their feet; everyone else wears toe-less boots
+	var boots := float(look.get("boots", parts.get("boots", 0.0 if int(parts.get("shoes", 0)) == Outfits.SKIN else 1.0)))
+	if not Fighter.cel_for(look) or OS.get_environment("DL_CLOTH") == "0":   # cloth comes with the anime look (dev: DL_CLOTH=0 turns it off)
 		amount = 0.0; boots = 0.0
 	return {"amount": clampf(amount, 0.0, 1.5), "sleeve": sleeve, "boots": boots, "boot_top": boot_top(boots)}
 

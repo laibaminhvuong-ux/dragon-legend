@@ -585,13 +585,21 @@ export function applyGodotAdditions(tables) {
     kefla: 'kafla', paragus: 'paragos', gamma1: 'gama', gamma2: 'gama', moro: 'morro', black_frieza: 'frigor', super_buu: 'boo_kid',
     raditz: 'gokan', cabba: 'tronks'};
   for (const [id, physique] of Object.entries(physiques)) if (characters[id]?.look) characters[id].look.physique = physique;
-  // Cel-shaded cloth style (user request 2026-11-10): Gokan only until the custom model arrives
+  // Cel-shaded cloth style (user request 2026-11-10); since 2026-12-13 it is every character's default (Fighter.cel_for)
   if (characters.goku?.look) characters.goku.look.shading = 'cel';
+  // Elders (2026-12-13): look.age 'elder' = age lines, grey brows, thinner body, slight hunch (Fighter, BodySculpt, AnimController)
+  for (const id of ['roshi', 'dr_brief', 'moori', 'guru', 'yardrat_elder', 'elder_kai', 'baba', 'grandpa_gohan']) if (characters[id]?.look) characters[id].look.age = 'elder';
   // Female fighters (user request 2026-11-04): two new hair styles for the races with hair
   for (const id of ['Long', 'Bun']) if (!appearance.HAIR_STYLES.some(h => h.id === id)) appearance.HAIR_STYLES.push({id, name: id});
   for (const r of ['Saiyan', 'HalfSaiyan', 'Human']) for (const id of ['Ponytail', 'Long', 'Bun']) if (!races[r].hairStyles.includes(id)) races[r].hairStyles.push(id);
+  // Original starter look (user request 2026-12-13: not the hero's gi in character creation): the Wayfarer Jacket
+  // (characters/outfits.gd) is the first starter for every race; four more outfit colours (append-only, saves keep
+  // their tint index). Per-race defaults (hair, colours) live in rules/schema.gd STARTER.
+  const outfits = {Wayfarer: {id: 'Wayfarer', name: 'Wayfarer Jacket', starter: true, races: null, unlock: 'starter', price: 0}, ...structuredClone(tables.outfits)};
+  const outfit_order = ['Wayfarer', ...tables.outfit_order.filter(id => id !== 'Wayfarer')];
+  for (const c of [0x1e7f7a, 0x7a2335, 0x5f6b2e, 0x405468]) if (!appearance.TINTS.includes(c)) appearance.TINTS.push(c);   // teal, maroon, olive, slate
   // Origins looks (Claude, 2026-11-05): each childhood character gets its own silhouette, colours and costume.
-  // tint: 0 orange 1 blue 2 purple 3 black 4 white 5 red 6 green; hairColor: 0 black 1 brown 2 lilac 3 blond 4 red 5 white
+  // tint: 0 orange 1 blue 2 purple 3 black 4 white 5 red 6 green (7 teal 8 maroon 9 olive 10 slate); hairColor: 0 black 1 brown 2 lilac 3 blond 4 red 5 white
   const origins = {
     goku_kid: [{race: 'Saiyan', age: 'child', build: 'Average', hair: 'Spiky', outfit: 'TurtleGi', outfitTint: 1, costume: 'powerpole'}, 0.62],
     krillin_kid: [{race: 'Human', age: 'child', build: 'Average', hair: 'None', outfit: 'TurtleGi', outfitTint: 0}, 0.6],
@@ -970,6 +978,37 @@ export function applyGodotAdditions(tables) {
       characters[id].look = look.outfit ? {...base, ...look} : {...characters[id].look, ...look};
     }
   }
+  // Palette / material / silhouette pass (character audit task 3, 2026-12-13). Look fields: outfits.gd header; clothRough /
+  // plateRough = shader roughness (cloth default 0.88 or the outfit's own, plate 0.42). Only generic and original
+  // characters: canon-based ones keep their shapes. Builds beyond the muscular mannequin via look.sculpt (BodySculpt keys).
+  {
+    const HEAVY = {chest: 0.95, upper_arm: 0.9, forearm: 0.94, belly: 0.07, waist: 1.3, hips: 1.12, soft: 0.012, neck: 1.05, thigh: 1.04};
+    const WIRY = {shoulders: 0.94, chest: 0.88, upper_arm: 0.84, forearm: 0.9, thigh: 0.9, calf: 0.9, waist: 0.92, neck: 0.92};
+    const OLDER = {neck: 0.9, shoulders: 0.92, chest: 0.9, belly: 0.025, upper_arm: 0.86, forearm: 0.9, thigh: 0.9, calf: 0.88};
+    const pass = {
+      // Farmer and Training Guide wore the same blue (and the guide the hero's gi): sage work shirt vs off-white coach's gi
+      farmer: {outfit: 'CraneGi', outfitRgb: 0x7a8a4e, outfitRgb2: 0xb08a4a, outfitParts: {pants: 0x5a4632, shoes: 0x3a2a1e, sleeves: true},
+        hat: 'bandana', hatRgb: 0xb8442a, costume: ['suspenders'], moustache: 'bushy', clothRough: 0.95, sculpt: HEAVY},
+      training_guide: {outfit: 'CraneGi', build: 'Slim', outfitRgb: 0xe8e4d8, outfitRgb2: 0x2a7a6a, outfitParts: {pants: 0x3a4a5a, shoes: 0x2a2a2e},
+        hat: 'headband', hatRgb: 0x2a7a6a, sculpt: WIRY},
+      // Announcer vs Majenta (same jacket cut): burgundy suit jacket over a white shirt vs Majenta's magenta with dark trousers
+      announcer: {build: 'Tall', outfitRgb: 0x6a2236, outfitParts: {pants: 0x22222a, shoes: 0x141418, laces: 0x141418, undershirt: 0xf2f0ea}, clothRough: 0.6, sculpt: WIRY},
+      magenta: {outfitParts: {pants: 0x5a1a40, shoes: 0x1a1a1e, undershirt: 0x1a1a1e}},
+      // Archivist Tem vs Vael (both blue robes, black belts): teal scholar with parchment and brass vs midnight and clock brass
+      archivist_tem: {outfitRgb: 0x1e5a5a, outfitRgb2: 0xe8dcb8, outfitParts: {pants: 0x2a3a3a, shoes: 0x4a3426, collar: 0xb8963a},
+        glasses: 'square', glassesRgb: 0xb8963a, neckwear: 'scarf', neckRgb: 0xe8dcb8, clothRough: 0.8, sculpt: OLDER},
+      vael: {outfitRgb: 0x2a2e48, outfitRgb2: 0xc8a24a, outfitParts: {pants: 0x1a1c2a, shoes: 0x1a1c2a, collar: 0xc8a24a}, clothRough: 0.55},
+      nyxara: {outfitRgb2: 0x9a8ad8, outfitParts: {shoes: 0x1a1428}, clothRough: 0.6},
+      zero_origin: {outfitRgb2: 0xbfa878, outfitParts: {shoes: 0xd8cfb8}, clothRough: 0.7},
+      // Warden Morrigath: aged bone plate with a dull finish (no glare), charcoal suit, rust trim
+      morrigath: {outfitParts: {top: 0x34303a, pants: 0x34303a, shoes: 0x2a2a2e, plate: 0xbcb4a6, trim: 0x6a2a2a}, plateRough: 0.72},
+    };
+    for (const [id, look] of Object.entries(pass)) {
+      if (!characters[id]?.look) continue;
+      const {outfitParts: _drop, ...base} = characters[id].look;
+      characters[id].look = look.outfit ? {...base, ...look} : {...characters[id].look, ...look};
+    }
+  }
   const mastery_evolutions = structuredClone(tables.mastery_evolutions);
   const playerForms = playerFormLines(forms, races, quests, mastery_evolutions, form_looks);
   // Every character's own face (FaceShape): seeded by the character id, so identical looks still differ
@@ -980,7 +1019,7 @@ export function applyGodotAdditions(tables) {
     ['muscle_tower', 650, 1290, 160], ['baaba_palace', -1320, 650, 150], ['korrin_tower', -550, 900, 150], ['piccor_castle', 920, -800, 170],
     ['tournament_island', -150, -575, 150]]) world.planets.earth.regions.push({zone, x, z, radius, blend: 80});
   return {
-    ...tables, zones, npcs, quests, characters, appearance, races, form_looks, forms, mastery_evolutions, zone_order: zoneOrder, planets: world.planets,
+    ...tables, zones, npcs, quests, characters, appearance, races, outfits, outfit_order, form_looks, forms, mastery_evolutions, zone_order: zoneOrder, planets: world.planets,
     fighting_styles, schema:{...tables.schema, version:Math.max(7,tables.schema.version), slots:10},
     skill_presentation: skillPresentation(tables.moves,tables.combat.starterMove),
     godot_additions: {zones: [...new Set(changed)].sort(), forms: playerForms,

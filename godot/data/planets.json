@@ -16,7 +16,16 @@
       "scale": 260,
       "northFrom": 600,
       "northTo": 1300,
-      "lift": 20
+      "lift": 20,
+      "snow": [
+        {
+          "x": -550,
+          "z": 1350,
+          "r": 700,
+          "edge": 160,
+          "slope": 0.3
+        }
+      ]
     },
     "sea": {
       "level": 0,

@@ -192,6 +192,7 @@
       "outfit": "CraneGi",
       "outfitTint": 6,
       "physique": "roshu",
+      "age": "elder",
       "moustache": "bushy",
       "beard": "long",
       "glasses": "sunglasses",
@@ -251,6 +252,7 @@
       "build": "Short",
       "outfit": "CapsuleCorp",
       "outfitTint": 4,
+      "age": "elder",
       "hairRgb": 12103880,
       "moustache": "bushy",
       "glasses": "round",
@@ -337,6 +339,31 @@
       "build": "Average",
       "outfit": "CraneGi",
       "outfitTint": 1,
+      "outfitRgb": 8030798,
+      "outfitRgb2": 11569738,
+      "outfitParts": {
+        "pants": 5916210,
+        "shoes": 3811870,
+        "sleeves": true
+      },
+      "hat": "bandana",
+      "hatRgb": 12076074,
+      "costume": [
+        "suspenders"
+      ],
+      "moustache": "bushy",
+      "clothRough": 0.95,
+      "sculpt": {
+        "chest": 0.95,
+        "upper_arm": 0.9,
+        "forearm": 0.94,
+        "belly": 0.07,
+        "waist": 1.3,
+        "hips": 1.12,
+        "soft": 0.012,
+        "neck": 1.05,
+        "thigh": 1.04
+      },
       "faceSeed": "farmer"
     },
     "style": "turtle"
@@ -552,6 +579,7 @@
       "build": "Tall",
       "outfit": "NamekRobe",
       "outfitTint": 4,
+      "age": "elder",
       "outfitRgb": 16052974,
       "outfitParts": {
         "top": 12071466,
@@ -615,6 +643,7 @@
       "build": "Muscular",
       "outfit": "NamekRobe",
       "outfitTint": 4,
+      "age": "elder",
       "outfitRgb": 16052974,
       "neckwear": "scarf",
       "neckRgb": 15239854,
@@ -895,6 +924,7 @@
       "build": "Short",
       "outfit": "AngelRobe",
       "outfitTint": 2,
+      "age": "elder",
       "raceParts": false,
       "skinHex": 15253700,
       "eyeRgb": 2759956,
@@ -1297,9 +1327,27 @@
       "face": "Smirk",
       "hair": "Short",
       "hairColor": 3,
-      "build": "Slim",
+      "build": "Tall",
       "outfit": "CapsuleCorp",
       "outfitTint": 3,
+      "outfitRgb": 6955574,
+      "outfitParts": {
+        "pants": 2236970,
+        "shoes": 1315864,
+        "laces": 1315864,
+        "undershirt": 15921386
+      },
+      "clothRough": 0.6,
+      "sculpt": {
+        "shoulders": 0.94,
+        "chest": 0.88,
+        "upper_arm": 0.84,
+        "forearm": 0.9,
+        "thigh": 0.9,
+        "calf": 0.9,
+        "waist": 0.92,
+        "neck": 0.92
+      },
       "faceSeed": "announcer"
     },
     "style": "turtle"
@@ -1369,6 +1417,7 @@
       "build": "Short",
       "outfit": "AngelRobe",
       "outfitTint": 5,
+      "age": "elder",
       "raceParts": false,
       "ears": "pointed",
       "eyeRgb": 2759956,
@@ -2402,8 +2451,9 @@
       ],
       "outfitRgb": 11545210,
       "outfitParts": {
-        "pants": 11545210,
-        "shoes": 1710622
+        "pants": 5904960,
+        "shoes": 1710622,
+        "undershirt": 1710622
       },
       "faceSeed": "magenta"
     },
@@ -2683,9 +2733,27 @@
       "hair": "Short",
       "hairColor": 0,
       "face": "Calm",
-      "build": "Average",
-      "outfit": "TurtleGi",
+      "build": "Slim",
+      "outfit": "CraneGi",
       "outfitTint": 1,
+      "outfitRgb": 15262936,
+      "outfitRgb2": 2783850,
+      "outfitParts": {
+        "pants": 3820122,
+        "shoes": 2763310
+      },
+      "hat": "headband",
+      "hatRgb": 2783850,
+      "sculpt": {
+        "shoulders": 0.94,
+        "chest": 0.88,
+        "upper_arm": 0.84,
+        "forearm": 0.9,
+        "thigh": 0.9,
+        "calf": 0.9,
+        "waist": 0.92,
+        "neck": 0.92
+      },
       "faceSeed": "training_guide"
     },
     "style": "turtle"
@@ -3186,6 +3254,7 @@
       "outfitTint": 2,
       "faceSeed": "baba",
       "female": true,
+      "age": "elder",
       "skinHex": 16047304,
       "costume": "witchhat",
       "hairRgb": 14192840,
@@ -3213,6 +3282,7 @@
       "outfit": "CraneGi",
       "outfitTint": 6,
       "faceSeed": "grandpa_gohan",
+      "age": "elder",
       "physique": "roshu",
       "moustache": "bushy",
       "hat": "pompom",
@@ -3617,7 +3687,15 @@
       "faceSeed": "vael",
       "skinHex": 14210272,
       "costume": "vael",
-      "physique": "hitto"
+      "physique": "hitto",
+      "outfitRgb": 2764360,
+      "outfitRgb2": 13148746,
+      "outfitParts": {
+        "pants": 1711146,
+        "shoes": 1711146,
+        "collar": 13148746
+      },
+      "clothRough": 0.55
     },
     "style": "speedster",
     "rift": true,
@@ -3658,7 +3736,15 @@
       "faceSeed": "morrigath",
       "skinHex": 9076880,
       "costume": "morrigath",
-      "physique": "recume"
+      "physique": "recume",
+      "outfitParts": {
+        "top": 3420218,
+        "pants": 3420218,
+        "shoes": 2763310,
+        "plate": 12367014,
+        "trim": 6957610
+      },
+      "plateRough": 0.72
     },
     "scale": 1.5,
     "style": "brawler",
@@ -3678,7 +3764,12 @@
       "female": true,
       "faceSeed": "nyxara",
       "skinHex": 2761792,
-      "costume": "nyxara"
+      "costume": "nyxara",
+      "outfitRgb2": 10128088,
+      "outfitParts": {
+        "shoes": 1709096
+      },
+      "clothRough": 0.6
     },
     "style": "crane",
     "rift": true,
@@ -3758,7 +3849,12 @@
       "faceSeed": "zero_origin",
       "skinHex": 16051416,
       "costume": "zero",
-      "physique": "cyborg16"
+      "physique": "cyborg16",
+      "outfitRgb2": 12560504,
+      "outfitParts": {
+        "shoes": 14208952
+      },
+      "clothRough": 0.7
     },
     "scale": 2.4,
     "style": "brawler",
@@ -3776,7 +3872,29 @@
       "outfit": "AngelRobe",
       "outfitTint": 1,
       "faceSeed": "archivist_tem",
-      "female": true
+      "female": true,
+      "outfitRgb": 1989210,
+      "outfitRgb2": 15260856,
+      "outfitParts": {
+        "pants": 2767418,
+        "shoes": 4863014,
+        "collar": 12097082
+      },
+      "glasses": "square",
+      "glassesRgb": 12097082,
+      "neckwear": "scarf",
+      "neckRgb": 15260856,
+      "clothRough": 0.8,
+      "sculpt": {
+        "neck": 0.9,
+        "shoulders": 0.92,
+        "chest": 0.9,
+        "belly": 0.025,
+        "upper_arm": 0.86,
+        "forearm": 0.9,
+        "thigh": 0.9,
+        "calf": 0.88
+      }
     },
     "style": "crane",
     "rift": true,
@@ -3841,5 +3959,191 @@
       },
       "faceSeed": "vegito"
     }
+  },
+  "grandpa_frost": {
+    "name": "Grandpa Yule",
+    "look": {
+      "race": "Human",
+      "build": "Average",
+      "face": "Calm",
+      "hair": "Short",
+      "hairRgb": 15921904,
+      "skin": 0,
+      "age": "elder",
+      "moustache": "bushy",
+      "beard": "long",
+      "facialHairRgb": 16184558,
+      "faceMarks": [
+        "cheek_circles"
+      ],
+      "markRgb": 15241354,
+      "glasses": "round",
+      "glassesRgb": 13148224,
+      "sculpt": {
+        "neck": 0.95,
+        "shoulders": 0.98,
+        "belly": 0.12,
+        "waist": 1.5,
+        "back": 1.06,
+        "hips": 1.14,
+        "height": 0.95,
+        "upper_arm": 0.88,
+        "forearm": 0.9,
+        "calf": 0.92,
+        "cheek": 1.08
+      },
+      "outfit": "GiantsRobe",
+      "outfitRgb": 11802142,
+      "outfitParts": {
+        "top": 11802142,
+        "pants": 5902358,
+        "cape": false,
+        "wrist": 16184558,
+        "shoes": 1446418,
+        "boot_trim": 16184558,
+        "laces": 1446418,
+        "coat": 11802142,
+        "coatTrim": 16184558,
+        "skirtLen": 0.5,
+        "cloth": 1
+      },
+      "neckwear": "fur_collar",
+      "neckRgb": 16184558,
+      "costume": [
+        "santa_hat",
+        "coat_belt",
+        "gift_sack",
+        "frost_staff"
+      ],
+      "faceSeed": "grandpa_frost"
+    },
+    "style": "turtle"
+  },
+  "frost_king": {
+    "name": "The Rime King",
+    "look": {
+      "race": "Human",
+      "build": "Tall",
+      "face": "Cold",
+      "hair": "ShoulderStraight",
+      "hairRgb": 15136511,
+      "skinHex": 11128804,
+      "eyeRgb": 7333631,
+      "sculpt": {
+        "height": 1.08,
+        "shoulders": 1.1,
+        "chest": 1.06
+      },
+      "outfit": "GiantsRobe",
+      "outfitParts": {
+        "top": 2903950,
+        "pants": 1848164,
+        "cape": false,
+        "collar": 10476799,
+        "sash": 12577023,
+        "shoes": 13625846,
+        "boot_trim": 10476799,
+        "skirt": 1848164,
+        "skirtLen": 0.84
+      },
+      "costume": [
+        "ice_crown",
+        "royal_cape",
+        "ice_sceptre"
+      ],
+      "formLooks": {
+        "Giant": "FrostKingCrystal"
+      },
+      "faceSeed": "frost_king"
+    },
+    "style": "brawler"
+  },
+  "xmas_tamsin": {
+    "name": "Tamsin the Baker",
+    "look": {
+      "race": "Human",
+      "female": true,
+      "build": "Average",
+      "face": "Calm",
+      "hair": "Bun",
+      "hairRgb": 6961698,
+      "skin": 1,
+      "outfit": "CapsuleCorp",
+      "outfitRgb": 15326403,
+      "outfitParts": {
+        "pants": 5913130,
+        "shoes": 4861470
+      },
+      "neckwear": "scarf",
+      "neckRgb": 2783804,
+      "faceSeed": "xmas_tamsin"
+    },
+    "style": "turtle"
+  },
+  "xmas_bram": {
+    "name": "Woodcutter Bram",
+    "look": {
+      "race": "Human",
+      "build": "Muscular",
+      "face": "Smirk",
+      "hair": "Short",
+      "hairRgb": 9062946,
+      "skin": 2,
+      "moustache": "bushy",
+      "facialHairRgb": 9062946,
+      "outfit": "CraneGi",
+      "outfitRgb": 9054754,
+      "outfitParts": {
+        "pants": 3815998,
+        "shoes": 2760214
+      },
+      "hat": "skullcap",
+      "hatRgb": 3824186,
+      "faceSeed": "xmas_bram"
+    },
+    "style": "turtle"
+  },
+  "xmas_pell": {
+    "name": "Pell the Lamplighter",
+    "look": {
+      "race": "Human",
+      "build": "Slim",
+      "face": "Determined",
+      "hair": "Short",
+      "hairRgb": 1710622,
+      "skin": 0,
+      "outfit": "Wayfarer",
+      "outfitRgb": 2771578,
+      "neckwear": "scarf",
+      "neckRgb": 14725184,
+      "faceSeed": "xmas_pell"
+    },
+    "style": "turtle"
+  },
+  "xmas_frostfawn": {
+    "name": "Pip the Frostfawn",
+    "look": {
+      "race": "Human",
+      "skin": 0,
+      "face": "Calm",
+      "hair": "None",
+      "build": "Slim",
+      "outfit": "FrostBody",
+      "skinHex": 11565642,
+      "faceRgb": 16049868,
+      "eyeRgb": 1710618,
+      "tail": "cat",
+      "sculpt": {
+        "head_w": 1.1,
+        "head_h": 1.1
+      },
+      "costume": [
+        "cat_body",
+        "oni_horns"
+      ],
+      "faceSeed": "xmas_frostfawn"
+    },
+    "style": "speedster",
+    "scale": 0.55
   }
 }

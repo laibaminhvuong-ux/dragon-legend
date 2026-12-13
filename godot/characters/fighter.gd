@@ -10,8 +10,8 @@ extends Node3D
 const BASE := preload("res://assets/characters/ual/AnimationLibrary_Godot_Standard.gltf")
 const OUTFIT_SHADER := preload("res://characters/shaders/outfit.gdshader")
 const HAIR_SHADER := preload("res://characters/shaders/hair.gdshader")
-# Anime look (cel shading + ink outline + baggy cloth): only fighters with look.shading = "cel" (Gokan for now,
-# set in tools/godot_additions.mjs); everyone else keeps the earlier lit look
+# Anime look (cel shading + ink outline + baggy cloth): every fighter and NPC by default (2026-12-13); look.shading
+# = "classic" or the Settings toggle "animeShading" off keeps the earlier lit look (Fighter.cel_for)
 const OUTFIT_TOON := preload("res://characters/shaders/outfit_toon.gdshader")
 const HAIR_TOON := preload("res://characters/shaders/hair_toon.gdshader")
 const OUTLINE := preload("res://characters/shaders/outline.gdshader")
@@ -19,8 +19,9 @@ const PRO_ANIMS := preload("res://assets/characters/ual/pro.res")
 static var _toon_hair: ShaderMaterial
 static var _outline_mat: ShaderMaterial
 static var _toon_mats: Dictionary = {}   # [StandardMaterial3D, ink] -> its cel-shaded copy
-static var _toon_set: Dictionary = {}    # the copies themselves
-const FACES := {"Calm": 0, "Fierce": 1, "Smirk": 2, "Determined": 3, "Cold": 4}
+static var _toon_set: Dictionary = {}    # the copies themselves -> [source material, ink]
+static var _toon_hair_far: ShaderMaterial   # the cel hair without its ink line (beyond OUTLINE_RANGE)
+const FACES := {"Calm": 0, "Fierce": 1, "Smirk": 2, "Determined": 3, "Cold": 4, "Hurt": 5}
 const BASE_EYES := {"FrostDemon": 0xb4142a, "Majin": 0x1a1a1a}
 static var _hair_material: ShaderMaterial
 
@@ -69,6 +70,16 @@ const HAIR_MOTION_RANGE := 25.0     # m from the camera: closer fighters' hair m
 var hair_motion: Hair.Motion        # created on first use
 var _hair_motion_on := false
 var _wind_local := Vector3.ZERO     # the wind in the fighter's own frame this frame (zero when motion is off)
+const OUTLINE_RANGE := 28.0         # m from the camera: the ink outline pass is dropped beyond this (crowds stay cheap)
+const FACE_RANGE := 25.0            # m: blinking, talking mouth and combat expressions only this close
+var _ink_on := true
+var _face_base := 0                 # look.face; combat / hurt / transformation override it while they last
+var _face_now := -1
+var _blink_in := 0.0
+var _blink_left := 0.0
+var _mouth := -1.0
+var _blink_now := 0.0
+var _cam_d2 := 0.0                  # squared distance to the camera this frame (0 outside the tree / no camera)
 
 static func create(l: Dictionary) -> Fighter:
 	WorldWind.ensure_globals()   # the hair shaders read wind_time
@@ -119,11 +130,17 @@ func _build() -> void:
 	material.set_shader_parameter("boot_detail", clampf(float(cloth.boots), 0.0, 1.0))
 	material.set_shader_parameter("colors", BodyRegions.colours(parts))
 	material.set_shader_parameter("plate_gloss", 1.0 if parts.has("armor") else 0.0)
-	material.set_shader_parameter("face", int(FACES.get(str(look.get("face", "Calm")), 0)))
+	material.set_shader_parameter("cloth_rough", clampf(float(look.get("clothRough", parts.get("rough", 0.88))), 0.2, 1.0))
+	material.set_shader_parameter("plate_rough", clampf(float(look.get("plateRough", 0.42)), 0.2, 1.0))
+	_face_base = int(FACES.get(str(look.get("face", "Calm")), 0))
+	material.set_shader_parameter("face", _face_base)
+	_blink_in = randf_range(0.5, 4.0)   # crowds don't blink together
 	var eyes_v: Vector4 = face_params.eyes
 	match str(look.get("age", "")):
 		"child": eyes_v.x *= 1.45   # big round eyes
 		"teen": eyes_v.x *= 1.18
+		"elder": material.set_shader_parameter("elder", 1.0)   # brow and cheek lines (outfit_body)
+		_: eyes_v.x *= 1.08   # adults: slightly larger eyes than before (2026-12-13)
 
 	material.set_shader_parameter("face_eyes", eyes_v)
 	var brows_v: Vector4 = face_params.brows
@@ -134,6 +151,8 @@ func _build() -> void:
 	material.set_shader_parameter("face_mouth", face_params.mouth)
 	var has_hair: bool = race.get("hairStyles", []).size() > 1 or Hair.base_style(look, race) != ""
 	material.set_shader_parameter("brow_color", hair_color.darkened(0.3) if has_hair else skin.darkened(0.45))
+	if str(look.get("age", "")) == "elder":
+		material.set_shader_parameter("brow_color", Color(0.8, 0.79, 0.76))   # grey brows
 	_set_skin(skin, 0.0)
 	_set_eyes(base_eyes())
 	CastB4.apply(self)   # look.skinPattern / faceRgb / mark (cast batch B4)
@@ -190,6 +209,10 @@ func update(dt: float, a: Dictionary = {}) -> void:
 	_t += dt
 	_charge_time = minf(2.0,_charge_time+dt) if a.get("charging",false) else 0.0
 	anim.update(dt, a)
+	_cam_d2 = _camera_dist2()
+	if is_anime():
+		_outline_lod()
+	_update_face(dt, a)
 	var grounded: bool = a.get("onGround",true) and not a.get("flying",false) and not a.get("dead",false) and not a.get("dashing",false) and not anim.kicking() and ape==null
 	var foot_weight := 1.0 if float(a.get("speed",0))<0.5 else 0.25
 	feet.weight = lerpf(feet.weight,foot_weight if grounded else 0.0,1.0-exp(-dt*14))
@@ -225,6 +248,8 @@ func update(dt: float, a: Dictionary = {}) -> void:
 		if absf(_hair_spring.x)<0.00001 and _charge_time==0: _hair_spring = Vector2.ZERO
 		hair.transform = hair_rest*Transform3D(Basis.from_euler(Vector3(0,0,_hair_spring.x)),Vector3.ZERO)
 	_secondary_motion(dt)
+	if _cam_d2 > HAIR_MOTION_RANGE * HAIR_MOTION_RANGE:
+		return   # cape and sash tails hold still beyond the motion range
 	if cape != null:
 		var target := minf(0.9,float(a.get("speed",0))*0.08)+sin(_t*(14 if _charge_time>0 else 3))*(0.07 if _charge_time>0 else 0.03)
 		target += _wind_lift(0.05, 3.1)   # a headwind lifts the cape back, a tailwind presses it forward
@@ -241,7 +266,7 @@ func update(dt: float, a: Dictionary = {}) -> void:
 ## Hair secondary motion (Hair.Motion -> the hair shaders' hair_sway): hair lags the fighter's motion and leans with
 ## the wind. Off on the "low" graphics quality and beyond HAIR_MOTION_RANGE from the camera (crowds stay cheap).
 func _secondary_motion(dt: float) -> void:
-	var on := WorldWind.hair_motion_enabled() and _near_camera()
+	var on := WorldWind.hair_motion_enabled() and _cam_d2 < HAIR_MOTION_RANGE * HAIR_MOTION_RANGE
 	_wind_local = Vector3.ZERO
 	if not on:
 		if _hair_motion_on:
@@ -264,11 +289,59 @@ func _secondary_motion(dt: float) -> void:
 	var local := hair.global_transform.basis.inverse() * off if inside else off   # into the hair mesh's own space
 	hair.set_instance_shader_parameter("hair_sway", Vector4(local.x, local.y, local.z, minf(wind.length() / WorldWind.AIR_SPEED, 1.5)))
 
-func _near_camera() -> bool:
+## Squared distance to the active camera (0 outside the tree or with no camera: tools and tests count as close).
+func _camera_dist2() -> float:
 	if not is_inside_tree():
-		return true
+		return 0.0
 	var cam := get_viewport().get_camera_3d()
-	return cam == null or cam.global_position.distance_squared_to(global_position) < HAIR_MOTION_RANGE * HAIR_MOTION_RANGE
+	return 0.0 if cam == null else cam.global_position.distance_squared_to(global_position)
+
+## Ink outline LOD: the body, hair and inked pieces drop their outline pass beyond OUTLINE_RANGE (with a little
+## hysteresis so a fighter at the edge doesn't flicker). Only does work when the state flips.
+func _outline_lod() -> void:
+	var r := OUTLINE_RANGE * (1.05 if _ink_on else 0.95)
+	var on := _cam_d2 < r * r
+	if on == _ink_on:
+		return
+	_ink_on = on
+	material.next_pass = outline_material() if on else null
+	if hair != null and (hair.material_override == _toon_hair or hair.material_override == _toon_hair_far):
+		hair.material_override = _toon_hair if on else _toon_hair_far
+	for mi: MeshInstance3D in find_children("*", "MeshInstance3D", true, false):
+		var src: Variant = _toon_set.get(mi.material_override)
+		if mi.has_meta("ink") and src is Array:
+			mi.material_override = _toon_copy(src[0], on)
+
+## Runtime expressions (2026-12-13): blinking, the mouth moving while talking, fierce in combat, pained when hit,
+## determined while transforming or powering up. Within FACE_RANGE only; uniforms are written when they change.
+func _update_face(dt: float, a: Dictionary) -> void:
+	if _cam_d2 > FACE_RANGE * FACE_RANGE:
+		return
+	var want := _face_base
+	if a.get("dead", false): want = 5
+	elif a.get("hurt", false): want = 5
+	elif anim.transforming() or a.get("charging", false) or float(a.get("beamCharge", 0.0)) > 0.05: want = 3
+	elif a.get("inCombat", false) or a.get("blocking", false) or anim.current_move != "" or anim.one_shot != "": want = 1 if _face_base != 4 else 4
+	if want != _face_now:
+		_face_now = want
+		material.set_shader_parameter("face", want)
+	_blink_in -= dt
+	if _blink_in <= 0.0:
+		_blink_in = randf_range(2.2, 5.5)
+		_blink_left = 0.12
+	var blink := 1.0 if _blink_left > 0.0 and want != 5 else 0.0
+	_blink_left -= dt
+	if blink != _blink_now:
+		_blink_now = blink
+		material.set_shader_parameter("blink", blink)
+	var mouth := 0.0
+	if want == 5:
+		mouth = 0.55
+	elif a.get("talking", false):
+		mouth = snappedf(maxf(0.0, sin(_t * 11.0) * 0.6 + sin(_t * 4.3) * 0.4), 0.1)
+	if mouth != _mouth:
+		_mouth = mouth
+		material.set_shader_parameter("mouth_open", mouth)
 
 ## Cape / sash lift from the wind along the fighter's back (radians): `k` per m/s, fluttering at `rate`.
 func _wind_lift(k: float, rate: float) -> float:
@@ -382,10 +455,18 @@ func hero_body_kind() -> String:
 	return base + ("_female" if look.get("female", false) else "_male")
 
 func is_anime() -> bool:
+	return cel_for(look)
+
+## The anime look (cel shading, ink outline, loose cloth, boots) for a look: on by default (2026-12-13); off with
+## look.shading = "classic", the Settings toggle "animeShading", or (dev) DL_SHADING=classic for A/B frame-time checks.
+static func cel_for(l: Dictionary) -> bool:
 	if _env_shading == "":
-		_env_shading = OS.get_environment("DL_SHADING") + "-"   # dev: DL_SHADING=classic for A/B frame-time checks
-	# opt-in per character (user request 2026-11-10: the cloth/cel style is for Gokan only until the custom model arrives)
-	return (str(look.get("shading", "")) == "cel" or look.get("anime", false) == true) and _env_shading != "classic-"
+		_env_shading = OS.get_environment("DL_SHADING") + "-"
+	if _env_shading == "classic-" or str(l.get("shading", "")) == "classic":
+		return false
+	var tree := Engine.get_main_loop() as SceneTree
+	var settings: Node = tree.root.get_node_or_null("Settings") if tree != null else null
+	return settings == null or settings.call("get_value", "animeShading") != false
 static var _env_shading := ""
 
 static func outline_material() -> ShaderMaterial:
@@ -401,15 +482,18 @@ func _toonify() -> void:
 		return
 	material.shader = OUTFIT_TOON
 	material.next_pass = outline_material()
+	_ink_on = true   # everything below gets its outline back; _outline_lod drops it again when far
 	if _toon_hair == null:
 		_toon_hair = ShaderMaterial.new()
 		_toon_hair.shader = HAIR_TOON
 		# the ink line round the hair too: drawn behind the hair (outline.gdshader's depth offset), so the open
 		# underside of the shell stays clean against the head
 		_toon_hair.next_pass = outline_material()
+		_toon_hair_far = ShaderMaterial.new()
+		_toon_hair_far.shader = HAIR_TOON
 	for mi: MeshInstance3D in find_children("*", "MeshInstance3D", true, false):
 		var m: Material = mi.material_override
-		if m == _hair_material:
+		if m == _hair_material or m == _toon_hair_far:
 			mi.material_override = _toon_hair
 		elif m is StandardMaterial3D:
 			mi.material_override = _toon_copy(m, mi.has_meta("ink"))
@@ -428,7 +512,7 @@ static func _toon_copy(m: StandardMaterial3D, ink := false) -> StandardMaterial3
 		if ink:
 			t.next_pass = outline_material()
 		_toon_mats[key] = t
-		_toon_set[t] = true
+		_toon_set[t] = [m, ink]
 	return _toon_mats[key]
 
 ## The eye colour outside forms: look.eyeRgb, else the race's.

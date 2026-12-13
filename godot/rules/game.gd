@@ -20,7 +20,7 @@ var rift: RuleRiftPatrol
 static func get_zone(id: String) -> RuleZone:
 	var key: String = id if RuleTables.table("zones").has(id) else "earth_plains"
 	var pid := RulePlanet.planet_of(key)
-	var cache_key: String = "planet:" + pid if pid != "" else key
+	var cache_key: String = ("planet:" + pid if pid != "" else key) + (":xmas" if RuleSeason.active() else "")   # event decorations are landmarks
 	if not _zones.has(cache_key):
 		_zones[cache_key] = RulePlanet.new(pid) if pid != "" else RuleZone.new(key)
 	return _zones[cache_key]

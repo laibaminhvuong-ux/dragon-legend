@@ -47,33 +47,35 @@
     "tools/skill_presentation.mjs": "447b6907ff183affbc451f0cfc6ea987c0e928256f7a3c5f988cc01a5636b322",
     "tools/rift_patrol.mjs": "9a8f75eb2680280575ec3e9ebc89abc47290abb7a979cc945b8eaf5a1594ca20",
     "tools/origins.mjs": "97858b7fdf33c5a81fa201c40e16bd6bc96606f26584eee3347806f7260a6a8e",
-    "tools/godot_additions.mjs": "54739381dc11fb541c90a73024757e4271cf5b63cf4db97efd829f1722c2d3cc",
+    "tools/godot_additions.mjs": "2a789f5e48387ae95e7c9a89b36b115ce1cbccea75c52c4267fda7de1f340b6d",
+    "tools/xmas_event.mjs": "5d9afa886db5890908644a674abfa2b5c8e53dccadfd53b762195360b6176dce",
+    "tools/xmas_looks.mjs": "ec97d8377d0e27298f8349db51b51c6f048ad7c7ef11efb6d1f6978b122d6d82",
     "web/src/core/save.js": "335c3ac043e6cdfdbb75d93cd7b31fbc3f13fa41461dd1cad9b8f3a9028a3336"
   },
   "files": {
     "narrative.json": {
-      "sha256": "faf56875227809643cb76b2122e14e1725bfeee9dc1f19b0cb03b120b54a178a",
-      "bytes": 3386,
+      "sha256": "7c96d996e8721b2cc727457a4f5f26efc811e4cd94f0b7cddcc6062fde4facfb",
+      "bytes": 3448,
       "kind": "object",
       "entries": 5
     },
     "quests.json": {
-      "sha256": "349cd8092ae815abe95f2aae568852cb18225c5233fa79fb4f10c18b61d3c8a9",
-      "bytes": 142889,
+      "sha256": "7b9bebd025c9507ee01da61252eed276488e54eef76e2c986ec64578f01b99d6",
+      "bytes": 151442,
       "kind": "array",
-      "entries": 142
+      "entries": 147
     },
     "npcs.json": {
-      "sha256": "ddb5824ceef7344541c3d7611b8759554aaf26949d732e7d2f244900fddbdb15",
-      "bytes": 42158,
+      "sha256": "316914594031dddc56249a57668e5c0fc92c2e05f382175521ac7032f836a39a",
+      "bytes": 44056,
       "kind": "array",
-      "entries": 209
+      "entries": 216
     },
     "characters.json": {
-      "sha256": "da5e8a7de98846ec6c6983d8c2a2b9429871b755fc11d10060e34245f71c3f13",
-      "bytes": 80747,
+      "sha256": "38cc3d9efdbf3810583966c6b21548e0ce90a580f263c0c37d92dad47c669d20",
+      "bytes": 87564,
       "kind": "object",
-      "entries": 155
+      "entries": 161
     },
     "links.json": {
       "sha256": "8f8480e2c850ef3239b7c7fe9d97af608afb1c2255b467117e8cd82182832ca1",
@@ -130,16 +132,16 @@
       "entries": 6
     },
     "outfits.json": {
-      "sha256": "21a30b26d59fadd6340861a8e9317c9f96efd70592994533abb0dbea6f3f2c6d",
-      "bytes": 2307,
+      "sha256": "e69ff32be8095258ec4b396d261275a93e2977726da9c8609178681e2ce349b0",
+      "bytes": 3455,
       "kind": "object",
-      "entries": 13
+      "entries": 19
     },
     "outfit_order.json": {
-      "sha256": "69af7f2a8ba9b9106e0856eab74c59195657476dc74b7a751ccb0d488d0282c1",
-      "bytes": 207,
+      "sha256": "2dafc8886fd26fb91b7a345862edff446866ae0e482c5f51b92920166baaa285",
+      "bytes": 305,
       "kind": "array",
-      "entries": 13
+      "entries": 19
     },
     "accessories.json": {
       "sha256": "f165f2e4d7fc2b15deb3966b395cefc583e8278a6fc86d4fe537e12a0fd6456a",
@@ -148,8 +150,8 @@
       "entries": 5
     },
     "zones.json": {
-      "sha256": "fc9b42b60350bf04938aa9699f5e7e7c918a210081a8a070b29daed7112a285e",
-      "bytes": 85836,
+      "sha256": "4ba5311f806f4601d0020c58fd6797c16eb35a5f5c924f64f91254e41f0dc41f",
+      "bytes": 85860,
       "kind": "object",
       "entries": 57
     },
@@ -190,10 +192,10 @@
       "entries": 74
     },
     "form_looks.json": {
-      "sha256": "2cfc9e2a0290fb04437851c14691b9022e653845939fc9613ce352a29944adfe",
-      "bytes": 16934,
+      "sha256": "08698817b760dee15e5700edaa2826a97726016be70345f5f52d923534535fc5",
+      "bytes": 17929,
       "kind": "object",
-      "entries": 59
+      "entries": 61
     },
     "dragon_hunts.json": {
       "sha256": "eb93fddbfabd21f6b13d19cc113590729836693fc69969616635546d6bafaac9",
@@ -232,8 +234,8 @@
       "entries": 3
     },
     "appearance.json": {
-      "sha256": "c196d547b72bfb4b6333c1886d0baa6746d30b6d99ad25785b84264880c718b4",
-      "bytes": 2063,
+      "sha256": "a210cac6d74f19589e4686c2f2faf51ac0998a2f3763826fa304c6409b17aeb9",
+      "bytes": 2115,
       "kind": "object",
       "entries": 8
     },
@@ -286,8 +288,8 @@
       "entries": 30
     },
     "planets.json": {
-      "sha256": "7239a54569d6aa6c31bf308e626b070729c9d4bdea71ffe532a71d4c24be1e2d",
-      "bytes": 9182,
+      "sha256": "88265ebb5790f6dd11087305d20c2efc1aefe19c8c5f6a0a375741590910d2b2",
+      "bytes": 9335,
       "kind": "object",
       "entries": 9
     },
@@ -308,6 +310,12 @@
       "bytes": 1233,
       "kind": "object",
       "entries": 3
+    },
+    "events.json": {
+      "sha256": "a995de92bc3e0f0d96c80a7a1d9415dab2f3dd25ee6a7c5a0b8f4ac27f47fbb1",
+      "bytes": 2307,
+      "kind": "object",
+      "entries": 1
     },
     "parity.json": {
       "sha256": "f1f651b14d3d60ad3d79bcd510ba2d812bb42922631c70eec6c2cd4195a28ff0",

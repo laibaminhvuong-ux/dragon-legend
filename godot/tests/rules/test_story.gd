@@ -12,7 +12,7 @@ func test_complete_main_story_and_side_quests_through_real_travel() -> void:
 	var story_areas: Array = RuleTables.table("zones").keys().filter(func(z: String) -> bool: return RuleTables.table("zones")[z].get("kind","") not in ["town","interior"] and RuleTables.table("zones")[z].get("saga","") not in ["Origins", "Rift Patrol"])   # Origins areas unlock with the childhood quests (Codex)
 	eq(s.slot.story.unlocked.size(),story_areas.size())
 	for q: Dictionary in s.story.quests:
-		if not q.get("main",false) and not q.has("path") and not q.id.begins_with("Form_") and (not q.has("races") or "Saiyan" in q.races):
+		if not q.get("main",false) and not q.has("path") and not q.has("event") and not q.id.begins_with("Form_") and (not q.has("races") or "Saiyan" in q.races):   # seasonal quests: test_xmas_event.gd
 			play(s,q)
 	ok("InstantTransmission" in s.slot.moves)
 	ok("SpiritBomb" in s.slot.moves)

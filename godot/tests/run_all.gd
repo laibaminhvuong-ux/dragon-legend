@@ -23,6 +23,7 @@ var _errors := ErrorCounter.new()
 
 func _initialize() -> void:
 	OS.add_logger(_errors)
+	RuleSeason.force = false   # seasonal events off whatever today's date is (event tests switch them on themselves)
 	var filter := ""
 	var root := "res://tests"
 	for a in OS.get_cmdline_user_args():

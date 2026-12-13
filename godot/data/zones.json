@@ -2727,7 +2727,8 @@
         "x": 0,
         "z": -82.5
       },
-      "ground": "snow"
+      "ground": "snow",
+      "snowSlope": 0.3
     },
     "biome": {
       "sky": {

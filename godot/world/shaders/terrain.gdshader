@@ -88,7 +88,8 @@ void fragment() {
 		if (w.a > EPS) { albedo += tex2(sand_albedo, uv, macro).rgb * sand_tint.rgb * w.a; nrm += tex2(sand_normal, uv, macro).rgb * w.a; }
 		if (snow > EPS) { albedo += tex2(snow_albedo, uv, macro).rgb * (snow_color.rgb / vec3(0.92, 0.94, 0.97)) * snow; nrm += tex2(snow_normal, uv, macro).rgb * snow; }
 		albedo /= sum; nrm /= sum;
-		rough = (0.95 * w.r + 0.92 * w.g + 0.85 * w.b + 0.9 * w.a + 0.55 * snow) / sum;
+		// snow as matte as rock (0.55 drew a shiny seam where snow meets rock on slopes, Snowpeak's hills 0.0.9)
+		rough = (0.95 * w.r + 0.92 * w.g + 0.85 * w.b + 0.9 * w.a + 0.85 * snow) / sum;
 	} else {
 		vec3 g = mix(grass_color.rgb, forest_color.rgb, forest) * grass_tint.rgb;
 		albedo = (g * w.r + dirt_color.rgb * dirt_tint.rgb * w.g + rock_color.rgb * rock_tint.rgb * w.b

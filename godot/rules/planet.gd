@@ -287,6 +287,10 @@ func surface_at(x: float, z: float) -> String:
 	if water != null and h < float(water.level) + 0.7:
 		return "sand"
 	var n: Dictionary = normal_data(x, z)
+	for f: Dictionary in _base.get("snow", []):   # snow fields (Snowpeak's hills): snow on gentle ground, rock on steep
+		var d: float = RuleZone._distance(x - float(f.x), z - float(f.z)) + _noise[1].fbm(x / 90, z / 90, 2) * float(f.edge) * 0.5
+		if d < float(f.r):
+			return "rock" if n.y < float(f.get("slope", 0.78)) else "snow"
 	if h > 120.0 + _noise[1].fbm(x / 40, z / 40, 2) * 20 and n.y > 0.6:
 		return "rock" if n.y < 0.78 else "snow"
 	if n.y < 0.78:

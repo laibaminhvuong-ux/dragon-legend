@@ -79,47 +79,74 @@ extends RefCounted
 #   outfitParts skirt: colour | false   a skirt on any outfit (two halves worn on the thighs, so the hem follows the
 #                               legs); skirtLen: metres below the hip joint (0.42 knee, 0.66 mid-shin, 0.84 ankle).
 #   form_looks robeOff: true    the cape and look.costume pieces are hidden during that form (Orange Piccor).
+# Original starter (2026-12-13): outfit "Wayfarer" (creator default for every race, rules/schema.gd STARTER).
+#   outfitParts inner: colour   the torso below the chest (PLATE_Y) on a cloth top: a cropped jacket over a shirt.
+#   outfitParts belt:  colour   a plain belt (belt region only, no sash piece).
+#   outfitParts emblem: colour  the four-point compass emblem on the left chest (CastB4.dress).
+# Winter Festival (0.0.9, characters/xmas_parts.gd): outfits FestiveGi / CozySweater / WinterCloak / RibbonVest /
+#   SnowflakeRobe (parts "gear": ids worn with the outfit). outfitParts coat: colour  a straight coat from the waist
+#   with a split front and fur trim (Skirt, length skirtLen; coatTrim = the fur colour, default white). Costume / gear
+#   ids: santa_hat, fur_ruff, knit_scarf, knit_flake, winter_cloak, ribbon_bow, snowflake_emblem, coat_belt, gift_sack,
+#   frost_staff, held_gift, ice_crown, royal_cape, ice_sceptre, icicle_horns, shoulder_crystals, ice_wings, ice_shards,
+#   crystal_crown, crystal_plates, crystal_halo. form_looks aura style "ice" (fx/aura.gd): crystals + frost ring.
 # ------------------------------------------------------------------------------------------------
 # What each outfit is made of (ported from web/src/character/cage_model.js outfitParts): colours for the
 # body regions plus extra pieces (armour plate/pads, cape, collar, gloves). `tint` is the player's outfit colour.
+# rough: the cloth roughness (shader cloth_rough, default 0.88 = matte gi; suits/silk/leather lower; look.clothRough wins).
 # cloth: how loose the clothes are (Cloth: 0 skin-tight suit/armour .. 1 very baggy gi); boot_trim / laces: the boots'
 # cuff trim line and wrap laces (defaults in BodyRegions.colours; laces the boot colour = plain boots).
 
-const ALL := ["TurtleGi", "WeightedGi", "CraneGi", "SaiyanArmor", "EliteArmor", "SaiyanSuit", "FrostArmor",
-	"PrideTrooper", "NamekRobe", "GiantsRobe", "AngelRobe", "CapsuleCorp", "MajinVest", "FriezaForce"]
+const ALL := ["Wayfarer", "TurtleGi", "WeightedGi", "CraneGi", "SaiyanArmor", "EliteArmor", "SaiyanSuit", "FrostArmor",
+	"PrideTrooper", "NamekRobe", "GiantsRobe", "AngelRobe", "CapsuleCorp", "MajinVest", "FriezaForce",
+	"FestiveGi", "CozySweater", "WinterCloak", "RibbonVest", "SnowflakeRobe"]
 ## A region colour that shows the skin instead of cloth (BodyRegions.colours).
 const SKIN := -1
 
 static func parts(outfit: String, tint: int) -> Dictionary:
 	match outfit:
 		"FriezaForce":   # cast batch B3: Frieza Force battle armour (suit = tint, white plate, yellow-brown flaps)
-			return {"top": tint, "pants": tint, "shoes": 0xf2f2f2, "wrist": tint, "armor": {"plate": 0xf4f2ea, "trim": 0xc8963a, "pads": false, "flaps": true, "belly": true}, "cloth": 0.0, "boot_trim": 0xc8963a, "laces": 0xf2f2f2}
+			return {"top": tint, "pants": tint, "shoes": 0xf2f2f2, "wrist": tint, "armor": {"plate": 0xf4f2ea, "trim": 0xc8963a, "pads": false, "flaps": true, "belly": true}, "cloth": 0.0, "boot_trim": 0xc8963a, "laces": 0xf2f2f2, "rough": 0.55}
 		"FrostBody":   # cast batch B3: no clothes, the natural Frost Demon body (not offered to players)
 			return {"top": SKIN, "pants": SKIN, "shoes": SKIN, "cloth": 0.0, "boot_trim": SKIN, "laces": SKIN}
 		"RRUniform":   # cast batch B4: Red Ribbon uniform (jacket = tint, darker trousers, black belt and boots, badge; NPCs only)
-			return {"top": tint, "pants": _shade(tint, 0.78), "shoes": 0x1a1a1e, "sash": 0x1a1a1e, "sleeves": true, "cloth": 0.4, "boot_trim": 0x1a1a1e, "laces": 0x1a1a1e, "badge": 0xc8202a}
+			return {"top": tint, "pants": _shade(tint, 0.78), "shoes": 0x1a1a1e, "sash": 0x1a1a1e, "sleeves": true, "cloth": 0.4, "boot_trim": 0x1a1a1e, "laces": 0x1a1a1e, "badge": 0xc8202a, "rough": 0.8}
 		"SaiyanArmor", "EliteArmor":
-			return {"top": 0x1c2a5c, "pants": 0x1c2a5c, "shoes": 0xf2f2f2, "sleeves": true, "armor": {"plate": 0xf4f2ea, "trim": 0xd8b04a if outfit == "EliteArmor" else tint, "pads": true}, "cloth": 0.0, "boot_trim": 0xd8b04a if outfit == "EliteArmor" else 0x1c2a5c, "laces": 0xf2f2f2}
+			return {"top": 0x1c2a5c, "pants": 0x1c2a5c, "shoes": 0xf2f2f2, "sleeves": true, "armor": {"plate": 0xf4f2ea, "trim": 0xd8b04a if outfit == "EliteArmor" else tint, "pads": true}, "cloth": 0.0, "boot_trim": 0xd8b04a if outfit == "EliteArmor" else 0x1c2a5c, "laces": 0xf2f2f2, "rough": 0.6}
 		"FrostArmor":
-			return {"top": 0x2a1c3c, "pants": 0x2a1c3c, "shoes": 0xe8e8e8, "sleeves": true, "armor": {"plate": 0xf0eef6, "trim": tint, "pads": true}, "cloth": 0.0, "boot_trim": 0x6a3a9a, "laces": 0xe8e8e8}
+			return {"top": 0x2a1c3c, "pants": 0x2a1c3c, "shoes": 0xe8e8e8, "sleeves": true, "armor": {"plate": 0xf0eef6, "trim": tint, "pads": true}, "cloth": 0.0, "boot_trim": 0x6a3a9a, "laces": 0xe8e8e8, "rough": 0.6}
 		"SaiyanSuit":
-			return {"top": _shade(tint, 0.55), "pants": _shade(tint, 0.55), "shoes": 0xf2f2f2, "gloves": 0xf2f2f2, "sleeves": true, "cloth": 0.0, "boot_trim": _shade(tint, 0.55), "laces": 0xf2f2f2}
+			return {"top": _shade(tint, 0.55), "pants": _shade(tint, 0.55), "shoes": 0xf2f2f2, "gloves": 0xf2f2f2, "sleeves": true, "cloth": 0.0, "boot_trim": _shade(tint, 0.55), "laces": 0xf2f2f2, "rough": 0.55}
 		"PrideTrooper":
-			return {"top": 0xb8202a, "pants": 0x161616, "shoes": 0x161616, "gloves": 0x161616, "sash": 0x161616, "sleeves": true, "cloth": 0.15, "boot_trim": 0xb8202a, "laces": 0x161616}
+			return {"top": 0xb8202a, "pants": 0x161616, "shoes": 0x161616, "gloves": 0x161616, "sash": 0x161616, "sleeves": true, "cloth": 0.15, "boot_trim": 0xb8202a, "laces": 0x161616, "rough": 0.7}
 		"NamekRobe":
 			return {"top": tint, "pants": tint, "shoes": 0x6a3a22, "sash": 0x3a8acf, "cape": 0xf4f2ea, "wrist": 0x3a8acf, "cloth": 0.85, "boot_trim": 0xc89a5a}
 		"GiantsRobe":
 			return {"top": 0x3a2a4a, "pants": 0x3a2a4a, "shoes": 0x2a1a12, "cape": 0x8a1a2a, "sleeves": true, "cloth": 0.75, "boot_trim": 0x8a1a2a}
 		"AngelRobe":
-			return {"top": tint, "pants": tint, "shoes": 0x1a1a1a, "sash": 0x1a1a1a, "collar": 0xd8b04a, "sleeves": true, "cloth": 0.7, "boot_trim": 0xd8b04a}
+			return {"top": tint, "pants": tint, "shoes": 0x1a1a1a, "sash": 0x1a1a1a, "collar": 0xd8b04a, "sleeves": true, "cloth": 0.7, "boot_trim": 0xd8b04a, "rough": 0.62}
 		"CapsuleCorp":
-			return {"top": tint, "pants": 0x2a3a5a, "shoes": 0x2a2a2a, "sleeves": true, "cloth": 0.35, "boot_trim": 0xf2f2f2, "laces": 0x2a2a2a}
+			return {"top": tint, "pants": 0x2a3a5a, "shoes": 0x2a2a2a, "sleeves": true, "cloth": 0.35, "boot_trim": 0xf2f2f2, "laces": 0x2a2a2a, "rough": 0.7}
+		"Wayfarer":   # 2026-12-13 original starter: cropped travel jacket (tint) over a shirt, slate trousers, leather belt + boots, compass emblem
+			var inner := 0xd9cfb8 if Color.hex((tint << 8) | 0xff).get_luminance() < 0.15 else 0x46403a   # dark shirt (light one under a black jacket)
+			return {"top": tint, "inner": inner, "undershirt": inner, "pants": 0x2c2e34, "shoes": 0x5a3a26, "belt": 0x4a3020, "sleeves": true, "cloth": 0.35, "boot_trim": 0xd8b26a, "laces": 0x5a3a26, "emblem": 0xd8b26a, "rough": 0.72}
+		# Winter Festival outfits (0.0.9; unlocked by the festival quests, tools/xmas_looks.mjs). Fixed colours (no tint);
+		# "gear" = XmasParts / Parts.gear ids worn with the outfit (Parts.dress).
+		"FestiveGi":   # red gi, white fur trim, floppy festive hat
+			return {"top": 0xc41e2a, "pants": 0xc41e2a, "shoes": 0x1a1a1e, "sash": 0xf6f4ee, "wrist": 0xf6f4ee, "undershirt": 0xf6f4ee, "cloth": 0.9, "boot_trim": 0xf6f4ee, "laces": 0x1a1a1e, "gear": ["santa_hat", "fur_ruff"]}
+		"CozySweater":   # green knit sweater with a white snowflake, brown trousers, red scarf
+			return {"top": 0x2a7a3c, "pants": 0x3a2a22, "shoes": 0x5a3a26, "sleeves": true, "cloth": 0.6, "boot_trim": 0xf2efe6, "laces": 0x5a3a26, "rough": 0.95, "gear": ["knit_scarf", "knit_flake"]}
+		"WinterCloak":   # pale robe, ice-blue sash, a long white cloak with a fur mantle
+			return {"top": 0xe9eef4, "pants": 0x9fb4cc, "shoes": 0x8a96a8, "sash": 0x7ab4dc, "wrist": 0x7ab4dc, "sleeves": true, "cloth": 0.85, "boot_trim": 0xf8fbff, "gear": ["winter_cloak"]}
+		"RibbonVest":   # red vest wrapped like a present: gold sash, wristbands and a ribbon bow on the chest
+			return {"top": 0xb81a26, "pants": 0x6a1018, "shoes": 0x2a1a12, "sash": 0xe4b23a, "wrist": 0xe4b23a, "vest": true, "cloth": 0.9, "boot_trim": 0xe4b23a, "gear": ["ribbon_bow"]}
+		"SnowflakeRobe":   # deep blue mage robe to mid-shin, white collar and sash, pale cape, glowing snowflake
+			return {"top": 0x2450a8, "pants": 0x1c3c80, "shoes": 0x1a2a50, "sash": 0xeaf4ff, "collar": 0xeaf4ff, "cape": 0x9cc8f0, "skirt": 0x2450a8, "skirtLen": 0.66, "sleeves": true, "cloth": 0.6, "boot_trim": 0xeaf4ff, "rough": 0.62, "gear": ["snowflake_emblem"]}
 		"MajinVest":
-			return {"top": 0x241a2e, "pants": 0xf2f0ea, "shoes": 0x1a1a1a, "sash": 0x111111, "wrist": 0xd8b04a, "vest": true, "cloth": 0.9}
+			return {"top": 0x241a2e, "pants": 0xf2f0ea, "shoes": 0x1a1a1a, "sash": 0x111111, "wrist": 0xd8b04a, "vest": true, "cloth": 0.9, "rough": 0.8}
 		"Dress":   # 2026-11-13: sleeveless knee-length dress, bare legs (NPC only)
-			return {"top": tint, "pants": SKIN, "shoes": 0xc8323a, "skirt": tint, "skirtLen": 0.42, "vest": true, "cloth": 0.0, "boot_trim": 0x3a4a8a, "laces": 0xf2f2f2}
+			return {"top": tint, "pants": SKIN, "shoes": 0xc8323a, "skirt": tint, "skirtLen": 0.42, "vest": true, "cloth": 0.0, "boot_trim": 0x3a4a8a, "laces": 0xf2f2f2, "rough": 0.75}
 		"LongDress":   # 2026-11-13: long side-slit dress over trousers, sash at the waist (NPC only)
-			return {"top": tint, "pants": _shade(tint, 0.6), "shoes": 0xc8323a, "sash": _shade(tint, 0.45), "skirt": tint, "skirtLen": 0.7, "vest": true, "cloth": 0.0, "boot_trim": 0xf2f2f2}
+			return {"top": tint, "pants": _shade(tint, 0.6), "shoes": 0xc8323a, "sash": _shade(tint, 0.45), "skirt": tint, "skirtLen": 0.7, "vest": true, "cloth": 0.0, "boot_trim": 0xf2f2f2, "rough": 0.66}
 		"CraneGi":
 			return {"top": tint, "pants": _shade(tint, 0.75), "shoes": 0x1a1a1a, "sash": 0x1a1a1a, "cloth": 0.9}
 		"WeightedGi":

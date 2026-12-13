@@ -56,7 +56,8 @@ func _init(zone_id: String = "earth_plains", data: Object = null) -> void:
 	biome = def.biome
 	gravity = _terrain.get("gravity", 1.0)
 	kill_y = _terrain.get("killY")
-	for source: Dictionary in def.get("landmarks", []):
+	# seasonal decorations (RuleSeason): appended at runtime, never in def, so the baked terrain keys stay the same
+	for source: Dictionary in def.get("landmarks", []) + RuleSeason.landmarks(id):
 		var landmark: Dictionary = {"scale":1,"rot":0}
 		landmark.merge(source, true)
 		landmark = _on_road(landmark)
@@ -236,7 +237,7 @@ func surface_at(x: float, z: float) -> String:
 		return "white"   # King Kae's road: the planetoid's ground painted white along the great circle (x near 0)
 	var n: Dictionary = normal_data(x,z)
 	if ground == "snow" or (h > biome.get("snowLine",135)+_noise[1].fbm(x/40,z/40,2)*20 and n.y > 0.6):
-		return "rock" if n.y < 0.78 else "snow"
+		return "rock" if n.y < float(_terrain.get("snowSlope",0.78)) else "snow"
 	if n.y < 0.78:
 		return "rock"
 	if ground == "sand":

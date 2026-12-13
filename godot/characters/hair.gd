@@ -156,12 +156,12 @@ static func _build(g: Geo, style: String) -> void:
 				var a := TAU * i / 26.0
 				var y := 0.35 + 0.6 * float((i * 7) % 5) / 5.0
 				var d := Vector3(sin(a) * cos(y), sin(y), cos(a) * cos(y))
-				g.spike(d * 0.1 + Vector3(0, 0.05, -0.012), 0.045, 0.03, d + Vector3(0, 0.6, 0))
+				_clump(g, d * 0.1 + Vector3(0, 0.05, -0.012), 0.045, 0.03, d + Vector3(0, 0.6, 0))
 		"bowl":
 			_cap(g, 0.12, 0.42, 0.72)
 			for i in 9:   # a straight fringe
 				var x := (i / 8.0 - 0.5) * 0.15
-				g.spike(Vector3(x, 0.11, 0.09), 0.06, 0.022, Vector3(x * 0.6, -1, 0.35))
+				_clump(g, Vector3(x, 0.11, 0.09), 0.06, 0.022, Vector3(x * 0.6, -1, 0.35))
 		"ponytail":
 			_cap(g, 0.114, 0.4, 0.6)
 			g.torus(Transform3D(Basis.from_euler(Vector3(1.2, 0, 0)), Vector3(0, 0.07, -0.115)), 0.026, 0.01, 16, 8)
@@ -170,7 +170,7 @@ static func _build(g: Geo, style: String) -> void:
 			_cap(g, 0.116, 0.38, 0.66)
 			for i in 7:
 				var x := (i / 6.0 - 0.5) * 0.17
-				g.spike(Vector3(x, 0.115, 0.085), 0.05, 0.02, Vector3(x * 0.8 + 0.25, -1, 0.3))
+				_clump(g, Vector3(x, 0.115, 0.085), 0.05, 0.02, Vector3(x * 0.8 + 0.25, -1, 0.3))
 			for i in 15:
 				var a := lerpf(-1.9, 1.9, i / 14.0)
 				var top := Vector3(sin(a) * 0.112, 0.03, cos(a) * 0.112 - 0.012)
@@ -184,7 +184,7 @@ static func _build(g: Geo, style: String) -> void:
 			g.torus(Transform3D(Basis.from_euler(Vector3(0.9, 0, 0)), Vector3(0, 0.12, -0.075)), 0.04, 0.008, 16, 6)
 			for i in 5:
 				var x := (i / 4.0 - 0.5) * 0.12
-				g.spike(Vector3(x, 0.115, 0.088), 0.035, 0.016, Vector3(x * 0.5, -1, 0.35))
+				_clump(g, Vector3(x, 0.115, 0.088), 0.035, 0.016, Vector3(x * 0.5, -1, 0.35))
 		"mohawk":   # bald sides, one thick rounded crest from the forehead over the crown (Kais)
 			var ridge := PackedVector3Array()
 			for i in 7:
@@ -195,7 +195,7 @@ static func _build(g: Geo, style: String) -> void:
 				var a := lerpf(-0.7, 1.5, i / 8.0)
 				var p := Vector3(0, 0.05 + cos(a) * 0.12, -0.008 - sin(a) * 0.126)
 				var d := Vector3(0, cos(a), -sin(a))
-				g.spike(p - d * 0.03, 0.075 + 0.05 * (1.0 - absf(a - 0.3) / 1.3), 0.045, d + Vector3(0, 0.8, -0.6), 0.1)
+				_clump(g, p - d * 0.03, 0.075 + 0.05 * (1.0 - absf(a - 0.3) / 1.3), 0.045, d + Vector3(0, 0.8, -0.6), 0.1)
 		"angelcrest":   # combed straight up into one tall rounded column growing out of the crown (angels)
 			g.tube(PackedVector3Array([Vector3(0, 0.0, -0.035), Vector3(0, 0.09, -0.04), Vector3(0, 0.17, -0.05), Vector3(0, 0.24, -0.06)]), 0.085, 0.055, 20, 18)
 			g.sphere(Transform3D(Basis.from_scale(Vector3(1.0, 0.8, 1.0)), Vector3(0, 0.24, -0.06)), 0.055, 10, 16)
@@ -211,7 +211,7 @@ static func _build(g: Geo, style: String) -> void:
 				g.tube(PackedVector3Array([top, top + out + Vector3(0, -0.06, -0.02), top + out * 1.5 + Vector3(0, -l * 0.6, -0.03), top + out * 1.6 + Vector3(0, -l, -0.02)]), 0.02, 0.012, 14, 6)
 			for i in 5:   # a few locks falling over the forehead sides
 				var x := (i / 4.0 - 0.5) * 0.16
-				g.spike(Vector3(x, 0.115, 0.085), 0.06, 0.02, Vector3(x * 2.5, -1, 0.3))
+				_clump(g, Vector3(x, 0.115, 0.085), 0.06, 0.02, Vector3(x * 2.5, -1, 0.3))
 		"centerpart", "bob", "twintails", "afro", "bigcurly", "topknot", "sideponytail", "shoulder", "slick":
 			_b5(g, style)
 		"pixie", "roundbob":
@@ -264,7 +264,7 @@ static func _b5(g: Geo, style: String) -> void:
 				g.tube(PackedVector3Array([tie, tie + Vector3(s * 0.035, -0.05, -0.015), tie + Vector3(s * 0.05, -0.15, -0.02), tie + Vector3(s * 0.04, -0.24, 0.0)]), 0.03, 0.01, 18, 8)
 			for i in 7:
 				var x := (i / 6.0 - 0.5) * 0.15
-				g.spike(Vector3(x, 0.115, 0.088), 0.045, 0.018, Vector3(x * 0.8, -1, 0.35))
+				_clump(g, Vector3(x, 0.115, 0.088), 0.045, 0.018, Vector3(x * 0.8, -1, 0.35))
 		"afro":   # Mr. Sadan: a big round curly afro over the top and sides of the head
 			_cap(g, 0.118, 0.36, 0.64)
 			for i in 60:   # curls packed over the cap, puffing it out
@@ -298,7 +298,7 @@ static func _b5(g: Geo, style: String) -> void:
 			g.tube(PackedVector3Array([tie, tie + Vector3(0.05, -0.02, -0.01), tie + Vector3(0.07, -0.13, -0.02), tie + Vector3(0.05, -0.27, 0.0)]), 0.034, 0.01, 18, 8)
 			for i in 6:
 				var x := (i / 5.0 - 0.5) * 0.14
-				g.spike(Vector3(x, 0.115, 0.088), 0.05, 0.018, Vector3(x * 0.6 - 0.15, -1, 0.35))
+				_clump(g, Vector3(x, 0.115, 0.088), 0.05, 0.018, Vector3(x * 0.6 - 0.15, -1, 0.35))
 		"shoulder":   # straight hair to the shoulders, parted at the side
 			_cap(g, 0.116, 0.37, 0.66)
 			_curtain(g, 15, 2.3, 0.24, 0.025, 0.0, 0.028)
@@ -345,11 +345,11 @@ static func _shell(g: Geo, r: float, front: float, side: float, back: float, fla
 		for si in segs:
 			var a0 := ri * (segs + 1) + si
 			var b0 := a0 + segs + 1
-			idx.append_array([a0, a0 + 1, b0, a0 + 1, b0 + 1, b0])   # clockwise seen from outside (Geo.cap's order shows its inside)
+			idx.append_array([a0, a0 + 1, b0, a0 + 1, b0 + 1, b0])   # clockwise seen from outside (Godot's front face)
 	var arr := []
 	arr.resize(Mesh.ARRAY_MAX)
 	arr[Mesh.ARRAY_VERTEX] = verts; arr[Mesh.ARRAY_INDEX] = idx
-	var fn := Geo._normals(verts, idx)   # from the faces (ridges shade); flipped outwards to match the clockwise winding
+	var fn := Geo._normals(verts, idx)   # from the faces (ridges shade), kept pointing outwards
 	for k in fn.size():
 		fn[k] = -fn[k] if fn[k].dot(norms[k]) < 0.0 else fn[k]
 	arr[Mesh.ARRAY_NORMAL] = fn
@@ -357,7 +357,14 @@ static func _shell(g: Geo, r: float, front: float, side: float, back: float, fla
 
 ## A scalp cap so no head shows between spikes; it rises at the front to clear the eyes.
 static func _cap(g: Geo, r: float, front := 0.36, back := 0.62) -> void:
-	g.cap(Transform3D(Basis.from_scale(Vector3(1.04, 1.0, 1.1)), Vector3(0, 0.05, -0.008)), r * 1.03, PI * front, PI * back)
+	g.cap(Transform3D(Basis.from_scale(Vector3(1.04, 1.0, 1.1)), Vector3(0, 0.05, -0.008)), r * 1.03, PI * front, PI * back, 12, 28, 0.1)
+
+## One lock (was Geo.spike's cone): a leaf-shaped strand clump, bent to one side by an amount and direction fixed by
+## where it grows (stable per style), with two side strands when it is thick enough to show them.
+static func _clump(g: Geo, base: Vector3, length: float, rad: float, dir: Vector3, up := 0.0) -> void:
+	var h := fposmod(base.x * 91.7 + base.y * 53.3 + base.z * 71.9 + length * 37.1, 1.0)
+	var bend := (0.08 + 0.2 * absf(h * 2.0 - 1.0)) * (1.0 if h < 0.5 else -1.0)
+	g.strand(base, length, rad, dir, up, bend, 1 if rad >= 0.028 else 0)
 
 static func _ring(g: Geo, n: int, y_angle: float, length: float, rad: float, tilt: float, spread := TAU, start := 0.0, up := 0.0, form := false, jitter := 0.3) -> void:
 	for i in n:
@@ -372,7 +379,7 @@ static func _ring(g: Geo, n: int, y_angle: float, length: float, rad: float, til
 		var dir := Vector3(sin(a) * cos(y_angle), sin(y_angle), cos(a) * cos(y_angle))
 		var base := dir * 0.085
 		var d := dir; d.y += tilt
-		g.spike(Vector3(base.x, base.y + 0.05, base.z - 0.015), l, rad, d, up)
+		_clump(g, Vector3(base.x, base.y + 0.05, base.z - 0.015), l, rad, d, up)
 
 static func _spiky(g: Geo, style: String) -> void:
 	match style:
@@ -391,7 +398,7 @@ static func _spiky(g: Geo, style: String) -> void:
 			_ring(g, 6, 0.6, 0.14, 0.045, 0.3)
 			for i in 9:
 				var a := PI * 0.65 + (i / 8.0) * PI * 0.7
-				g.spike(Vector3(sin(a) * 0.07, 0.05, cos(a) * 0.07 - 0.03), 0.55 + (i % 3) * 0.12, 0.05, Vector3(sin(a) * 0.4, -1, cos(a) * 0.4 - 0.25), 0.1)
+				_clump(g, Vector3(sin(a) * 0.07, 0.05, cos(a) * 0.07 - 0.03), 0.55 + (i % 3) * 0.12, 0.05, Vector3(sin(a) * 0.4, -1, cos(a) * 0.4 - 0.25), 0.1)
 
 static func _form(g: Geo, style: String) -> void:
 	match style:
@@ -402,7 +409,7 @@ static func _form(g: Geo, style: String) -> void:
 		"ssj2":
 			_ring(g, 10, 0.45, 0.27, 0.036, 2.0, PI * 1.55, PI * 0.72, 0.0, true, 0.45)
 			_ring(g, 8, 1.15, 0.3, 0.038, 1.6, TAU, 0.0, 0.0, true, 0.45)
-			g.spike(Vector3(0.03, 0.115, 0.083), 0.16, 0.019, Vector3(0.25, -1, 0.6), 0.2)
+			_clump(g, Vector3(0.03, 0.115, 0.083), 0.16, 0.019, Vector3(0.25, -1, 0.6), 0.2)
 		"ssj3":
 			_ring(g, 6, 0.95, 0.15, 0.05, 0.45, TAU, 0.0, 0.0, true)
 			_ring(g, 4, 0.15, 0.1, 0.03, -0.35, PI * 0.5, -PI * 0.25, 0.0, true)
@@ -410,19 +417,19 @@ static func _form(g: Geo, style: String) -> void:
 				var a := PI * 0.5 + (i / 14.0) * PI
 				var side := sin(a)
 				var l := 0.62 + (1.0 - absf(side)) * 0.32 + ((i * 7) % 5) * 0.03
-				g.spike(Vector3(side * 0.075, 0.08, cos(a) * 0.06 - 0.04), l, 0.06, Vector3(side * 0.42, -1, cos(a) * 0.25 - 0.42), 0.08)
+				_clump(g, Vector3(side * 0.075, 0.08, cos(a) * 0.06 - 0.04), l, 0.06, Vector3(side * 0.42, -1, cos(a) * 0.25 - 0.42), 0.08)
 		"ssj4":
 			_ring(g, 7, 0.9, 0.15, 0.05, 0.25, TAU, 0.0, -0.2, true)
 			_ring(g, 5, 0.12, 0.12, 0.03, -0.45, PI * 0.6, -PI * 0.3, 0.0, true)
 			for i in 11:
 				var a := PI * 0.55 + (i / 10.0) * PI * 0.9
 				var side := sin(a)
-				g.spike(Vector3(side * 0.075, 0.08, cos(a) * 0.06 - 0.04), 0.36 + ((i * 7) % 4) * 0.04, 0.055, Vector3(side * 0.6, -0.7, cos(a) * 0.3 - 0.6), 0.1)
+				_clump(g, Vector3(side * 0.075, 0.08, cos(a) * 0.06 - 0.04), 0.36 + ((i * 7) % 4) * 0.04, 0.055, Vector3(side * 0.6, -0.7, cos(a) * 0.3 - 0.6), 0.1)
 		"grade3":
 			_ring(g, 9, 0.35, 0.25, 0.066, 1.0, PI * 1.6, PI * 0.7, -0.1, true, 0.25)
 			_ring(g, 7, 1.0, 0.27, 0.07, 0.6, TAU, 0.0, -0.15, true, 0.25)
 			_ring(g, 4, 0.65, 0.2, 0.06, 0.9, PI * 0.7, -PI * 0.35, 0.1, true)
-			g.spike(Vector3(0.025, 0.11, 0.085), 0.1, 0.028, Vector3(0.2, -1, 0.7), 0.15)
+			_clump(g, Vector3(0.025, 0.11, 0.085), 0.1, 0.028, Vector3(0.2, -1, 0.7), 0.15)
 		"legendary":
 			_ring(g, 11, 0.4, 0.3, 0.064, 0.55, PI * 1.7, PI * 0.65, -0.3, true, 0.4)
 			_ring(g, 8, 1.05, 0.32, 0.066, 0.7, TAU, 0.0, -0.45, true, 0.4)
@@ -430,12 +437,12 @@ static func _form(g: Geo, style: String) -> void:
 			for i in 9:
 				var a := PI * 0.6 + (i / 8.0) * PI * 0.8
 				var side := sin(a)
-				g.spike(Vector3(side * 0.08, 0.06, cos(a) * 0.07 - 0.04), 0.3 + ((i * 7) % 4) * 0.04, 0.064, Vector3(side * 0.7, -0.9, cos(a) * 0.45 - 0.45), 0.15)
+				_clump(g, Vector3(side * 0.08, 0.06, cos(a) * 0.07 - 0.04), 0.3 + ((i * 7) % 4) * 0.04, 0.064, Vector3(side * 0.7, -0.9, cos(a) * 0.45 - 0.45), 0.15)
 		"ego":
 			_ring(g, 9, 0.5, 0.27, 0.058, 0.7, PI * 1.7, PI * 0.65, -0.2, true)
 			_ring(g, 6, 1.2, 0.34, 0.062, 1.2, TAU, 0.0, -0.15, true, 0.25)
 			_ring(g, 4, 0.85, 0.32, 0.056, 1.8, PI * 0.6, -PI * 0.3, -0.1, true, 0.25)
-			g.spike(Vector3(0, 0.125, 0.09), 0.07, 0.022, Vector3(0, -1, 0.35), 0.0)
+			_clump(g, Vector3(0, 0.125, 0.09), 0.07, 0.022, Vector3(0, -1, 0.35), 0.0)
 		"beast":
 			_ring(g, 9, 0.55, 0.36, 0.05, 2.6, PI * 1.6, PI * 0.7, -0.35, true, 0.35)
 			_ring(g, 6, 1.2, 0.42, 0.055, 2.8, TAU, 0.0, -0.3, true)

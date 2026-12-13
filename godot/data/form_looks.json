@@ -979,5 +979,58 @@
       "sparks": 1,
       "sparkColor": 9099519
     }
+  },
+  "FrostKingStorm": {
+    "hair": {
+      "style": "same",
+      "color": 12581119,
+      "glow": 0.5
+    },
+    "eyes": 8386303,
+    "skin": 8828116,
+    "chitin": 1451598,
+    "robeOff": true,
+    "gear": [
+      "ice_crown",
+      "icicle_horns",
+      "shoulder_crystals",
+      "ice_wings",
+      "ice_shards"
+    ],
+    "aura": {
+      "color": 2803967,
+      "core": 14220031,
+      "size": 0.9,
+      "flicker": 0.9,
+      "sparks": 2,
+      "sparkColor": 13170431,
+      "motes": 15269119
+    }
+  },
+  "FrostKingCrystal": {
+    "scale": 3,
+    "hair": {
+      "style": "same",
+      "color": 16055807,
+      "glow": 0.4
+    },
+    "eyes": 15269887,
+    "skin": 13954812,
+    "chitin": 15267583,
+    "robeOff": true,
+    "gear": [
+      "crystal_crown",
+      "crystal_plates",
+      "crystal_halo"
+    ],
+    "aura": {
+      "style": "ice",
+      "color": 9100543,
+      "core": 15793407,
+      "size": 0.62,
+      "flicker": 0.25,
+      "sparks": 0,
+      "motes": 16777215
+    }
   }
 }

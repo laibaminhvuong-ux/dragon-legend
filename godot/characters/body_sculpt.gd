@@ -255,7 +255,7 @@ const NAMED := {
 		"upper_arm": 0.9, "forearm": 0.92, "thigh": 0.94},
 }
 
-## Younger versions (look.age, user request 2026-11-05): a child has a much bigger head for the body (about 1/5 of
+## Younger and older versions (look.age, user request 2026-11-05): a child has a much bigger head for the body (about 1/5 of
 ## the height instead of 1/7), a soft round jaw, a thin neck, narrow shoulders and slim limbs; a teen sits between.
 const AGES := {
 	"child": {"head_w": 1.72, "head_h": 1.66, "head_d": 1.66, "jaw": 0.84, "chin": -0.006, "cheek": 1.08, "brow": -0.004, "neck": 0.62,
@@ -263,6 +263,10 @@ const AGES := {
 		"hands": 0.82, "thigh": 0.82, "calf": 0.8, "feet": 0.85, "height": 0.92},
 	"teen": {"head_w": 1.16, "head_h": 1.14, "head_d": 1.14, "height": 0.96, "jaw": 0.93, "neck": 0.88, "shoulders": 0.92, "chest": 0.93, "waist": 0.93,
 		"upper_arm": 0.88, "forearm": 0.9, "thigh": 0.92, "calf": 0.92, "hands": 0.92},
+	# elders (2026-12-13): a little shorter and thinner, a slightly smaller head, softer jaw (the hunch is a pose:
+	# AnimController._posture)
+	"elder": {"head_w": 0.97, "head_h": 0.97, "head_d": 0.97, "jaw": 0.95, "cheek": 0.96, "neck": 0.9, "shoulders": 0.93, "chest": 0.92,
+		"back": 1.03, "waist": 0.96, "upper_arm": 0.86, "forearm": 0.88, "hands": 0.95, "thigh": 0.88, "calf": 0.88, "height": 0.96},
 }
 
 ## Every female character (look.female): narrower shoulders, neck and arms, a defined waist and wider hips.

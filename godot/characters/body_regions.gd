@@ -66,11 +66,11 @@ static func colours(parts: Dictionary) -> PackedColorArray:
 	var sleeves: bool = parts.get("sleeves", false)
 	var armor: bool = parts.has("armor")
 	c[SKIN] = skin
-	c[TOP] = hx.call(parts.armor.plate) if armor else top
+	c[TOP] = hx.call(parts.armor.plate) if armor else (hx.call(parts.inner) if parts.has("inner") else top)   # inner: cropped jacket
 	c[PLATE] = hx.call(parts.armor.plate) if armor else top
 	c[TRIM] = hx.call(parts.armor.trim) if armor else top
 	c[UNDERSHIRT] = top if armor else (hx.call(parts.undershirt) if parts.has("undershirt") else top)
-	c[BELT] = hx.call(parts.sash) if parts.has("sash") else (top if not armor else hx.call(parts.armor.trim))
+	c[BELT] = hx.call(parts.sash) if parts.has("sash") else (hx.call(parts.belt) if parts.has("belt") else (top if not armor else hx.call(parts.armor.trim)))
 	c[PANTS] = hx.call(parts.pants)
 	c[BOOTS] = hx.call(parts.shoes)
 	c[SLEEVE] = skin if parts.get("vest", false) else top

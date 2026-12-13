@@ -116,6 +116,8 @@ static func dress(f: Fighter, parts: Dictionary, race_id: String, skin: Color) -
 	facial_hair(f)   # cast batch B5: look.moustache / beard, then glasses, hats, marks, jewellery (FaceGear)
 	FaceGear.dress(f)
 	Skirt.dress(f, parts)   # Dress / LongDress outfits, outfitParts skirt (characters/skirt.gd)
+	for id: Variant in parts.get("gear", []):   # pieces worn with the outfit itself (Winter Festival outfits)
+		gear(f, str(id))
 	var rp := features(race_id, f.look)
 	if rp.tail == "saiyan":
 		f.add_piece("DEF-hips", Transform3D.IDENTITY, _mesh("saiyan_tail", func(g: Geo) -> void:
@@ -401,6 +403,11 @@ static func costume(f: Fighter, id: String) -> void:
 		"vael":   # Vael the Unwound: a pale porcelain mask and a mantle of floating clock shards
 			f.add_piece("DEF-head", Hair.HEAD_SPACE, _mesh("vael_mask", func(g: Geo) -> void:
 				g.sphere(Transform3D(Basis.from_scale(Vector3(1.0, 1.15, 0.45)), Vector3(0, 0.05, 0.085)), 0.085, 10, 16)), material(Color.hex(0xf2eee6ff), 0.25))
+			var slit := material(Color.hex(0x1a3a48ff), 0.3)   # 2026-12-13: narrow eye slits, the blank mask read as a missing face
+			slit.emission_enabled = true; slit.emission = Color.hex(0x5ad8f0ff); slit.emission_energy_multiplier = 0.6
+			f.add_piece("DEF-head", Hair.HEAD_SPACE, _mesh("vael_slits", func(g: Geo) -> void:
+				for s in [1.0, -1.0]:
+					g.box(Transform3D(Basis.from_euler(Vector3(0, s * 0.35, s * -0.12)), Vector3(s * 0.03, 0.068, 0.12)), Vector3(0.032, 0.0055, 0.006))), slit)
 			f.add_piece("DEF-spine.003", Transform3D.IDENTITY, _mesh("vael_shards", func(g: Geo) -> void:
 				for i in 9:
 					var a := -1.1 + float(i) / 8.0 * 2.2
@@ -432,6 +439,8 @@ static func costume(f: Fighter, id: String) -> void:
 			f.add_piece("DEF-head", Hair.HEAD_SPACE, _mesh("zero_halo", func(g: Geo) -> void:
 				g.torus(Transform3D(Basis.from_euler(Vector3(PI / 2, 0, 0)), Vector3(0, 0.08, -0.12)), 0.17, 0.012)
 				g.sphere(Transform3D(Basis.from_scale(Vector3(1.02, 1.05, 1.02)), Vector3(0, 0.055, 0.0)), 0.112, 12, 18)), light)
+			f.add_piece("DEF-head", Hair.HEAD_SPACE, _mesh("zero_visor", func(g: Geo) -> void:   # 2026-12-13: a gold visor line round the light
+				g.torus(Transform3D(Basis.from_scale(Vector3(1.0, 1.0, 1.0)), Vector3(0, 0.062, 0.0)), 0.1155, 0.006, 32, 6)), material(Color.hex(0xd8b04aff), 0.35, 0.5))
 		"hollow":   # Hollow Kings: shadow copies with burning red eyes
 			var eyes := material(Color.hex(0xff2020ff), 0.2)
 			eyes.emission_enabled = true; eyes.emission = Color.hex(0xff1010ff); eyes.emission_energy_multiplier = 3.0
@@ -478,6 +487,7 @@ static func gear(f: Fighter, id: String) -> void:
 	gear_b3(f, id)   # Frieza Force / Frost Demon gear (scouters, horns, ...)
 	CreatureBodies.gear(f, id)   # cast batch B6: Namekian/animal heads, demon parts, props, creature bodies
 	CastB4.gear(f, id)   # Cel crest/wings/tail, helmets, caps, scarves, M belt (cast batch B4)
+	XmasParts.gear(f, id)   # Winter Festival hats, coat belt, sack, staff, Frost King crowns/armour/crystals (0.0.9)
 	match id:
 		"halo":   # angels: a glowing pale-blue ring floating round the back of the neck
 			var glow := material(Color.hex(0xbfe8ffff), 0.1)

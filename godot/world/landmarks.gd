@@ -12,7 +12,7 @@ const BUILDERS := ["pod", "crater", "crashpod", "farmhouse", "kamehouse", "snake
 	"paozuhut", "firecastle", "pilavcastle", "muscletower", "baabapalace", "korrintower", "piccorcastle", "lookout", "nexus", "echoprison"]
 
 static func _groups() -> Array:
-	return [LandmarksOrigins, LandmarksEarth, LandmarksDivine, LandmarksAlien]
+	return [LandmarksOrigins, LandmarksEarth, LandmarksDivine, LandmarksAlien, LandmarksXmas]
 
 static func has_builder(type: String) -> bool:
 	return type in BUILDERS or _group_for(type) != null

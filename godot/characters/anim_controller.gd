@@ -48,10 +48,14 @@ var _lunge := 0.0
 var _hitstop := 0.0
 var _hitstop_serial := 0
 var _style := ""
+var _idle_set := false
+# relaxed idles (2026-12-13): people who aren't fighting stand at ease, not in a guard (never pro/Idle_Tired_Loop)
+const RELAXED_IDLES := ["pro/Idle_LookAround_Loop", "pro/Idle_LookAround_Loop", "Idle_Talking"]
 
 func _init(f: Fighter) -> void:
 	player = f.anim_player
 	_f = f
+	style = _posture(style)
 	if not player.has_animation_library("moves"):
 		player.add_animation_library("moves", FightStyles.library(f))
 	_bt = AnimationNodeBlendTree.new()
@@ -152,6 +156,8 @@ static func _upper_tracks(sk: Skeleton3D) -> Array:
 func update(dt: float, anim: Dictionary) -> void:
 	if dt <= 0.0:
 		return
+	if not _idle_set:
+		_set_idle(idle_clip(_f.look, bool(anim.get("relaxed", false))))
 	var flying: bool = anim.get("flying", false) and not anim.get("dead",false)
 	var on_ground: bool = anim.get("onGround", true)
 	var speed := maxf(0.0,float(anim.get("speed", 0.0)))
@@ -360,5 +366,36 @@ func kicking() -> bool:
 
 func set_form(id: String) -> void:
 	form_id = id
-	style = MotionStyle.for_form(id)
+	style = _posture(MotionStyle.for_form(id))
 	_transform = 0.0
+
+## True for a moment after a form change (the face shows determination).
+func transforming() -> bool:
+	return _transform < 1.2
+
+## Elders stand slightly hunched (the chest leans forward, MotionStyle stance).
+func _posture(s: Dictionary) -> Dictionary:
+	if str(_f.look.get("age", "")) != "elder":
+		return s
+	var out := s.duplicate()
+	out.stance = float(out.get("stance", 0.0)) + 0.2
+	return out
+
+## The standing clip for a look: look.idle ("combat" = the guard), else a relaxed clip for people who aren't
+## fighting (`relaxed`: StoryView's non-boss NPCs), picked per face seed so a crowd mixes them; else the guard.
+static func idle_clip(look: Dictionary, relaxed: bool) -> String:
+	var own := str(look.get("idle", ""))
+	if own == "combat" or (own == "" and not relaxed):
+		return "Idle"
+	if own != "" and own != "pro/Idle_Tired_Loop":
+		return own
+	return RELAXED_IDLES[posmod(hash(str(look.get("faceSeed", JSON.stringify(look)))), RELAXED_IDLES.size())]
+
+## Puts `clip` in the locomotion blend's standing slot, started at a random point so crowds don't move in step.
+func _set_idle(clip: String) -> void:
+	_idle_set = true
+	if clip == "Idle" or not player.has_animation(clip):
+		return
+	var loco: AnimationNodeBlendSpace1D = _bt.get_node("loco")
+	(loco.get_blend_point_node(0) as AnimationNodeAnimation).animation = clip
+	tree.advance(randf() * player.get_animation(clip).length)

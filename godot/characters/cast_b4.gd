@@ -36,6 +36,10 @@ static func dress(f: Fighter, parts: Dictionary) -> void:
 			g.cylinder(Transform3D(Basis.from_euler(Vector3(PI / 2 - 0.25, 0, 0)), Vector3(0.075, 1.33, 0.118)), 0.026, 0.026, 0.008, 18)), Parts.material(Parts.hx(Outfits.rgb(parts.badge)), 0.5))
 		f.add_piece("DEF-spine.003", chest, Parts._mesh("rr_badge_rim", func(g: Geo) -> void:
 			g.torus(Transform3D(Basis.from_euler(Vector3(PI / 2 - 0.25, 0, 0)), Vector3(0.075, 1.33, 0.12)), 0.026, 0.004, 18, 6)), Parts.material(Color.hex(0xf2f2f2ff), 0.5))
+	if Outfits.rgb(parts.get("emblem")) >= 0:   # Wayfarer compass: a tall and a wide flat rhombus crossed, left chest
+		f.add_piece("DEF-spine.003", chest, Parts._mesh("wayfarer_emblem", func(g: Geo) -> void:
+			for k: Vector3 in [Vector3(0.55, 1.5, 1.0), Vector3(1.25, 0.45, 1.0)]:
+				g.box(Transform3D(Basis.from_euler(Vector3(-0.25, 0, 0)) * Basis.from_scale(k) * Basis.from_euler(Vector3(0, 0, PI / 4)), Vector3(0.08, 1.33, 0.126)), Vector3(0.04, 0.04, 0.007))), Parts.material(Parts.hx(Outfits.rgb(parts.emblem)), 0.45, 0.3))
 	if Outfits.rgb(parts.get("epaulettes")) >= 0:   # flat gold shoulder boards with a fringe
 		var pad := sqrt(Parts._sc(f, "upper_arm") * Parts._sc(f, "shoulders"))
 		for s in [1, -1]:

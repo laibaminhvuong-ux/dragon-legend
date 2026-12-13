@@ -493,6 +493,10 @@ func _dev_shot_setup() -> void:
 	if _args.has("pitch"):
 		await get_tree().create_timer(0.5).timeout
 		play.follow.pitch = float(_args.pitch)
+	if _args.has("dusk"):   # dev: --dusk=1 dims the sun and sky so lights read (Winter Festival screenshots)
+		for sun: DirectionalLight3D in play.find_children("*", "DirectionalLight3D", true, false): sun.light_energy *= 0.25
+		for we: WorldEnvironment in play.find_children("*", "WorldEnvironment", true, false):
+			we.environment.ambient_light_energy *= 0.4; we.environment.background_energy_multiplier *= 0.35
 	if _args.has("walk"):
 		_dev_walk(float(_args.walk))
 

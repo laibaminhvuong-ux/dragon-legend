@@ -103,13 +103,15 @@ func _settings() -> void:
 		sl.value_changed.connect(func(v: float) -> void: Settings.set_value(key, v); val.text = "%.2f" % v)
 		row.add_child(sl); row.add_child(val)
 		_box.add_child(row)
-	for s: Array in [["invertY", "Invert look"], ["showFps", "Show FPS"], ["voices", "Character voices"], ["fullscreen", "Fullscreen"], ["vsync", "VSync (lock to display)"]]:
+	for s: Array in [["invertY", "Invert look"], ["showFps", "Show FPS"], ["voices", "Character voices"], ["fullscreen", "Fullscreen"], ["vsync", "VSync (lock to display)"], ["animeShading", "Anime shading (cel + ink outline)"]]:
 		var cb := CheckButton.new(); cb.text = s[1]; cb.button_pressed = bool(Settings.get_value(s[0]))
 		var key: String = s[0]
 		cb.toggled.connect(func(on: bool) -> void:
 			Settings.set_value(key, on)
 			if key == "fullscreen" and DisplayServer.get_name() != "headless":
-				DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_FULLSCREEN if on else DisplayServer.WINDOW_MODE_WINDOWED))
+				DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_FULLSCREEN if on else DisplayServer.WINDOW_MODE_WINDOWED)
+			if key == "animeShading":
+				Events.emit_named("notify", {"text": "Anime shading applies to characters loaded from now on (travel or restart)."}))
 		_box.add_child(cb)
 	_box.add_child(UiKit.button("Reset settings", func() -> void: Settings.reset(); draw()))
 

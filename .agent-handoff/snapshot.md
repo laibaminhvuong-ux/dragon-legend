@@ -3,8 +3,13 @@
 Objective: the 0.0.9 update = character visual pass + Christmas event, finished, tested and installed on the user's PC by morning. No push/release.
 
 In progress (subagents, uncommitted):
-1. Hair + aura: Geo.cap winding fix, strand-clump hair shapes, aura rework (fx/). Running.
+1. Hair + aura: DONE (see work-log). Suite 460/463, the 3 failures are X1 Christmas tests.
 2. Shading/clothes/faces/idles: DONE (see work-log). Tests 451/454 at its run; the 3 failures were the Christmas agent's unfinished work.
-3. Creator defaults (original starter look per race) + NPC palettes + silhouettes. Running.
-4. X1 Christmas world + gameplay (event window, builders, Snowpeak snow + Earth rebake, gift hunt, Grandpa Frost quests, Frost King boss). Running.
-Next: when 1 and 3 finish, launch X2 (Christmas character parts, see backlog). Then full suite, quiet-machine fps on earth_plains/amber_city, commit, back up save, install, report to the user in Vietnamese with images.
+3. Creator defaults (original starter look per race) + NPC palettes + silhouettes: DONE (see work-log).
+4. X1 Christmas world + gameplay: DONE (see work-log); Earth re-baked; suite 469/469.
+5. X2 Christmas character parts: DONE (see work-log; suite 469/469 with --check-data).
+Next: full suite, quiet-machine fps on earth_plains/amber_city, commit, back up save, install, report to the user in Vietnamese with images.
+
+
+## 2026-12-13 09:15 status
+All feature work done and tests green (469/469), but a severe fps regression blocks the install (earth_plains 4 fps vs ~41 at HEAD). Perf agent is bisecting and fixing. After it: re-measure, commit, back up save, install, report to the user.

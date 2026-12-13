@@ -128,10 +128,13 @@ func _sync_pickups() -> void:
 			continue
 		var g := Node3D.new()
 		g.position = Vector3(float(p.x), float(p.y), float(p.z))
+		var tint := Color(1.0, 0.63, 0.25)
 		if str(p.item) == "supplies":
 			var crate := MeshInstance3D.new(); var bm := BoxMesh.new(); bm.size = Vector3(0.9, 0.7, 0.9)
 			crate.mesh = bm; crate.material_override = Parts.material(Color.hex(0x8a6a3aff), 0.8); crate.position.y = -0.25
 			g.add_child(crate)
+		elif str(p.item) in ["gift", "ornament"]:   # Winter Festival: a wrapped present with a red beam / a glass bauble
+			tint = _festive(g, str(p.item) == "gift")
 		else:
 			var orb: Dictionary = looks.get(str(p.item), looks.get("dragon_ball", {"scale": 1.0, "color": 0xff8a20}))
 			var ball := MeshInstance3D.new(); ball.mesh = _ball; ball.material_override = _orb_mat
@@ -145,10 +148,11 @@ func _sync_pickups() -> void:
 				tag.position.y = 1.7
 				g.add_child(tag)
 		var glow := MeshInstance3D.new(); var q := QuadMesh.new(); q.size = Vector2(2.4, 2.4)
-		var gm := ShaderMaterial.new(); gm.shader = GLOW; gm.set_shader_parameter("tint", Color(1.0, 0.63, 0.25))
+		var gm := ShaderMaterial.new(); gm.shader = GLOW; gm.set_shader_parameter("tint", tint)
 		q.material = gm; glow.mesh = q; glow.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		g.add_child(glow)
-		var light := OmniLight3D.new(); light.light_color = Color(1.0, 0.7, 0.35); light.light_energy = 1.2; light.omni_range = 4.0
+		var light := OmniLight3D.new(); light.light_color = tint.lerp(Color(1.0, 0.7, 0.35), 0.5); light.light_energy = 1.2; light.omni_range = 4.0
+		light.distance_fade_enabled = true; light.distance_fade_begin = 60.0; light.distance_fade_length = 20.0   # 25 gifts: near ones only
 		g.add_child(light)
 		add_child(g)
 		pickups[key] = g
@@ -158,6 +162,56 @@ func _sync_pickups() -> void:
 			if (pickups[k] as Node3D).position.distance_to(_player_pos) < 8.0: GameSfx.play(self, "item_pickup")
 			(pickups[k] as Node).queue_free()
 			pickups.erase(k)
+
+## The gift-hunt present (red box, gold ribbon and bow, a red beam of light and a "Lost gift" tag) or a tree ornament
+## (glass bauble). The first child spins (update_view). Returns the glow tint.
+func _festive(g: Node3D, gift: bool) -> Color:
+	var gold := _glow_mat(0xffd040, 0.3, 1.6)
+	if not gift:
+		var ball := MeshInstance3D.new(); var sm := SphereMesh.new(); sm.radius = 0.28; sm.height = 0.56
+		var glass := _glow_mat(0xd02838, 0.15, 0.5); glass.metallic = 0.6
+		ball.mesh = sm; ball.material_override = glass
+		var cap := MeshInstance3D.new(); var cm := CylinderMesh.new(); cm.top_radius = 0.07; cm.bottom_radius = 0.07; cm.height = 0.1
+		cap.mesh = cm; cap.material_override = gold; cap.position.y = 0.3
+		ball.add_child(cap)
+		g.add_child(ball)
+		return Color(1.0, 0.45, 0.4)
+	var crate := MeshInstance3D.new(); var bm := BoxMesh.new(); bm.size = Vector3(0.9, 0.7, 0.9)
+	var red := _glow_mat(0xd02030, 0.5, 0.35)
+	crate.mesh = bm; crate.material_override = red; crate.position.y = -0.25
+	g.add_child(crate)
+	for k in 2:
+		var strip := MeshInstance3D.new(); var sm := BoxMesh.new()
+		sm.size = Vector3(0.92, 0.72, 0.16) if k == 0 else Vector3(0.16, 0.72, 0.92)
+		strip.mesh = sm; strip.material_override = gold
+		crate.add_child(strip)
+	for s in [1.0, -1.0]:
+		var loop := MeshInstance3D.new(); var tm := TorusMesh.new(); tm.inner_radius = 0.08; tm.outer_radius = 0.14
+		loop.mesh = tm; loop.material_override = gold; loop.position = Vector3(s * 0.1, 0.42, 0)
+		loop.basis = Basis(Vector3(0, 0, 1), PI / 2.0 - s * 0.5) * Basis(Vector3(1, 0, 0), PI / 2.0)
+		crate.add_child(loop)
+	var cyl := CylinderMesh.new(); cyl.top_radius = 0.35; cyl.bottom_radius = 0.35; cyl.height = 120.0; cyl.radial_segments = 16; cyl.cap_top = false; cyl.cap_bottom = false
+	var beam := MeshInstance3D.new(); beam.mesh = cyl; beam.material_override = _energy; beam.position.y = 60.0
+	beam.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	beam.set_instance_shader_parameter("energy_color", Color("#ff5a4a"))
+	beam.set_instance_shader_parameter("strength", 0.3)
+	beam.visibility_range_end = 1500.0
+	g.add_child(beam)
+	var tag := _label("Lost gift", Color("#ffe08a"))
+	tag.position.y = 2.4
+	tag.visibility_range_end = 120.0
+	g.add_child(tag)
+	return Color(1.0, 0.4, 0.35)
+
+static var _glow_mats: Dictionary = {}
+func _glow_mat(hex: int, rough: float, glow: float) -> StandardMaterial3D:
+	var key := "%06x|%s|%s" % [hex, rough, glow]
+	if not _glow_mats.has(key):
+		var m := StandardMaterial3D.new()
+		m.albedo_color = Color.hex((hex << 8) | 0xff); m.roughness = rough
+		m.emission_enabled = true; m.emission = m.albedo_color; m.emission_energy_multiplier = glow
+		_glow_mats[key] = m
+	return _glow_mats[key]
 
 func _sync_pads() -> void:
 	var list: Array = story.pads()
@@ -207,7 +261,7 @@ func update_view(dt: float, player_pos: Vector3) -> void:
 		var diff := fposmod(want - float(e.yaw) + PI, TAU) - PI
 		e.yaw = float(e.yaw) + diff * minf(1.0, dt * 4.0)
 		model.rotation.y = e.yaw
-		model.call("update", dt, {"talking": d < 4.0 * float(n.get("scale", 1.0)), "sitting": seated})
+		model.call("update", dt, {"talking": d < 4.0 * float(n.get("scale", 1.0)), "sitting": seated, "relaxed": not n.get("boss", false)})   # relaxed: an at-ease idle (AnimController.idle_clip)
 		if model.has_meta("boss_aura"):
 			(model.get_meta("boss_aura") as Aura).update(dt)
 	for g: Node3D in pickups.values():

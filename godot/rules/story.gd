@@ -54,7 +54,7 @@ func is_done(id: String) -> bool:
 func is_active(id: String) -> bool:
 	return slot.quests.get(id,{}).get("status")=="active"
 func visible(n: Dictionary) -> bool:
-	if not zone.has_region(n.zone) or (n.has("after") and not is_done(n.after)) or (n.has("before") and is_done(n.before)) or (n.has("flagged") and not state.flags.get(n.flagged,false)):
+	if not RuleSeason.row_on(n) or not zone.has_region(n.zone) or (n.has("after") and not is_done(n.after)) or (n.has("before") and is_done(n.before)) or (n.has("flagged") and not state.flags.get(n.flagged,false)):
 		return false
 	if n.has("afterStep") and not is_done(n.afterStep[0]) and not (is_active(n.afterStep[0]) and slot.quests[n.afterStep[0]].step>=n.afterStep[1]):
 		return false
@@ -86,7 +86,7 @@ func required_after(q: Dictionary) -> Array:
 		required.erase("k07_piccor_jr")
 	return required
 func can_accept(q: Dictionary) -> bool:
-	if q.get("legacy",false) or q.get("automatic",false) or is_active(q.id) or (is_done(q.id) and not q.get("repeat",false)) or slot.level<q.get("level",1):
+	if not RuleSeason.row_on(q) or q.get("legacy",false) or q.get("automatic",false) or is_active(q.id) or (is_done(q.id) and not q.get("repeat",false)) or slot.level<q.get("level",1):
 		return false
 	if q.has("path") and not game().forms.has_form_path(slot,q.path):
 		return false
@@ -97,7 +97,8 @@ func can_accept(q: Dictionary) -> bool:
 			return false
 	return true
 func active_quests() -> Array:
-	return quests.filter(func(q: Dictionary) -> bool: return is_active(q.id))
+	# an event quest left active when its season ended sleeps until the event returns (no pickups, tracker, foes)
+	return quests.filter(func(q: Dictionary) -> bool: return is_active(q.id) and RuleSeason.row_on(q))
 func step_of(q: Dictionary) -> Dictionary:
 	return q.steps[int(slot.quests[q.id].step)]
 func advance(q: Dictionary,quiet: bool = false) -> void:
@@ -160,6 +161,8 @@ func complete(q: Dictionary) -> void:
 			state.unlocked.append(id)
 	for id: String in r.get("items",{}):
 		state.items[id] = state.items.get(id,0)+r.items[id]
+	for id: String in r.get("flags",[]):   # unlock flags (Winter Festival outfits, read by the outfit/character side)
+		state.flags[id] = true
 	emit("questCompleted",{"id":q.id,"title":q.title})
 	emit("notify",{"text":"Quest complete: %s (+%s XP)" % [q.title,xp]})
 	if xp:
@@ -403,7 +406,9 @@ func encounters() -> Array:
 		var c: Dictionary = characters[n.who] if not n.is_empty() else {}
 		var name: String = c.get("name",s.enemy.replace("_"," ")) if not s.enemy.begins_with("patrol_") else "Hostile Trainee"
 		var look: Variant = c.get("look") if not s.enemy.begins_with("patrol_") else game().schema.default_look("Human").merged({"outfitTint":3},true)
-		var row := {"key":s.enemy,"style":c.get("style","turtle"),"questId":q.id,"step":slot.quests[q.id].step,"name":name,"look":look,"scale":c.get("scale",1),"level":s.get("enemyLevel",q.get("level",1))}
+		var level: Variant = s.get("enemyLevel",q.get("level",1))
+		if str(level)=="player": level = maxi(1,int(slot.level))   # event bosses fight at the player's level
+		var row := {"key":s.enemy,"style":c.get("style","turtle"),"questId":q.id,"step":slot.quests[q.id].step,"name":name,"look":look,"scale":c.get("scale",1),"level":level}
 		if count<=1:
 			if s.enemy.begins_with("patrol_"):
 				continue
@@ -569,7 +574,7 @@ func progress_text(q: Dictionary) -> String:
 	var s: Dictionary = step_of(q)
 	match s.type:
 		"train": return "%d / %s s" % [int(st.t),s.seconds]
-		"collect": return "%d / %d" % [st.get("collected",[]).size(),s.spots.size()]
+		"collect": return ("%s %d/%d" % [s.counter,st.get("collected",[]).size(),s.spots.size()]) if s.has("counter") else "%d / %d" % [st.get("collected",[]).size(),s.spots.size()]
 		"defeat": return "%d / %s" % [int(st.count),s.count] if s.get("count",1)>1 else ""
 		"level": return "level %s / %s" % [slot.level,s.level]
 	return ""

@@ -85,7 +85,10 @@ func _draw() -> void:
 	var race: Dictionary = Data.races[look.race]
 	var order: Array = _race_order()
 	_choices("Race", order.map(func(id: String) -> Array: return [id, Data.races[id].name]), look.race, func(v: Variant) -> void:
-		look["race"] = v; look = _fix(look); _draw())
+		look["race"] = v
+		var d := RuleSchema.new().default_look(str(v))   # each race starts in its own starter colours and hair
+		for k: String in ["hair", "hairColor", "outfit", "outfitTint", "kiColor"]: look[k] = d[k]
+		look = _fix(look); _draw())
 	var desc := UiKit.label(RuleRuntime.rename_text(str(race.get("desc", race.get("description", "")))), "Muted", true)
 	desc.custom_minimum_size.x = 560
 	_form.add_child(desc)
@@ -95,7 +98,7 @@ func _draw() -> void:
 		if v and str(look.get("hair", "")) in ["Spiky", "Wild", "Swept", "LongSpiky", "Short", "Bowl"] and hairs.has("Long"):
 			look["hair"] = "Long"   # a feminine default; any style can still be picked
 		elif not v and str(look.get("hair", "")) in ["Long", "Bun"] and hairs.size() > 0:
-			look["hair"] = hairs[0]
+			look["hair"] = RuleSchema.new().default_look(str(race.id)).hair
 		_draw())
 	_choices("Build", Data.appearance.BUILDS.map(func(x: Dictionary) -> Array: return [x.id, x.name]), look.get("build"), func(v: Variant) -> void: look["build"] = v; _draw())
 	_swatches("Skin", race.skins, int(look.get("skin", 0)), func(i: int) -> void: look["skin"] = i; _draw())

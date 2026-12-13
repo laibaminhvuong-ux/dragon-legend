@@ -10,8 +10,14 @@ uniform float boot_detail = 0.0;  // 1 = cuff trim line, wrap laces and a dark s
 uniform vec4 skin_color : source_color = vec4(0.95, 0.8, 0.65, 1.0);
 uniform float skin_metal = 0.0;
 uniform float plate_gloss = 0.0;
+uniform float cloth_rough = 0.88;   // per outfit / look (Outfits.parts "rough", look.clothRough): gi 0.9 .. leather 0.6
+uniform float plate_rough = 0.42;  // armour plate (look.plateRough); was 0.3 + specular 0.6, hot spots
+uniform float plate_spec = 0.45;
 uniform vec4 eye_color : source_color = vec4(0.16, 0.11, 0.08, 1.0);
-uniform int face = 0;            // 0 calm, 1 fierce, 2 smirk, 3 determined, 4 cold
+uniform int face = 0;            // 0 calm, 1 fierce, 2 smirk, 3 determined, 4 cold, 5 hurt (Fighter._update_face)
+uniform float blink = 0.0;       // 1 = eyes shut (a blink)
+uniform float mouth_open = 0.0;  // 0..1 the mouth opens (talking, hurt)
+uniform float elder = 0.0;       // 1 = look.age "elder": forehead, cheek and eye-corner lines
 uniform float brows = 1.0;
 uniform vec4 brow_color : source_color = vec4(0.08, 0.06, 0.05, 1.0);
 // per-character face proportions (FaceShape); the defaults are the original face
@@ -29,6 +35,9 @@ uniform float forehead_mark = 0.0;
 uniform vec4 mark_color : source_color = vec4(0.1, 0.05, 0.05, 1.0);
 
 varying vec3 rest;
+#ifdef TOON
+varying float v_skin;   // bare skin amount, for the warm shadow in outfit_toon's light()
+#endif
 
 void vertex() { rest = CUSTOM0.xyz; }
 
@@ -169,10 +178,12 @@ void fragment() {
 		else if (face == 3) { cut = 0.005; droop = 0.2; }    // determined
 		else if (face == 4) { cut = 0.009; droop = 0.06; }   // cold
 		else if (face == 2) { cut = 0.004; droop = 0.1; }    // smirk
+		else if (face == 5) { cut = 0.0095; droop = -0.3; }  // hurt: squeezed, inner corners up
 		vec2 ab = mix(vec2(0.0215, 0.0158), vec2(0.0228, 0.0198), feminine);   // men: sharper, slimmer eyes
 		float top_line = ab.y * 0.72 - cut + droop * (-q.x);   // lower toward the nose when angry
 		float eye_sdf = max(ellipse(q, ab), q.y - top_line);
-		float eye = inside(eye_sdf) * front;
+		float shut = step(0.5, blink);
+		float eye = inside(eye_sdf) * front * (1.0 - shut);
 		vec2 iq = q - vec2(-0.0015, -0.002);
 		float ir = face_mouth.z;
 		float iris = inside(ellipse(iq, vec2(0.0108, 0.0148) * ir)) * eye;
@@ -189,10 +200,12 @@ void fragment() {
 		c = mix(c, iris_col, iris);
 		c = mix(c, vec3(0.03, 0.025, 0.03), pupil);
 		c = mix(c, vec3(1.0), shine);
-		c = mix(c, vec3(0.06, 0.05, 0.06), max(lash, lower * 0.8));
+		c = mix(c, vec3(0.06, 0.05, 0.06), max(lash, lower * 0.8) * (1.0 - shut));
+		// a blink: the shut lid as one soft curved line
+		c = mix(c, vec3(0.06, 0.05, 0.06), inside(max(abs(q.y + 0.002 - q.x * q.x * 7.0) - 0.0017, abs(q.x) - ab.x)) * front * shut);
 		// brows: thin strokes set well above the eyes; angle by expression
 		float by = 1.729 + face_eyes.w + face_brows.w;
-		float tilt = face == 1 ? 0.5 : (face == 3 ? 0.32 : (face == 4 ? 0.12 : (face == 2 ? 0.16 : -0.12)));
+		float tilt = face == 1 ? 0.5 : (face == 3 ? 0.32 : (face == 4 ? 0.12 : (face == 2 ? 0.16 : (face == 5 ? -0.45 : -0.12))));
 		vec2 bq = vec2(ax - face_eyes.y, p.y);
 		float bx = clamp((bq.x - 0.045) / 0.026, -1.0, 1.0);
 		bq.y -= (face_brows.z * 0.003 + 0.002) * (1.0 - bx * bx);
@@ -205,10 +218,13 @@ void fragment() {
 		vec2 mq = vec2(p.x / face_mouth.x, p.y - 1.626 - face_mouth.y);
 		float mouth_sdf;
 		if (face == 2) mouth_sdf = segment(mq, vec2(-0.01, 0.0), vec2(0.012, 0.004), 0.0014);
-		else if (face == 1) mouth_sdf = segment(mq, vec2(-0.011, -0.001), vec2(0.011, -0.001), 0.0016) + mq.x * mq.x * 4.0;
+		else if (face == 1 || face == 5) mouth_sdf = segment(mq, vec2(-0.011, -0.001), vec2(0.011, -0.001), 0.0016) + mq.x * mq.x * 4.0;
 		else if (face == 3) mouth_sdf = segment(mq, vec2(-0.01, 0.0), vec2(0.01, 0.0), 0.0014);
 		else if (face == 4) mouth_sdf = segment(mq, vec2(-0.008, 0.0), vec2(0.008, 0.0), 0.0011);
 		else mouth_sdf = max(max(abs(length(mq - vec2(0.0, 0.022)) - 0.023) - 0.0014, abs(mq.x) - 0.011), mq.y - 0.012);   // the smile is the bottom of the circle only   // clip with max: a step makes fwidth draw lines down the face
+		if (mouth_open > 0.01) {   // talking / hurt: an open mouth below the line
+			mouth_sdf = min(mouth_sdf, ellipse(mq - vec2(0.0, -0.003 * mouth_open), vec2(0.0085, 0.0012 + 0.0058 * mouth_open)));
+		}
 		c = mix(c, vec3(0.36, 0.14, 0.12), inside(mouth_sdf) * front);
 		if (feminine > 0.5) {
 			c = mix(c, vec3(0.78, 0.36, 0.4), inside(ellipse(vec2(mq.x, mq.y + 0.0012), vec2(0.009 * face_mouth.x, 0.0035))) * 0.6 * front);
@@ -218,6 +234,14 @@ void fragment() {
 		if (face_mouth.w > 0.5 && face_mouth.w < 1.5) {
 			float scar = inside(segment(vec2(p.x, p.y), vec2(-0.062, 1.708), vec2(-0.032, 1.664), 0.0016));
 			c = mix(c, skin_color.rgb * vec3(0.72, 0.52, 0.5), scar * front);
+		}
+		if (elder > 0.5) {   // age lines: two forehead creases, nose-to-mouth cheek lines, crow's feet
+			float ln = inside(segment(vec2(p.x, p.y), vec2(-0.03, 1.757), vec2(0.03, 1.757), 0.0011));
+			ln = max(ln, inside(segment(vec2(p.x, p.y), vec2(-0.021, 1.767), vec2(0.021, 1.767), 0.001)));
+			ln = max(ln, inside(segment(vec2(ax, p.y), vec2(0.017, 1.656), vec2(0.025, 1.629), 0.0011)));
+			ln = max(ln, inside(segment(vec2(ax, p.y), vec2(0.068, 1.701), vec2(0.078, 1.707), 0.0009)));
+			ln = max(ln, inside(segment(vec2(ax, p.y), vec2(0.068, 1.694), vec2(0.077, 1.689), 0.0009)));
+			c = mix(c, skin_color.rgb * vec3(0.6, 0.47, 0.43), ln * front * skin * 0.85);
 		}
 		} else {
 		vec2 q = vec2(ax - 0.039 - face_eyes.y, p.y - 1.703 - face_eyes.w);   // per-eye frame, +x outwards
@@ -302,9 +326,12 @@ void fragment() {
 	float weave = (fract(sin(dot(floor(UV * 900.0), vec2(12.9898, 78.233))) * 43758.5453) - 0.5) * 0.05;
 	c *= 1.0 + weave * (1.0 - skin) * (1.0 - plate);
 	ALBEDO = c;
-	ROUGHNESS = mix(mix(0.88, mix(0.5, 0.3, skin_metal) - (skin_pattern == 3 ? 0.18 : 0.0), skin), 0.3, plate);
+#ifdef TOON
+	v_skin = skin * (1.0 - skin_metal);
+#endif
+	ROUGHNESS = mix(mix(cloth_rough, mix(0.5, 0.3, skin_metal) - (skin_pattern == 3 ? 0.18 : 0.0), skin), plate_rough, plate);
 	METALLIC = skin * skin_metal;
-	SPECULAR = mix(mix(0.2, 0.35, skin), 0.6, plate);
+	SPECULAR = mix(mix(0.2, 0.35, skin), plate_spec, plate);
 #ifdef TOON
 	SPECULAR = 0.0;   // cel look: no glossy reflections, only the drawn highlight in light()
 	ROUGHNESS = 1.0;

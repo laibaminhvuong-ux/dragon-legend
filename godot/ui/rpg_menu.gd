@@ -433,7 +433,7 @@ func _tab_quests() -> void:
 	for row: Dictionary in rows:
 		var id: String = row.id
 		_box.add_child(UiKit.label(row.title,"HeaderMedium"))
-		_box.add_child(UiKit.label(str(row.objective),"Muted",true))
+		_box.add_child(UiKit.label(str(row.objective)+((" · "+str(row.progress)) if str(row.get("progress",""))!="" else ""),"Muted",true))   # e.g. "Gifts 7/25"
 		_box.add_child(UiKit.button("◆ Tracking" if row.get("tracked",false) else "Track and show direction",func() -> void:
 			if play.story.track_quest(id):
 				if save.is_valid(): save.call()

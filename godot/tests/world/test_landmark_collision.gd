@@ -4,7 +4,7 @@ extends TestCase
 # into the walls with the game's own RuleCollision stops, and no arrival / door / NPC / quest point is inside.
 
 ## Types that are not buildings (holes, floating or flat things, scenery parts made of decoration): no colliders needed.
-const NOT_SOLID := ["crater", "interior", "kaiband", "beerusisle", "serpentcoils", "kaiorb", "cupstand", "toparena"]
+const NOT_SOLID := ["crater", "interior", "kaiband", "beerusisle", "serpentcoils", "kaiorb", "cupstand", "toparena", "xmasgifts", "xmaslamp"]   # festival gifts / lamp posts: decoration (posts are never solid)
 ## Arenas, plazas and villages: open in the middle by design (you fight / walk there), probed at their biggest piece.
 const OPEN := ["budokai", "cellring", "u6arena", "budokaihall", "lookout", "lookoutpalace", "nexus",
 	"serpenthead", "bloodpool", "yardratvillage", "floatcups", "vampacrater"]

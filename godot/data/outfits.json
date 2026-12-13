@@ -1,4 +1,12 @@
 {
+  "Wayfarer": {
+    "id": "Wayfarer",
+    "name": "Wayfarer Jacket",
+    "starter": true,
+    "races": null,
+    "unlock": "starter",
+    "price": 0
+  },
   "TurtleGi": {
     "id": "TurtleGi",
     "name": "Turtle School Gi",
@@ -121,5 +129,50 @@
     "races": null,
     "unlock": "quest",
     "price": null
+  },
+  "FestiveGi": {
+    "id": "FestiveGi",
+    "name": "Festive Gi",
+    "starter": false,
+    "races": null,
+    "unlock": "event",
+    "price": null,
+    "flag": "xmas_outfit_santa_gi"
+  },
+  "CozySweater": {
+    "id": "CozySweater",
+    "name": "Cozy Sweater",
+    "starter": false,
+    "races": null,
+    "unlock": "event",
+    "price": null,
+    "flag": "xmas_outfit_cozy_sweater"
+  },
+  "WinterCloak": {
+    "id": "WinterCloak",
+    "name": "Winter Cloak",
+    "starter": false,
+    "races": null,
+    "unlock": "event",
+    "price": null,
+    "flag": "xmas_outfit_winter_cloak"
+  },
+  "RibbonVest": {
+    "id": "RibbonVest",
+    "name": "Gift-Ribbon Vest",
+    "starter": false,
+    "races": null,
+    "unlock": "event",
+    "price": null,
+    "flag": "xmas_outfit_ribbon_vest"
+  },
+  "SnowflakeRobe": {
+    "id": "SnowflakeRobe",
+    "name": "Snowflake Robe",
+    "starter": false,
+    "races": null,
+    "unlock": "event",
+    "price": null,
+    "flag": "xmas_outfit_snowflake_robe"
   }
 }

@@ -32,7 +32,9 @@
     "origins_ball": "childhood Dragon Orb",
     "origins_milk": "milk delivery",
     "origins_keepsake": "four-star keepsake",
-    "origins_divine_water": "Ultra Divine Water"
+    "origins_divine_water": "Ultra Divine Water",
+    "gift": "a lost gift",
+    "ornament": "a tree ornament"
   },
   "ambient": {
     "goku_plains": "Hey! Want to spar later? I'm starving though.",

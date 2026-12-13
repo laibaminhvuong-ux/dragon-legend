@@ -1,5 +1,6 @@
 // Transformation aura shell (port of the JS aura): a unit sphere drawn up into flickering tongues of flame,
-// additive, with brighter licks at the silhouette. Per-instance parameters, so every aura shares one material.
+// additive, visible only towards its silhouette (fresnel) so the body inside stays clear. Per-instance parameters,
+// so every aura shares one material.
 shader_type spatial;
 render_mode blend_add, unshaded, cull_disabled, depth_draw_never, shadows_disabled;
 
@@ -28,9 +29,9 @@ void vertex() {
 	float t = time * mix(2.6, 1.1, calm) * (0.6 + flicker * 0.6);
 	float n = n3(vec3(p.x * 2.6, p.y * 2.0 - t, p.z * 2.6));
 	float tongue = smoothstep(0.1, 1.0, h) * (0.35 + 0.9 * n) * mix(1.0, 0.35, calm);
-	p.y += tongue * 0.75;
-	p += NORMAL * (n - 0.5) * mix(0.16, 0.05, calm);
-	p *= 1.0 + burst * 0.45;
+	p.y += tongue * 0.55;
+	p += NORMAL * (n - 0.5) * mix(0.15, 0.05, calm);
+	p *= 1.0 + burst * 0.3;
 	vp = VERTEX;
 	VERTEX = p;
 }
@@ -41,9 +42,9 @@ void fragment() {
 	float t = time * mix(3.2, 1.2, calm) * (0.6 + flicker * 0.6);
 	float s = n3(vec3(a * 2.5, vp.y * 3.0 - t, 0.5)) * 0.65 + n3(vec3(a * 6.0, vp.y * 7.0 - t * 1.7, 2.0)) * 0.35;
 	s = mix(s, 0.62, calm * 0.7);
-	float edge = pow(f, mix(0.9, 1.6, calm));
+	float edge = smoothstep(0.12, 0.9, f) * mix(1.0, 0.8, calm);   // rim only: nothing where the shell faces the camera
 	float flame = smoothstep(0.22, 0.7, s);
-	float alpha = (edge * 0.95 + 0.1 * flame) * mix(0.35, 1.0, flame) * smoothstep(-1.0, -0.55, vp.y);
+	float alpha = edge * mix(0.12, 1.2, flame * flame) * smoothstep(-1.0, -0.55, vp.y);   // broken into licks of flame
 	alpha *= intensity * (0.85 + 0.15 * sin(time * 23.0) * flicker) + burst * 0.6;
 	vec3 col = mix(core.rgb, color.rgb, smoothstep(0.15, 0.8, f));
 	ALBEDO = col * alpha * clamp(alpha, 0.0, 1.0) * 1.15;   // the JS additive blend weighted the colour by alpha twice

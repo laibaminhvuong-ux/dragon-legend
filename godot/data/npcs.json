@@ -2369,5 +2369,101 @@
         "text": "Gogeto's fur turns red: Super Saiyar 4!"
       }
     ]
+  },
+  {
+    "id": "grandpa_frost",
+    "who": "grandpa_frost",
+    "zone": "snowpeak_village",
+    "x": -6,
+    "z": -11.6,
+    "rot": 2.5,
+    "event": "xmas"
+  },
+  {
+    "id": "xmas_tamsin",
+    "who": "xmas_tamsin",
+    "zone": "snowpeak_village",
+    "x": 9,
+    "z": 20,
+    "rot": 3.141592653589793,
+    "event": "xmas"
+  },
+  {
+    "id": "xmas_bram",
+    "who": "xmas_bram",
+    "zone": "snowpeak_village",
+    "x": -20,
+    "z": 6,
+    "rot": 1.5707963267948966,
+    "event": "xmas"
+  },
+  {
+    "id": "xmas_pell",
+    "who": "xmas_pell",
+    "zone": "snowpeak_village",
+    "x": 5,
+    "z": -40,
+    "rot": -1.5707963267948966,
+    "event": "xmas"
+  },
+  {
+    "id": "xmas_frostfawn_lost",
+    "who": "xmas_frostfawn",
+    "zone": "snowpeak_village",
+    "x": -150,
+    "z": 120,
+    "rot": 1.2,
+    "event": "xmas",
+    "afterStep": [
+      "xmas_3_fawn",
+      0
+    ],
+    "before": "xmas_3_fawn"
+  },
+  {
+    "id": "xmas_frostfawn",
+    "who": "xmas_frostfawn",
+    "zone": "snowpeak_village",
+    "x": -3.8,
+    "z": -13.2,
+    "rot": 2.8,
+    "event": "xmas",
+    "after": "xmas_3_fawn"
+  },
+  {
+    "id": "frost_king",
+    "who": "frost_king",
+    "zone": "snowpeak_village",
+    "x": 0,
+    "z": 150,
+    "rot": 3.141592653589793,
+    "event": "xmas",
+    "boss": true,
+    "after": "xmas_4_gifts",
+    "before": "xmas_5_frost_king",
+    "phases": [
+      {
+        "at": 1,
+        "name": "Opening",
+        "damage": 1,
+        "speed": 1
+      },
+      {
+        "at": 0.66,
+        "form": "FrostKingStorm",
+        "damage": 1.12,
+        "speed": 1.06,
+        "name": "Storm Armour",
+        "text": "The Rime King calls the blizzard: Storm Armour!"
+      },
+      {
+        "at": 0.33,
+        "form": "Giant",
+        "damage": 1.25,
+        "speed": 1,
+        "name": "Crystal Colossus",
+        "text": "The Rime King freezes into a crystal colossus!"
+      }
+    ]
   }
 ]

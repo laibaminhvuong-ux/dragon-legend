@@ -42,14 +42,27 @@ static func normalize_ki_hex(value: Variant) -> Variant:
 		text = text[0] + text[0] + text[1] + text[1] + text[2] + text[2]
 	return "#" + text.to_lower()
 
+## Creator defaults per race (user request 2026-12-13): the original Wayfarer Jacket, not the hero's gi or spiky black
+## hair, and each race its own colours. Only new fighters use these: saves keep their stored look.
+## outfitTint 7 teal, 8 maroon, 9 olive, 10 slate, 3 black, 4 white; hairColor 0 black, 1 brown, 4 red.
+const STARTER_OUTFIT := "Wayfarer"
+const STARTER := {"Saiyan": {"hair": "Ponytail", "hairColor": 4, "outfitTint": 7, "kiColor": 2}, "HalfSaiyan": {"hair": "Short", "hairColor": 0, "outfitTint": 10, "kiColor": 1},
+	"Human": {"hair": "Short", "hairColor": 1, "outfitTint": 8, "kiColor": 0}, "Namekian": {"outfitTint": 4, "kiColor": 6},
+	"FrostDemon": {"outfitTint": 3, "kiColor": 4}, "Majin": {"outfitTint": 9, "kiColor": 7}}
+
 func default_look(race_id: String = "Saiyan") -> Dictionary:
 	var race: Dictionary = races.get(race_id, races.Saiyan)
-	var outfit: String = "TurtleGi"
-	for id: String in outfits:
-		if outfits[id].starter and outfit_allowed(id, race.id):
-			outfit = id
-			break
-	return {"race":race.id,"skin":0,"face":appearance.FACES[0].id,"hair":race.hairStyles[0],"hairColor":0,"kiColor":0,"build":"Average","outfit":outfit,"outfitTint":0}
+	var outfit: String = STARTER_OUTFIT if outfits.get(STARTER_OUTFIT, {}).get("starter", false) and outfit_allowed(STARTER_OUTFIT, race.id) else "TurtleGi"
+	if outfit == "TurtleGi":
+		for id: String in outfits:
+			if outfits[id].starter and outfit_allowed(id, race.id):
+				outfit = id
+				break
+	var st: Dictionary = STARTER.get(race.id, {})
+	var hair: String = st.get("hair", "") if st.get("hair", "") in race.hairStyles else race.hairStyles[0]
+	var pick := func(key: String, list: Array) -> int: return int(st.get(key, 0)) if int(st.get(key, 0)) < list.size() else 0
+	return {"race":race.id,"skin":0,"face":appearance.FACES[0].id,"hair":hair,"hairColor":pick.call("hairColor", appearance.HAIR_COLORS),
+		"kiColor":pick.call("kiColor", appearance.KI_COLORS),"build":"Average","outfit":outfit,"outfitTint":pick.call("outfitTint", appearance.TINTS)}
 
 func outfit_allowed(id: String, race_id: String) -> bool:
 	return outfits.has(id) and (outfits[id].races == null or race_id in outfits[id].races)

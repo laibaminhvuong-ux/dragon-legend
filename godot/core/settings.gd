@@ -19,6 +19,8 @@ const SCHEMA := {
 	"fullscreen": {"default": false, "type": "bool"},
 	# off by default (perf, 2026-11-05): VSync locks the game to the display's refresh, and the user's display runs at 30 Hz
 	"vsync": {"default": false, "type": "bool"},
+	# the anime look for every character: cel shading, ink outline, loose cloth (Fighter.cel_for); off = the earlier lit look
+	"animeShading": {"default": true, "type": "bool"},
 	# overrides on top of Controls' defaults: { action: [ "key:<physical keycode>" | "mouse:<button>" ] }
 	"bindings": {"default": {}, "type": "dict"},
 	# co-op servers the player ticked "don't ask again" for: { server key: true } (CoopConsent). Nothing else is remembered.
