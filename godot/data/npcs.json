@@ -2465,5 +2465,13 @@
         "text": "The Rime King freezes into a crystal colossus!"
       }
     ]
+  },
+  {
+    "id": "guild_master",
+    "who": "guild_master",
+    "zone": "amber_city",
+    "x": -22.4,
+    "z": -27.6,
+    "rot": 1.5707963267948966
   }
 ]

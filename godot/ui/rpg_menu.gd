@@ -428,7 +428,18 @@ func _kaioken(slot: Dictionary, tab: String) -> void:
 
 func _tab_quests() -> void:
 	var rows: Array = play.story.tracker()
-	if rows.is_empty():
+	var rs: Dictionary = play.game.rift_story() if play.game.has_method("rift_story") else {}
+	if not rs.is_empty() and not rs.get("done", false) and play.game.active_rift_mission().get("status", "") != "active":
+		_box.add_child(UiKit.label("%s · Chapter %d/%d · %s" % [str(rs.title), int(rs.chapter), int(rs.total), str(rs.name)], "HeaderMedium"))
+		_box.add_child(UiKit.label("Arc %d · %s. %s" % [int(rs.arc), str(rs.arcName), RiftBoard.line(rs.brief)], "Muted", true))
+		var go := func() -> void:
+			var err: Variant = play.game.continue_rift_story()
+			if err is String:
+				_tell(err)
+			else:
+				close()
+		_box.add_child(UiKit.button("Continue story", go, true))
+	if rows.is_empty() and (rs.is_empty() or rs.get("done", false)):
 		_box.add_child(UiKit.label("No active quests. Speak to someone with a ! marker.","Muted",true))
 	for row: Dictionary in rows:
 		var id: String = row.id

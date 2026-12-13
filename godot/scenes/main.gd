@@ -37,10 +37,15 @@ func _ready() -> void:
 		var i := int(_args.play)
 		if not (SaveStore.load_slot(i) is Dictionary):
 			SaveStore.create_slot(i, RuleSchema.new().default_look("Saiyan"))
-		if _args.has("rift"):   # dev: --rift=<mission id> unlocks Rift Patrol, starts in the Nexus and launches the mission
+		if _args.has("rift"):   # dev: --rift=<mission id> unlocks Rift Patrol, starts in the Nexus and launches the mission (--riftwin=1 then clears it)
 			var dr: Dictionary = SaveStore.load_slot(i)
 			dr.zone = "time_nexus"; dr.position = null; dr.level = 2000
 			dr.quests["m34_super_hero"] = {"status": "done", "step": 0, "completions": 1}
+			for m: Dictionary in RuleTables.table("rift_missions").missions:   # the story chapters before it count as cleared
+				if m.id == str(_args.rift):
+					break
+				if not dr.rift.get("results", {}).has(m.id):
+					dr.rift.results[m.id] = {"stars": 1, "clears": 1}
 			SaveStore.save_slot(i, dr)
 		if _args.has("zone") or _args.has("forms") or _args.has("quest"):
 			var dev: Dictionary = SaveStore.load_slot(i)
@@ -62,6 +67,8 @@ func _ready() -> void:
 		_dev_shot_setup()
 	if _args.has("rift"):
 		_dev_rift()
+	if _args.has("scene"):
+		_dev_scene()
 	if _args.has("door"):
 		_dev_door()
 	if _args.has("tour"):
@@ -84,6 +91,9 @@ func _ready() -> void:
 		"map":
 			await get_tree().create_timer(2.0).timeout
 			if play != null: play_ui.map.open()
+		"events":   # dev: the guild's Event Map screen
+			await get_tree().create_timer(2.0).timeout
+			if play != null: play_ui.events.open()
 		"pause", "menu", "dialogue":
 			await get_tree().create_timer(2.0).timeout
 			if play != null:
@@ -196,12 +206,16 @@ func _ready() -> void:
 		"cutscene":
 			await get_tree().create_timer(2.0).timeout
 			if play != null:
-				for e: Dictionary in play.game.combat.enemies:
+				var foes: Array = play.game.combat.enemies.filter(func(x: Dictionary) -> bool: return x.get("boss", false))   # a boss first
+				for e: Dictionary in foes + play.game.combat.enemies:
 					var ep: Vector3 = e.pos
-					play.game.player.pos = Vector3(ep.x + 5.0, play.game.zone.height_at(ep.x + 5.0, ep.z), ep.z)
+					play.game.player.pos = Vector3(ep.x + 15.0, play.game.zone.height_at(ep.x + 15.0, ep.z), ep.z)   # room for the walk-up
 					play.prev_pos = play.game.player.pos
-					play_ui.play_scene({"kind": "before", "enemy": e.key, "lines": play.scenes.scene_lines(str(e.key), "before", e.get("name"))})
+					play.scenes.seen["before:" + str(e.key)] = true
+					await get_tree().create_timer(0.6).timeout   # let the player settle on the ground first
+					play_ui.play_scene({"kind": "before", "stage": "fight", "enemy": e.key, "lines": play.scenes.scene_lines(str(e.key), "before", e.get("name"))})
 					break
+			if _args.has("sceneshots"): _dev_scene_shots(str(_args.sceneshots))
 
 func go_menu() -> void:
 	_end_play()
@@ -318,6 +332,23 @@ func _dev_rift() -> void:
 		return
 	await get_tree().create_timer(1.0).timeout
 	print("RIFT launch: ", play.game.start_rift_mission(str(_args.rift)))
+	if _args.has("riftwin"):   # dev: --riftwin=1 clears the launched mission (GPU check of the results / Continue story screen)
+		while play == null or play.game == null or not play.game.rift.active():
+			await get_tree().process_frame
+		await get_tree().create_timer(3.0).timeout
+		for guard in 8:
+			if play_ui.cutscene.active:
+				play_ui.cutscene.end()   # story scenes skipped: the shot is of the results view
+			if not play.game.rift.active():
+				break
+			play.game.combat.sync()
+			for e: Dictionary in play.game.combat.enemies.duplicate():
+				if e.health > 0:
+					play.game.combat.hit(e, e.maxHealth + 100, play.game.player, true)
+		for guard in 120:
+			if play_ui.cutscene.active:
+				play_ui.cutscene.end()
+			await get_tree().process_frame
 
 ## Dev (in-game door checks): --door=<name or interior text> [--doorshot=<png path base>]: stands 2 m in front of the
 ## nearest matching building door, screenshots it, presses interact, screenshots the interior, leaves by its exit,
@@ -392,6 +423,48 @@ func _dev_door() -> void:
 	print("DOOR back outside in %s · player %s · %.1f m from the door" % [g.current_region(), g.player.pos, Vector2(g.player.pos.x - float(door.x), g.player.pos.z - float(door.z)).length()])
 	await _dev_snap(base + "_3out.png")
 	print("DOOR PASS")
+	get_tree().quit(0)
+
+## Dev: --scene=<story scene id> plays that story cutscene (even if seen); with --sceneshots=<png base> it saves
+## <base>_talk.png (first line typed out) and quits. --screen=cutscene --sceneshots=<base>: a boss fight scene, adding
+## <base>_clash.png (the clash flash) and <base>_handoff.png (1 s into the real fight). Lines advance every 1.6 s.
+func _dev_scene() -> void:
+	while play == null or play_ui == null:
+		await get_tree().process_frame
+	await get_tree().create_timer(1.5).timeout
+	var id := str(_args.scene)
+	play.scenes.seen.erase("story:" + id)
+	var enemy := ""
+	if _args.has("with"):   # --with=<enemy key or character id> stands in for "boss"
+		enemy = str(_args.with)
+	for sc: Dictionary in play.scenes.story_chain([id], enemy):
+		play_ui.play_scene(sc)
+	if _args.has("sceneshots"): _dev_scene_shots(str(_args.sceneshots))
+
+func _dev_scene_shots(base: String) -> void:
+	var c := play_ui.cutscene
+	while not c.active:
+		await get_tree().process_frame
+	var talk := false
+	var clash := false
+	var since := 0.0
+	while c.active:
+		await get_tree().process_frame
+		var st := c.stage
+		if st == null: continue
+		if not st.line.is_empty():
+			since += get_process_delta_time()
+			if not talk and since > 1.2 and str(st.line.get("who", "")) != "":
+				talk = true
+				await _dev_snap(base + "_talk.png")
+			if since > 1.6:
+				since = 0.0
+				c.next(); c.next()
+		elif not clash and st.flash > 0.5:
+			clash = true
+			await _dev_snap(base + "_clash.png")
+	await get_tree().create_timer(1.0).timeout
+	await _dev_snap(base + "_handoff.png")
 	get_tree().quit(0)
 
 func _dev_snap(path: String) -> void:

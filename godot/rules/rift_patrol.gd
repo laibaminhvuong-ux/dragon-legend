@@ -28,6 +28,41 @@ func unlocked(id: String) -> bool:
 	for previous: String in m.after:
 		if game().slot.rift.results.get(previous,{}).get("stars",0)<1:return false
 	return true
+## The story chain: the first mission (table order) never cleared, "" when the story is finished.
+func story_next() -> String:
+	for m: Dictionary in RuleTables.table("rift_missions").missions:
+		if int(game().slot.rift.results.get(m.id,{}).get("stars",0))<1:return m.id
+	return ""
+## Current chapter for the HUD / quest log ({} before Rift Patrol is unlocked).
+func story() -> Dictionary:
+	if not available():return {}
+	var table: Dictionary=RuleTables.table("rift_missions")
+	var id:=story_next()
+	if id=="":return {"done":true,"title":table.story.title,"total":table.missions.size()}
+	var m:=find(id)
+	return {"done":false,"title":table.story.title,"id":id,"chapter":int(m.chapter),"total":table.missions.size(),"name":m.name,"arc":int(m.arc),"arcName":arc_of(m).get("name",""),"zone":m.zone,"brief":m.brief}
+func arc_of(m: Dictionary) -> Dictionary:
+	for a: Dictionary in RuleTables.table("rift_missions").arcs:
+		if int(a.id)==int(m.get("arc",0)):return a
+	return {}
+## "Continue story": the next chapter starts straight away, wherever the player is (no walk back to the Nexus).
+func continue_story() -> Variant:
+	var id:=story_next()
+	if id=="":return "The Rift story is complete. Replay chapters from the Mission Board in the Time Nexus."
+	return start(id)
+## Story hooks for cutscenes (COLLABORATION.md, TASK R): riftStory {hook, mission, arc, chapter, first}.
+func story_hooks(g: RuleGame,starting: bool,first: bool) -> void:
+	var a:=arc_of(mission)
+	var hooks: Array=[]
+	if starting:
+		if int(mission.chapter)==1:hooks.append("rift_story_intro")
+		if a.get("first","")==mission.id:hooks.append("rift_arc_start:%d" % int(mission.arc))
+		hooks.append("rift_mission_start:"+str(mission.id))
+	else:
+		hooks.append("rift_mission_end:"+str(mission.id))
+		if a.get("last","")==mission.id:hooks.append("rift_arc_end:%d" % int(mission.arc))
+		if int(mission.chapter)==RuleTables.table("rift_missions").missions.size():hooks.append("rift_story_end")
+	for h: String in hooks:g.emit("riftStory",{"hook":h,"mission":mission.id,"arc":int(mission.arc),"chapter":int(mission.chapter),"first":first})
 func catalogue() -> Array:
 	var out: Array=[]
 	for m: Dictionary in RuleTables.table("rift_missions").missions:
@@ -47,7 +82,7 @@ func start(id: String) -> Variant:
 	if game().leaving_to!="":return "Wait for the rift gate to finish opening."
 	if active():return "A Rift mission is already active."
 	if not unlocked(id):return "That Rift mission is locked."
-	if game().current_region()!="time_nexus":return "Visit the Mission Board in the Time Nexus."
+	if game().current_region()!="time_nexus" and id!=story_next():return "Replay missions from the Mission Board in the Time Nexus."
 	if game().player.health<=0:return "Recover before starting a Rift mission."
 	var m:=find(id)
 	game().slot.rift.pending=id
@@ -73,6 +108,7 @@ func begin(id: String) -> void:
 	game().combat.allies=allies
 	make_wave()
 	if game().rift!=null:game().combat.sync()
+	story_hooks(game(),true,int(game().slot.rift.results.get(id,{}).get("clears",0))==0)
 	game().emit("riftMissionStarted",{"id":id,"stars":0,"rewards":{}})
 func make_wave() -> void:
 	definitions.clear()
@@ -130,13 +166,15 @@ func finish(clear: bool,reason: String) -> void:
 		g.slot.rift.results[mission.id]={"stars":maxi(stars,int(old.get("stars",0))),"clears":int(old.get("clears",0))+1}
 		g.slot.zeni+=reward.zeni
 		g.progression.add_xp(g.slot,reward.xp)
-		payouts.append({"game":g,"rewards":reward})
+		payouts.append({"game":g,"rewards":reward,"first":first})
 	game().combat.enemies.clear();game().combat.enemies.append_array(ambient)
 	game().combat.projectiles.clear();definitions.clear()
 	if managed and room!=null and room.get_ref()!=null:room.get_ref().rift_checkpoint()
 	if clear:
 		for payout: Dictionary in payouts:payout.game.refresh_derived()
-		for payout: Dictionary in payouts:payout.game.emit("riftMissionComplete",{"id":mission.id,"stars":stars,"rewards":payout.rewards})
+		for payout: Dictionary in payouts:
+			story_hooks(payout.game,false,payout.first)
+			payout.game.emit("riftMissionComplete",{"id":mission.id,"stars":stars,"rewards":payout.rewards})
 	else:game().emit("riftMissionFailed",{"id":mission.id,"reason":reason})
 func abandon() -> Variant:
 	if not active():return "No Rift mission is active."
@@ -199,7 +237,7 @@ func update(dt: float) -> void:
 func snapshot() -> Dictionary:
 	if run.is_empty():return {}
 	var out:=run.duplicate(true)
-	out.zone=mission.zone;out.name=mission.name;out.arc=mission.arc;out.corrupted=active();out.allies=allies
+	out.zone=mission.zone;out.name=mission.name;out.arc=mission.arc;out.chapter=int(mission.get("chapter",0));out.arcName=arc_of(mission).get("name","");out.corrupted=active();out.allies=allies
 	return out
 func save_for(g: RuleGame) -> void:
 	if active():g.slot.rift.pending=mission.id

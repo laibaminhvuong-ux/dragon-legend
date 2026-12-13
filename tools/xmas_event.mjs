@@ -154,6 +154,10 @@ export function applyXmasEvent(tables) {
   out.form_looks.FrostKingCrystal ??= {scale: 3, hair: {style: 'same', color: 0xf4fdff, glow: 0.4}, eyes: 0xe8ffff, skin: 0xd4eefc,
     aura: {color: 0x8adcff, core: 0xf0fcff, size: 0.62, flicker: 0.25, sparks: 0, motes: 0xffffff, style: 'calm'}};
   Object.assign(out.narrative.item_names, {gift: 'a lost gift', ornament: 'a tree ornament'});
-  out.events = {[EVENT]: {name: 'Winter Festival', from: [12, 15], to: [1, 6], landmarks: landmarks(), flags: XMAS_FLAGS}};
+  // guide: what the guild's Event Map (godot/ui/event_map.gd) shows and where its Go button points (Grandpa's spot)
+  const guide = {zone: ZONE, x: -6, z: -11.6, npc: 'grandpa_frost', start: 'Talk to Grandpa Yule by the big tree in Snowpeak Village',
+    description: "A storm has scattered Grandpa Yule's gifts across Earth and blown the lights out in Snowpeak. Help the village get its festival back, then stop the Rime King on the north ridge.",
+    rewards: ['Five winter outfits', 'A rare prize from the Rime King', 'Zeni and XP for every chapter']};
+  out.events = {[EVENT]: {name: 'Winter Festival', from: [12, 15], to: [1, 6], landmarks: landmarks(), flags: XMAS_FLAGS, guide}};
   return out;
 }

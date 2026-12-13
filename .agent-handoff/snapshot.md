@@ -19,3 +19,7 @@ All feature work done and tests green (469/469), but a severe fps regression blo
 
 ## 2026-12-13 afternoon
 0.0.9 (c173303) installed; all 6 local saves hold the Winter Festival items. Now running: TASK G guild hall + event map, TASK R continuous Rift story, TASK C skippable cutscenes (briefs in .agent-handoff/briefs/). Then: full suite, commit, back up save, install, report. No push/release.
+- TASK R (continuous Rift story) DONE: see work-log; hooks for TASK C in COLLABORATION.md.
+- TASK C (story cutscenes + staged boss scenes) DONE: see work-log; notes in COLLABORATION.md.
+
+- TASK G (guild hall + Event Map): DONE (see work-log); suite 494/494 at its run.

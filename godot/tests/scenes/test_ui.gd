@@ -210,3 +210,27 @@ func test_rift_board_lists_missions_and_cards() -> void:
 	ok(not u.play.is_frozen(), "closes")
 	ok(not u.near_board(), "no board prompt outside the Nexus")
 	_done(u)
+
+func test_rift_results_offer_continue_story() -> void:
+	var u := _setup()
+	u.play.game.slot.quests[RuleTables.table("rift_missions").unlock_quest] = {"status": "done", "completions": 1}
+	u.play.game.slot.rift.results["rp01_dark_crystal"] = {"stars": 3, "clears": 1}
+	u.rift.results({"id": "rp01_dark_crystal", "stars": 3, "rewards": {"zeni": 50000, "xp": 500000, "cards": ["rp01_dark_crystal_hero"]}}, true)
+	ok(u.rift.is_open and u.play.is_frozen(), "results open, game paused")
+	var texts := u.rift._list.find_children("*", "Label", true, false).map(func(l: Label) -> String: return l.text)
+	ok(texts.any(func(t: String) -> bool: return t.contains("Chapter 1") and t.contains("Clear!")), "chapter result")
+	ok(texts.any(func(t: String) -> bool: return t.contains("Archivist Tem:")), "story beat leads on")
+	ok(texts.any(func(t: String) -> bool: return t.contains("Next · Chapter 2/15")), "next chapter named")
+	var buttons := u.rift._list.find_children("*", "Button", true, false).map(func(b: Button) -> String: return b.text)
+	ok("Continue story" in buttons and "Stay here" in buttons, "continue / stay")
+	u.rift.close()
+	u.rpg.open_tab("Quests")
+	ok(u.rpg._box.find_children("*", "Button", true, false).any(func(b: Button) -> bool: return b.text == "Continue story"), "quest log: Continue story")
+	ok(u.rpg._box.find_children("*", "Label", true, false).any(func(l: Label) -> bool: return l.text.contains("Chapter 2/15")), "quest log: current chapter")
+	u.rpg.close()
+	u.rift.results({"id": "rp01_dark_crystal", "stars": 3, "rewards": {}}, true)
+	eq(u.play.game.rift_story().get("id", ""), "rp02_shattered_landing")
+	u.rift.continue_story()
+	ok(not u.rift.is_open, "continue closes the results")
+	eq(str(u.play.game.active_rift_mission().get("id", "")), "rp02_shattered_landing", "chapter 2 starts straight away (Gizzard Wastes is on the Earth map)")
+	_done(u)

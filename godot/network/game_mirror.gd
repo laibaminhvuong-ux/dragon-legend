@@ -40,6 +40,7 @@ class KaiokenMirror extends RuleKaioken:
 
 func start_rift_mission(id: String) -> Variant:send("rift_start",[id]);return null
 func enter_rift_hub() -> Variant:send("rift_hub");return null
+func continue_rift_story() -> Variant:send("rift_continue");return null
 func abandon_rift_mission() -> Variant:send("rift_abandon");return null
 func equip_hero_card(id: String,index: Variant) -> Variant:send("hero_card",[id,index]);return null
 func active_rift_mission() -> Dictionary:

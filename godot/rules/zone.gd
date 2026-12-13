@@ -57,7 +57,7 @@ func _init(zone_id: String = "earth_plains", data: Object = null) -> void:
 	gravity = _terrain.get("gravity", 1.0)
 	kill_y = _terrain.get("killY")
 	# seasonal decorations (RuleSeason): appended at runtime, never in def, so the baked terrain keys stay the same
-	for source: Dictionary in def.get("landmarks", []) + RuleSeason.landmarks(id):
+	for source: Dictionary in def.get("landmarks", []) + RuleSeason.landmarks(id) + guild_landmarks(id):
 		var landmark: Dictionary = {"scale":1,"rot":0}
 		landmark.merge(source, true)
 		landmark = _on_road(landmark)
@@ -71,6 +71,11 @@ func _init(zone_id: String = "earth_plains", data: Object = null) -> void:
 		_tp_base = height_at(tp.x, tp.z)
 		travel_point = tp
 		travel_point.y = height_at(travel_point.x, travel_point.z)
+
+## The Adventurers' Guild hall (data guild.json): placed at runtime like the festival decorations (bake keys unchanged).
+static func guild_landmarks(zone_id: String) -> Array:
+	var g: Variant = RuleTables.table("guild")
+	return [g.landmark] if g is Dictionary and str(g.get("zone", "")) == zone_id else []
 
 # ---- planet-map API (open world): a single area is a map with one region, itself (RulePlanet overrides) ----
 func has_region(zone_id: String) -> bool:

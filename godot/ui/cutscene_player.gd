@@ -1,12 +1,12 @@
 class_name CutscenePlayer
 extends Control
-# Boss cutscenes (port of web/src/ui/cutscene.js): letterbox bars, the speaker's name and line typed out with
-# their voice, and a camera over the listener's shoulder framing whoever is talking. The game is frozen while it
-# plays (idle animation keeps going). Jump / Interact / click = next line (or finish typing), Pause = skip.
+# Cutscenes: letterbox bars, the speaker's name and line typed out with their voice, staged by SceneStage (the
+# game's own models walk, face, gesture, power up and clash; camera shots). The game is frozen while it plays (idle
+# animation keeps going). Jump / Interact / click = next line (or finish typing), Pause = skip this scene, Menu = skip
+# every queued scene (PlayUi.scene_queue). A fight scene hands over to the real fight with a short camera blend.
 
 const CPS := 55.0
 var scene: Dictionary = {}
-var i := 0
 var typed := 0.0
 var cut := true
 var actor: Callable          # speaker -> {pos: Vector3, scale: float} or {}
@@ -16,8 +16,18 @@ var _line: Label
 var _hint: Label
 var _top: ColorRect
 var _bottom: ColorRect
-var _cam_pos := Vector3.ZERO
-var _cam_look := Vector3.ZERO
+var host: Object                 # PlaySession: the stage poses its fighters (null: camera and text only)
+var stage: SceneStage
+var more := 0:                   # scenes queued after this one (the hint offers "skip all")
+	set(v):
+		more = v
+		if active: _hint.text = _hint_text()
+var skipped_all := false
+var lines_shown := 0
+var _flash: ColorRect
+var _blend_from := Transform3D.IDENTITY
+var _blend_left := 0.0
+const BLEND := 0.7
 
 func _init() -> void:
 	name = "Cutscene"
@@ -27,6 +37,9 @@ func _init() -> void:
 	_top = ColorRect.new(); _top.color = Color.BLACK
 	_top.anchor_right = 1.0; _top.anchor_bottom = 0.12
 	add_child(_top)
+	_flash = ColorRect.new(); _flash.color = Color(1, 1, 1, 0)
+	_flash.set_anchors_preset(Control.PRESET_FULL_RECT); _flash.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(_flash)
 	_bottom = ColorRect.new(); _bottom.color = Color(0, 0, 0, 0.92)
 	_bottom.anchor_top = 0.74; _bottom.anchor_right = 1.0; _bottom.anchor_bottom = 1.0
 	add_child(_bottom)
@@ -48,49 +61,89 @@ func _init() -> void:
 var active: bool:
 	get: return not scene.is_empty()
 
+## The index of the line on screen (counting from 0).
+var i: int:
+	get: return maxi(0, lines_shown - 1)
+
 func play(s: Dictionary, actor_fn: Callable, finished: Callable = Callable()) -> void:
-	if (s.get("lines", []) as Array).is_empty():
+	if (s.get("lines", []) as Array).is_empty() and not (s.get("steps") is Array):
 		if finished.is_valid(): finished.call()
 		return
-	scene = s; actor = actor_fn; on_end = finished; i = 0
+	scene = s; actor = actor_fn; on_end = finished; lines_shown = 0; skipped_all = false
+	if stage != null and is_instance_valid(stage): stage.queue_free()
+	stage = SceneStage.new()
+	stage.name = "SceneStage"
+	if host is Node3D: (host as Node3D).add_child(stage)
+	else: add_child(stage)
+	stage.setup(s, actor_fn, host)
 	visible = true
 	mouse_filter = Control.MOUSE_FILTER_STOP
-	_show()
+	_line.text = ""; _who.text = ""
+	_step(0.0)
+
+## Runs the script; shows a new line when one comes up, ends the scene when it has played out.
+func _step(dt: float) -> void:
+	if not active: return
+	var before := stage.line
+	var running := stage.tick(dt)
+	if not running and stage.line.is_empty():
+		end(true)
+		return
+	if not stage.line.is_empty() and stage.line != before:
+		_show()
+	_bottom.visible = true
+	_line.visible = not stage.line.is_empty()
+	_who.visible = _line.visible
 
 func _show() -> void:
-	var l: Dictionary = scene.lines[i]
+	var l: Dictionary = stage.line
+	lines_shown += 1
 	_who.text = str(l.get("name", ""))
-	_who.add_theme_color_override("font_color", Color("#8fd0ff") if str(l.get("speaker", "")) == "you" else UiKit.ACCENT.lightened(0.2))
-	Voices.say(str(l.get("name", "")), str(l.get("text", "")))
+	_who.add_theme_color_override("font_color", Color("#8fd0ff") if str(l.get("who", "")) == "you" else UiKit.ACCENT.lightened(0.2))
 	typed = 0.0
 	_line.text = ""
-	_hint.text = "%s / click: next · %s: skip · %d / %d" % [UiKit.key_name("jump"), UiKit.key_name("pause"), i + 1, (scene.lines as Array).size()]
+	_hint.text = _hint_text()
 	cut = true
 
+func _hint_text() -> String:
+	var hint := "%s / click: next · %s: skip" % [UiKit.key_name("jump"), UiKit.key_name("pause")]
+	if more > 0: hint += " · %s: skip all (%d more)" % [UiKit.key_name("menu"), more]
+	return hint
+
 func next() -> void:
-	var text := str(scene.lines[i].get("text", ""))
+	if not active: return
+	if stage.line.is_empty(): return   # action beats play out on their own (Pause skips them)
+	var text := str(stage.line.get("text", ""))
 	if typed < text.length():
 		typed = text.length()
 		_line.text = text
 		return
-	i += 1
-	if i >= (scene.lines as Array).size():
-		end()
-		return
-	_show()
+	stage.advance_line()
+	_step(0.0)
 
-func end() -> void:
+## Ends the scene. played: it ran to the end (staged spots are kept for the hand-off); otherwise it was skipped and
+## every model goes back to where the game left it.
+func end(played := false) -> void:
 	var done := on_end
+	if stage != null and is_instance_valid(stage):
+		if not stage.done or not played: stage.finish(played and stage.handed_off != "")
+		stage.queue_free()
+	stage = null
 	scene = {}
 	visible = false
+	_flash.color.a = 0.0
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	Voices.stop()
+	_blend_left = BLEND if _blend_from != Transform3D.IDENTITY else 0.0
 	if done.is_valid(): done.call()
 
 func handle_input(gi: GameInput) -> void:
 	if not active:
 		return
-	if gi.pressed("pause"):
+	if gi.pressed("menu"):
+		skipped_all = true
+		end()
+	elif gi.pressed("pause"):
 		end()
 	elif gi.pressed("jump") or gi.pressed("interact"):
 		next()
@@ -100,36 +153,22 @@ func _gui_input(e: InputEvent) -> void:
 		next()
 		accept_event()
 
-## Overrides the camera for this frame (call after the follow camera).
+## Overrides the camera for this frame (call after the follow camera); after a scene, eases back to it.
 func drive_camera(cam: Camera3D, dt: float) -> void:
 	if not active:
+		if _blend_left > 0.0:
+			_blend_left = maxf(0.0, _blend_left - dt)
+			var u := 1.0 - _blend_left / BLEND
+			cam.transform = _blend_from.interpolate_with(cam.transform, u * u * (3.0 - 2.0 * u))
+			if _blend_left <= 0.0: _blend_from = Transform3D.IDENTITY
 		return
-	var text := str(scene.lines[i].get("text", ""))
-	if typed < text.length():
-		typed = minf(text.length(), typed + dt * CPS)
-		_line.text = text.substr(0, int(typed))
-	var l: Dictionary = scene.lines[i]
-	var speaker := str(l.get("speaker", ""))
-	var S: Dictionary = actor.call(speaker)
-	var O: Dictionary = actor.call(str(scene.get("enemy", "")) if speaker == "you" else "you")
-	if S.is_empty() or O.is_empty():
-		return
-	var s: Vector3 = S.pos + Vector3(0, 1.55 * float(S.scale), 0)
-	var o: Vector3 = O.pos + Vector3(0, 1.55 * float(O.scale), 0)
-	var d := Vector3(s.x - o.x, 0, s.z - o.z)
-	if d.length_squared() < 0.01: d = Vector3(0, 0, 1)
-	d = d.normalized()
-	var side := Vector3(-d.z, 0, d.x)
-	var big := maxf(float(S.scale), 1.0)
-	var dist := Vector2(s.x - o.x, s.z - o.z).length()
-	var closer := maxf(0.0, dist - 4.5 - big)
-	var want := o + d * (closer - 2.2 - big * 0.6) + side * (1.1 + minf(1.2, closer * 0.15)) + Vector3(0, 0.35 + big * 0.25 + minf(2.2, closer * 0.3), 0)
-	var look := s + Vector3(0, -0.1 * big, 0)
-	if cut:
-		_cam_pos = want; _cam_look = look; cut = false
-	else:
-		var k := 1.0 - exp(-dt * 2.5)
-		_cam_pos = _cam_pos.lerp(want, k); _cam_look = _cam_look.lerp(look, k)
-	cam.position = _cam_pos
-	if not _cam_pos.is_equal_approx(_cam_look):
-		cam.transform = cam.transform.looking_at(_cam_look, Vector3.UP)
+	_step(dt)
+	if not active: return
+	if not stage.line.is_empty():
+		var text := str(stage.line.get("text", ""))
+		if typed < text.length():
+			typed = minf(text.length(), typed + dt * CPS)
+			_line.text = text.substr(0, int(typed))
+	stage.drive(cam, dt)
+	_flash.color.a = clampf(stage.flash, 0.0, 0.85)
+	_blend_from = cam.transform

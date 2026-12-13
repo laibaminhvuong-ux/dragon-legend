@@ -11,6 +11,7 @@ extends RefCounted
 const PRO_HITS := ["pro/Hit_Stomach", "pro/Hit_Shoulder_L", "pro/Hit_Shoulder_R"]
 const ATTACKS := {"jab": "Punch_Jab", "cross": "Punch_Cross", "hook": "Punch_Enter", "uppercut": "Punch_Cross", "palm_strike": "Push", "ki": "Spell_Simple_Shoot", "beam": "Spell_Simple_Shoot", "ultimate":"Spell_Simple_Shoot", "utility":"Spell_Simple_Shoot", "avatar":"Spell_Simple_Shoot"}
 const KICK_TIME := 0.5
+const GESTURES := {"cheer": "pro/Celebration", "power": "pro/Spell_Double_Enter", "point": "Spell_Simple_Shoot", "dodge": "pro/Dodge_Left", "flinch": "Hit_Chest"}
 const UPPER := ["DEF-spine.002", "DEF-spine.003", "DEF-neck", "DEF-head", "DEF-shoulder", "DEF-upper_arm", "DEF-forearm", "DEF-hand", "DEF-f_", "DEF-thumb"]
 
 var tree: AnimationTree
@@ -27,6 +28,7 @@ var _recovery := 0.45
 var _serial := 0
 var _hurt := false
 var _reaction_serial := 0
+var _gesture_serial := 0
 var _kick_t := -1.0
 var form_id := ""
 var style: Dictionary = MotionStyle.for_form("")
@@ -87,6 +89,8 @@ func _init(f: Fighter) -> void:
 	shot_pick.xfade_time = 0.1   # one strike flows into the next instead of snapping
 	var shots := ["Punch_Jab", "Punch_Cross", "Punch_Enter", "Push", "Spell_Simple_Shoot", "Hit_Chest", "Hit_Head"]
 	if player.has_animation("Jump_Land"): shots.append("Jump_Land")
+	for extra: String in GESTURES.values():   # cutscene gestures (SceneStage), Pro library clips when loaded
+		if player.has_animation(extra) and not shots.has(extra): shots.append(extra)
 	for extra: String in PRO_HITS:   # more hit reactions from the Pro library (when loaded)
 		if player.has_animation(extra): shots.append(extra)
 	for i in shots.size():
@@ -243,6 +247,11 @@ func update(dt: float, anim: Dictionary) -> void:
 			mod.kick = 0.0
 		_hurt = hurt
 		_reaction_serial = reaction_serial
+		var gesture_serial := int(anim.get("gestureSerial", 0))   # a cutscene gesture (SceneStage): one clip, once
+		if gesture_serial != _gesture_serial:
+			_gesture_serial = gesture_serial
+			var clip: String = GESTURES.get(str(anim.get("gesture", "")), "")
+			if gesture_serial != 0 and player.has_animation(clip): _play_shot(clip)
 	_serial = serial
 	if one_shot != "":
 		one_shot_left -= dt

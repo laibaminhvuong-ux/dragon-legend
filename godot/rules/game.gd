@@ -294,6 +294,10 @@ func active_rift_mission() -> Dictionary: return rift.snapshot()
 func enter_rift_hub() -> Variant:
 	if combat.party!=null and combat.party.get_ref()!=null:return combat.party.get_ref().rift_request(player.id,"rift_hub",[])
 	return rift.enter_hub()
+func rift_story() -> Dictionary: return rift.story() if rift!=null else {}
+func continue_rift_story() -> Variant:
+	if combat.party!=null and combat.party.get_ref()!=null:return combat.party.get_ref().rift_request(player.id,"rift_continue",[])
+	return rift.continue_story()
 func abandon_rift_mission() -> Variant:
 	if combat.party!=null and combat.party.get_ref()!=null:return combat.party.get_ref().rift_request(player.id,"rift_abandon",[])
 	return rift.abandon()

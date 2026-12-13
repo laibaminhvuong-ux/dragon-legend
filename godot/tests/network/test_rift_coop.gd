@@ -142,3 +142,17 @@ func test_rift_room_discards_private_pending_preserves_world_and_prioritizes_rec
 	for id: String in ["owner","guest"]:
 		var frame:=r.snapshot(id)
 		ok(frame.events.any(func(e: Dictionary)->bool:return e.name=="riftMissionComplete"),"completion survives a full FX queue")
+func test_rift_coop_continue_story_follows_the_owner_from_anywhere() -> void:
+	var r:=room()
+	r.members.guest.game.slot.rift.results.clear()
+	for id: String in ["rp01_dark_crystal","rp02_shattered_landing"]:r.members.owner.game.slot.rift.results[id]={"stars":3,"clears":1}
+	ok(r.command("guest","rift_continue",[]) is String,"only the owner drives the story")
+	eq(r.members.owner.game.continue_rift_story(),null,"server game API routes through the room")
+	ok(r.rift_run.active())
+	eq(r.rift_run.mission.id,"rp03_nameck_storm","the owner's next chapter, not the guest's")
+	for m: Dictionary in r.members.values():eq(m.game.current_region(),"namek")
+	clear(r)
+	ok(r.members.guest.game.slot.rift.results.has("rp03_nameck_storm"))
+	ok(r.snapshot("guest").events.any(func(e: Dictionary)->bool:return e.name=="riftStory" and e.data.hook=="rift_mission_end:rp03_nameck_storm"))
+	eq(r.command("owner","rift_continue",[]),null,"next chapter straight from Nameck")
+	eq(r.rift_run.mission.id,"rp04_shard_emperor")

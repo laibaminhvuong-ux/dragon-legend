@@ -1,22 +1,41 @@
 {
   "unlock_quest": "m34_super_hero",
   "hub": "time_nexus",
+  "story": {
+    "title": "The Unwound Hours",
+    "intro": [
+      "Archivist Tem",
+      "Someone is cutting hours out of history. I keep the record of every timeline, and pages are going blank. I need a patrol."
+    ],
+    "ending": [
+      "Archivist Tem",
+      "The record is whole again. Every hour is back where it belongs. The Nexus stays open whenever you want to walk it."
+    ]
+  },
   "arcs": [
     {
       "id": 1,
-      "name": "The Fractured Timeline"
+      "name": "The Fractured Timeline",
+      "first": "rp01_dark_crystal",
+      "last": "rp05_vael"
     },
     {
       "id": 2,
-      "name": "Prison of Echoes"
+      "name": "Prison of Echoes",
+      "first": "rp06_echo_breakout",
+      "last": "rp09_morrigath"
     },
     {
       "id": 3,
-      "name": "The Dark Crown War"
+      "name": "The Dark Crown War",
+      "first": "rp10_hollow_games",
+      "last": "rp13_nyxara"
     },
     {
       "id": 4,
-      "name": "The End of Time"
+      "name": "The End of Time",
+      "first": "rp14_remnants",
+      "last": "rp15_zero_origin"
     }
   ],
   "missions": [
@@ -148,7 +167,16 @@
         "first_zeni": 35000,
         "card": "rp01_dark_crystal_hero",
         "three_star_card": "rp01_dark_crystal_prismatic"
-      }
+      },
+      "chapter": 1,
+      "brief": [
+        "Archivist Tem",
+        "A black crystal just fell on the Training Plains, right where an old invasion began. It is rewriting the fight. Go."
+      ],
+      "outro": [
+        "Archivist Tem",
+        "That crystal was cut, not grown. Someone shaped it, and its twin is glowing in the Gizzard Wastes."
+      ]
     },
     {
       "id": "rp02_shattered_landing",
@@ -299,7 +327,16 @@
         "first_zeni": 35000,
         "card": "rp02_shattered_landing_hero",
         "three_star_card": "rp02_shattered_landing_prismatic"
-      }
+      },
+      "chapter": 2,
+      "brief": [
+        "Archivist Tem",
+        "Same cut, same glow. Two raiders who lost here long ago are back on their feet."
+      ],
+      "outro": [
+        "Archivist Tem",
+        "The shards are drifting toward Nameck. Whoever plants them wants a storm."
+      ]
     },
     {
       "id": "rp03_nameck_storm",
@@ -466,7 +503,16 @@
         "first_zeni": 35000,
         "card": "rp03_nameck_storm_hero",
         "three_star_card": "rp03_nameck_storm_prismatic"
-      }
+      },
+      "chapter": 3,
+      "brief": [
+        "Archivist Tem",
+        "Shards are raining on Nameck. Keep your partner standing. This timeline still needs them."
+      ],
+      "outro": [
+        "Archivist Tem",
+        "The storm had a centre. Something over there is wearing those crystals like armour."
+      ]
     },
     {
       "id": "rp04_shard_emperor",
@@ -599,7 +645,16 @@
         "first_zeni": 35000,
         "card": "rp04_shard_emperor_hero",
         "three_star_card": "rp04_shard_emperor_prismatic"
-      }
+      },
+      "chapter": 4,
+      "brief": [
+        "Archivist Tem",
+        "An old tyrant, crowned in shards. He is not the one planting them, just the one feeding on them. Break the crown."
+      ],
+      "outro": [
+        "Archivist Tem",
+        "There was a name scratched inside the crown, backwards: Vael. He is hiding a stolen hour on Yardran."
+      ]
     },
     {
       "id": "rp05_vael",
@@ -721,7 +776,16 @@
         "first_zeni": 35000,
         "card": "rp05_vael_hero",
         "three_star_card": "rp05_vael_prismatic"
-      }
+      },
+      "chapter": 5,
+      "brief": [
+        "Vael the Unwound",
+        "Late again. I am collecting hours for someone who was here before the first one, and you keep getting in the way."
+      ],
+      "outro": [
+        "Archivist Tem",
+        "Vael slipped away, but he dropped a key. It opens Echo Prison. If he is letting prisoners out, we are going in."
+      ]
     },
     {
       "id": "rp06_echo_breakout",
@@ -858,7 +922,16 @@
         "first_zeni": 35000,
         "card": "rp06_echo_breakout_hero",
         "three_star_card": "rp06_echo_breakout_prismatic"
-      }
+      },
+      "chapter": 6,
+      "brief": [
+        "Archivist Tem",
+        "Echo Prison keeps an echo of every fighter who ever lost. The cell doors are open. Get our people out before the echoes wake."
+      ],
+      "outro": [
+        "Archivist Tem",
+        "The echo you beat had a familiar face and nothing inside it. Someone is emptying prisoners and keeping the shells."
+      ]
     },
     {
       "id": "rp07_cyborg_riot",
@@ -1009,7 +1082,16 @@
         "first_zeni": 35000,
         "card": "rp07_cyborg_riot_hero",
         "three_star_card": "rp07_cyborg_riot_prismatic"
-      }
+      },
+      "chapter": 7,
+      "brief": [
+        "Archivist Tem",
+        "The cyborg block is rioting. One of them is on our side, so help him hold the corridor."
+      ],
+      "outro": [
+        "Archivist Tem",
+        "The riot was cover. The guards are setting up a tournament in the yard, and the prize is a hollow crown."
+      ]
     },
     {
       "id": "rp08_prison_tournament",
@@ -1174,7 +1256,16 @@
         "first_zeni": 35000,
         "card": "rp08_prison_tournament_hero",
         "three_star_card": "rp08_prison_tournament_prismatic"
-      }
+      },
+      "chapter": 8,
+      "brief": [
+        "Archivist Tem",
+        "Two hollow champions and a yard full of cheering echoes. Win, and the warden will have to show himself."
+      ],
+      "outro": [
+        "Archivist Tem",
+        "Warden Morrigath built these Hollow Kings. He is down in the lowest block, still holding the chain Vael gave him."
+      ]
     },
     {
       "id": "rp09_morrigath",
@@ -1311,7 +1402,16 @@
         "first_zeni": 35000,
         "card": "rp09_morrigath_hero",
         "three_star_card": "rp09_morrigath_prismatic"
-      }
+      },
+      "chapter": 9,
+      "brief": [
+        "Warden Morrigath",
+        "Every echo here is somebody’s worst day. Vael pays me in stolen hours to keep them. Yours will fit nicely."
+      ],
+      "outro": [
+        "Archivist Tem",
+        "Morrigath shipped his Hollow Kings out before he fell. The buyer signs her letters Empress Nyxara."
+      ]
     },
     {
       "id": "rp10_hollow_games",
@@ -1464,7 +1564,16 @@
         "first_zeni": 35000,
         "card": "rp10_hollow_games_hero",
         "three_star_card": "rp10_hollow_games_prismatic"
-      }
+      },
+      "chapter": 10,
+      "brief": [
+        "Archivist Tem",
+        "Nyxara is testing her Hollow Kings at the old arena. Spoil the test."
+      ],
+      "outro": [
+        "Archivist Tem",
+        "Two of them broke away toward the tournament grounds, and they are dragging a giant with them."
+      ]
     },
     {
       "id": "rp11_crown_rampage",
@@ -1632,7 +1741,16 @@
         "first_zeni": 35000,
         "card": "rp11_crown_rampage_hero",
         "three_star_card": "rp11_crown_rampage_prismatic"
-      }
+      },
+      "chapter": 11,
+      "brief": [
+        "Archivist Tem",
+        "A hollow king and a giant are tearing up the tournament grounds. Keep your partner on their feet."
+      ],
+      "outro": [
+        "Archivist Tem",
+        "The survivors fled into the Null Realm. All the Hollow Kings are gathering there for one last stand."
+      ]
     },
     {
       "id": "rp12_arena_of_night",
@@ -1826,7 +1944,16 @@
         "first_zeni": 35000,
         "card": "rp12_arena_of_night_hero",
         "three_star_card": "rp12_arena_of_night_prismatic"
-      }
+      },
+      "chapter": 12,
+      "brief": [
+        "Archivist Tem",
+        "Three Hollow Kings in the dark. You will have a strong friend beside you this time."
+      ],
+      "outro": [
+        "Archivist Tem",
+        "Her kings are gone. Nyxara waits alone on the Sacred World, wearing the Obsidian Crown."
+      ]
     },
     {
       "id": "rp13_nyxara",
@@ -1958,7 +2085,16 @@
         "first_zeni": 35000,
         "card": "rp13_nyxara_hero",
         "three_star_card": "rp13_nyxara_prismatic"
-      }
+      },
+      "chapter": 13,
+      "brief": [
+        "Empress Nyxara",
+        "Kings kneel. Empresses do not. If you want this crown, come and take it."
+      ],
+      "outro": [
+        "Archivist Tem",
+        "The crown cracked, and something answered from inside it. Zero-Origin. It is coming for the Nexus itself."
+      ]
     },
     {
       "id": "rp14_remnants",
@@ -2153,7 +2289,16 @@
         "first_zeni": 35000,
         "card": "rp14_remnants_hero",
         "three_star_card": "rp14_remnants_prismatic"
-      }
+      },
+      "chapter": 14,
+      "brief": [
+        "Archivist Tem",
+        "The Nexus is splitting open. Vael, Morrigath and Nyxara are crawling back through the crack as remnants. Hold the line here."
+      ],
+      "outro": [
+        "Archivist Tem",
+        "The remnants are gone. Only their source is left, at the very centre of the Nexus."
+      ]
     },
     {
       "id": "rp15_zero_origin",
@@ -2285,7 +2430,16 @@
         "first_zeni": 35000,
         "card": "rp15_zero_origin_hero",
         "three_star_card": "rp15_zero_origin_prismatic"
-      }
+      },
+      "chapter": 15,
+      "brief": [
+        "Zero-Origin",
+        "Before the first second, there was me. After the last one, there will be me again."
+      ],
+      "outro": [
+        "Archivist Tem",
+        "The record is whole again. Every hour is back where it belongs. The Nexus stays open whenever you want to walk it."
+      ]
     }
   ]
 }

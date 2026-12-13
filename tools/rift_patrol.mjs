@@ -40,7 +40,29 @@ export function applyRiftPatrol(input){
  add('rp13_nyxara',3,'The Obsidian Crown','kai_world',['nyxara'],['vegeta','piccolo']);
  add('rp14_remnants',4,'Remnants of the Unwound','time_nexus',['vael','morrigath','nyxara'],['goku','vegeta'],true);
  add('rp15_zero_origin',4,'The End of Time','time_nexus',['zero_origin'],['goku','piccolo']);
- t.rift_missions={unlock_quest:input.quests.filter(q=>q.main&&!q.origins).at(-1).id,hub:'time_nexus',arcs:[{id:1,name:'The Fractured Timeline'},{id:2,name:'Prison of Echoes'},{id:3,name:'The Dark Crown War'},{id:4,name:'The End of Time'}],missions};
+ // One story chain (TASK R, 2026-12-13): each mission says why the patrol goes there (brief) and what leads on (outro).
+ const T='Archivist Tem';
+ const beats={
+  rp01_dark_crystal:[[T,'A black crystal just fell on the Training Plains, right where an old invasion began. It is rewriting the fight. Go.'],[T,'That crystal was cut, not grown. Someone shaped it, and its twin is glowing in the Gizzard Wastes.']],
+  rp02_shattered_landing:[[T,'Same cut, same glow. Two raiders who lost here long ago are back on their feet.'],[T,'The shards are drifting toward Nameck. Whoever plants them wants a storm.']],
+  rp03_nameck_storm:[[T,'Shards are raining on Nameck. Keep your partner standing. This timeline still needs them.'],[T,'The storm had a centre. Something over there is wearing those crystals like armour.']],
+  rp04_shard_emperor:[[T,'An old tyrant, crowned in shards. He is not the one planting them, just the one feeding on them. Break the crown.'],[T,'There was a name scratched inside the crown, backwards: Vael. He is hiding a stolen hour on Yardran.']],
+  rp05_vael:[['Vael the Unwound','Late again. I am collecting hours for someone who was here before the first one, and you keep getting in the way.'],[T,'Vael slipped away, but he dropped a key. It opens Echo Prison. If he is letting prisoners out, we are going in.']],
+  rp06_echo_breakout:[[T,'Echo Prison keeps an echo of every fighter who ever lost. The cell doors are open. Get our people out before the echoes wake.'],[T,'The echo you beat had a familiar face and nothing inside it. Someone is emptying prisoners and keeping the shells.']],
+  rp07_cyborg_riot:[[T,'The cyborg block is rioting. One of them is on our side, so help him hold the corridor.'],[T,'The riot was cover. The guards are setting up a tournament in the yard, and the prize is a hollow crown.']],
+  rp08_prison_tournament:[[T,'Two hollow champions and a yard full of cheering echoes. Win, and the warden will have to show himself.'],[T,'Warden Morrigath built these Hollow Kings. He is down in the lowest block, still holding the chain Vael gave him.']],
+  rp09_morrigath:[['Warden Morrigath','Every echo here is somebody’s worst day. Vael pays me in stolen hours to keep them. Yours will fit nicely.'],[T,'Morrigath shipped his Hollow Kings out before he fell. The buyer signs her letters Empress Nyxara.']],
+  rp10_hollow_games:[[T,'Nyxara is testing her Hollow Kings at the old arena. Spoil the test.'],[T,'Two of them broke away toward the tournament grounds, and they are dragging a giant with them.']],
+  rp11_crown_rampage:[[T,'A hollow king and a giant are tearing up the tournament grounds. Keep your partner on their feet.'],[T,'The survivors fled into the Null Realm. All the Hollow Kings are gathering there for one last stand.']],
+  rp12_arena_of_night:[[T,'Three Hollow Kings in the dark. You will have a strong friend beside you this time.'],[T,'Her kings are gone. Nyxara waits alone on the Sacred World, wearing the Obsidian Crown.']],
+  rp13_nyxara:[['Empress Nyxara','Kings kneel. Empresses do not. If you want this crown, come and take it.'],[T,'The crown cracked, and something answered from inside it. Zero-Origin. It is coming for the Nexus itself.']],
+  rp14_remnants:[[T,'The Nexus is splitting open. Vael, Morrigath and Nyxara are crawling back through the crack as remnants. Hold the line here.'],[T,'The remnants are gone. Only their source is left, at the very centre of the Nexus.']],
+  rp15_zero_origin:[['Zero-Origin','Before the first second, there was me. After the last one, there will be me again.'],[T,'The record is whole again. Every hour is back where it belongs. The Nexus stays open whenever you want to walk it.']],
+ };
+ for(const [i,m]of missions.entries()){m.chapter=i+1;[m.brief,m.outro]=beats[m.id];}
+ const arcs=[[1,'The Fractured Timeline'],[2,'Prison of Echoes'],[3,'The Dark Crown War'],[4,'The End of Time']].map(([id,name])=>{const ms=missions.filter(m=>m.arc===id);return {id,name,first:ms[0].id,last:ms.at(-1).id};});
+ const story={title:'The Unwound Hours',intro:[T,'Someone is cutting hours out of history. I keep the record of every timeline, and pages are going blank. I need a patrol.'],ending:beats.rp15_zero_origin[1]};
+ t.rift_missions={unlock_quest:input.quests.filter(q=>q.main&&!q.origins).at(-1).id,hub:'time_nexus',story,arcs,missions};
  t.hero_cards=cards;
  return t;
 }

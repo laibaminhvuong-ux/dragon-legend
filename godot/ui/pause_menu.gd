@@ -83,6 +83,10 @@ func _fighter() -> void:
 			var ui: Node = main.get("play_ui")
 			if ui != null: ui.rpg.open_tab(t)))
 	_box.add_child(tabs)
+	_box.add_child(UiKit.button("Event Map (special events)", func() -> void:
+		main.call("set_paused", false)
+		var ui: Node = main.get("play_ui")
+		if ui != null: ui.events.open()))
 
 func _settings() -> void:
 	var q := HBoxContainer.new()
@@ -103,7 +107,7 @@ func _settings() -> void:
 		sl.value_changed.connect(func(v: float) -> void: Settings.set_value(key, v); val.text = "%.2f" % v)
 		row.add_child(sl); row.add_child(val)
 		_box.add_child(row)
-	for s: Array in [["invertY", "Invert look"], ["showFps", "Show FPS"], ["voices", "Character voices"], ["fullscreen", "Fullscreen"], ["vsync", "VSync (lock to display)"], ["animeShading", "Anime shading (cel + ink outline)"]]:
+	for s: Array in [["invertY", "Invert look"], ["showFps", "Show FPS"], ["voices", "Character voices"], ["fullscreen", "Fullscreen"], ["vsync", "VSync (lock to display)"], ["animeShading", "Anime shading (cel + ink outline)"], ["storyScenes", "Play story cutscenes"]]:
 		var cb := CheckButton.new(); cb.text = s[1]; cb.button_pressed = bool(Settings.get_value(s[0]))
 		var key: String = s[0]
 		cb.toggled.connect(func(on: bool) -> void:

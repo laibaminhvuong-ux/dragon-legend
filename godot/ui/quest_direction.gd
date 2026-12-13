@@ -41,7 +41,7 @@ func refresh() -> void:
 	arrow = marker.direction
 	edge = marker.edge
 	caption.position.x = -10 if position.x<160 else -290 if position.x>get_viewport_rect().size.x-160 else -150
-	caption.text = "%s · %d m%s" % ["Travel pilot" if route.kind=="travel" else "Objective",roundi(dist)," · above" if target.y-play.game.player.pos.y>8 else " · below" if target.y-play.game.player.pos.y< -8 else ""]
+	caption.text = "%s · %d m%s" % ["Travel pilot" if route.kind=="travel" else "Event" if route.kind=="event" else "Objective",roundi(dist)," · above" if target.y-play.game.player.pos.y>8 else " · below" if target.y-play.game.player.pos.y< -8 else ""]
 	visible = true
 	queue_redraw()
 func _draw() -> void:

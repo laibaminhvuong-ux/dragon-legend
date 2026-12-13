@@ -114,6 +114,38 @@
       "ribbon_vest": "xmas_outfit_ribbon_vest",
       "snowflake_robe": "xmas_outfit_snowflake_robe",
       "rare": "xmas_rare_frost_crown"
+    },
+    "guide": {
+      "zone": "snowpeak_village",
+      "x": -6,
+      "z": -11.6,
+      "npc": "grandpa_frost",
+      "start": "Talk to Grandpa Yule by the big tree in Snowpeak Village",
+      "description": "A storm has scattered Grandpa Yule's gifts across Earth and blown the lights out in Snowpeak. Help the village get its festival back, then stop the Rime King on the north ridge.",
+      "rewards": [
+        "Five winter outfits",
+        "A rare prize from the Rime King",
+        "Zeni and XP for every chapter"
+      ]
+    }
+  },
+  "rift": {
+    "name": "Rift Patrol",
+    "kind": "story",
+    "unlock": "rift",
+    "guide": {
+      "zone": "time_nexus",
+      "x": 0,
+      "z": 30,
+      "npc": "rift_recruiter",
+      "start": "Talk to Archivist Tem, who waits beside every travel pilot",
+      "description": "Cracks in time are letting old enemies back into the world. Archivist Tem gathers fighters at the Time Nexus for fifteen missions over four arcs.",
+      "rewards": [
+        "A Hero Card for each first clear",
+        "Prismatic cards for three-star clears",
+        "Big XP and zeni"
+      ],
+      "locked": "Opens once you finish the main story."
     }
   }
 }

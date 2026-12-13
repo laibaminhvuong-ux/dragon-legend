@@ -70,7 +70,9 @@ try{
   for(const row of [...m.allies,...m.waves.flatMap(w=>w.spawns)])assert.ok(exportedCharacters[row.character],row.character);
   assert.equal(m.objectives[0].count,m.waves[0].spawns.length);assert.equal(m.objectives[1].count,m.waves[1].spawns.length);
   assert.ok(cards[m.rewards.card]);assert.ok(cards[m.rewards.three_star_card]);
+  assert.equal(m.chapter,i+1);for(const b of [m.brief,m.outro])assert.ok(b.length===2&&b[0]&&b[1],m.id);
  }
+ assert.deepEqual(rift.arcs.map(a=>a.first),[1,2,3,4].map(n=>rift.missions.find(m=>m.arc===n).id));assert.ok(rift.story.intro&&rift.story.ending);
  for(const c of Object.values(cards)){assert.ok(exportedCharacters[c.character]);for(const [key,value]of Object.entries(c.effect)){assert.ok(['health','damage','ki_regen','ally_health','cosmetic'].includes(key));if(key!=='cosmetic')assert.ok(value>0&&value<=.03);}}
  ok('15 sequential Rift missions, 30 bounded Hero Cards and original villain references validated');
 

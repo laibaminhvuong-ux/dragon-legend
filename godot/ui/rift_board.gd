@@ -3,6 +3,7 @@ extends Control
 # Rift Patrol Mission Board (Time Nexus terminal, interact key). Two tabs: Missions (the four arcs, each mission's map,
 # level, best stars, locked/next) with Launch, and Hero Cards (your collection with rarity frames, three equip slots).
 # Every command goes to the rules (start_rift_mission / equip_hero_card); refusals become toasts. Pauses the game.
+# Also the results view after a mission ("Results" tab): stars, rewards, the story beat, Continue story / Mission Board.
 
 signal opened
 signal closed
@@ -15,6 +16,7 @@ var is_open := false
 var tab := "Missions"
 var _panel: PanelContainer
 var _list: VBoxContainer
+var result: Dictionary = {}   # last mission result for the Results view: {id, stars, rewards, cleared, reason}
 
 func _init(p: PlaySession) -> void:
 	play = p
@@ -54,6 +56,25 @@ func close() -> void:
 static func stars(n: int) -> String:
 	return "★".repeat(clampi(n, 0, 3)) + "☆".repeat(3 - clampi(n, 0, 3))
 
+## After a mission (PlayUi on riftMissionComplete / riftMissionFailed): the results view.
+func results(d: Dictionary, cleared: bool) -> void:
+	result = d.merged({"cleared": cleared}, true)
+	open("Results")
+
+func continue_story() -> void:
+	var err: Variant = play.game.continue_rift_story()
+	if err is String:
+		Events.emit_named("notify", {"text": err})
+		return
+	close()
+
+func to_hub() -> void:
+	var err: Variant = play.game.enter_rift_hub()
+	if err is String:
+		Events.emit_named("notify", {"text": err})
+		return
+	close()
+
 func launch(id: String) -> void:
 	var err: Variant = play.game.start_rift_mission(id)
 	if err is String:
@@ -72,16 +93,61 @@ func _build() -> void:
 		_list.remove_child(c); c.queue_free()
 	_list.add_child(UiKit.label("Rift Patrol · Mission Board", "HeaderLarge"))
 	var nav := HBoxContainer.new()
-	for t in ["Missions", "Hero Cards"]:
+	for t in (["Results"] if tab == "Results" else []) + ["Missions", "Hero Cards"]:
 		nav.add_child(UiKit.button(t, func() -> void: open(t), t == tab))
 	nav.add_child(UiKit.button("Close", close))
 	_list.add_child(nav)
-	if tab == "Missions":
+	if tab == "Results":
+		_results()
+	elif tab == "Missions":
 		_missions()
 	else:
 		_cards()
 
+static func line(beat: Variant) -> String:
+	return "%s: %s" % [beat[0], beat[1]] if beat is Array and beat.size() == 2 else ""
+
+func _results() -> void:
+	var m: Dictionary = {}
+	for row: Dictionary in RuleTables.table("rift_missions").missions:
+		if row.id == str(result.get("id", "")):
+			m = row
+	var cleared: bool = result.get("cleared", false)
+	_list.add_child(UiKit.label("Chapter %d · %s · %s" % [int(m.get("chapter", 0)), str(m.get("name", "")), "Clear!" if cleared else "Failed"], "HeaderMedium"))
+	if cleared:
+		var r: Dictionary = result.get("rewards", {}) if result.get("rewards") is Dictionary else {}
+		var cards: Array = r.get("cards", []) if r.get("cards") is Array else []
+		_list.add_child(UiKit.label("%s   +%s zeni · +%s XP%s" % [stars(int(result.get("stars", 1))), RpgMenu._thousands(int(r.get("zeni", 0))), RpgMenu._thousands(int(r.get("xp", 0))),
+			"   · New Hero Card!" if not cards.is_empty() else ""]))
+		_list.add_child(UiKit.label(line(m.get("outro")), "", true))
+	else:
+		_list.add_child(UiKit.label(str(result.get("reason", "The timeline collapsed.")), "Muted", true))
+	var s: Dictionary = play.game.rift_story()
+	var go: Button = null
+	if s.get("done", false):
+		_list.add_child(UiKit.label("%s · the story is complete. Replay any chapter from the Mission Board for stars and Hero Cards." % str(s.title), "Muted", true))
+	elif not s.is_empty():
+		_list.add_child(UiKit.label("Next · Chapter %d/%d · %s" % [int(s.chapter), int(s.total), str(s.name)], "HeaderMedium"))
+		go = UiKit.button("Continue story" if cleared or str(s.id) != str(m.get("id", "")) else "Retry chapter", continue_story, true)
+	var row := HBoxContainer.new()
+	if go != null:
+		row.add_child(go)
+	row.add_child(UiKit.button("Mission Board (Time Nexus)", to_hub))
+	row.add_child(UiKit.button("Stay here", close))
+	_list.add_child(row)
+	var focus: Button = go if go != null else row.get_child(0) as Button
+	if focus.is_inside_tree():
+		focus.grab_focus()
+
 func _missions() -> void:
+	var s: Dictionary = play.game.rift_story()
+	if not s.is_empty() and not s.get("done", false):
+		var head := HBoxContainer.new()
+		var l := UiKit.label("Story · Chapter %d/%d · %s" % [int(s.chapter), int(s.total), str(s.name)])
+		l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		head.add_child(l)
+		head.add_child(UiKit.button("Continue story", continue_story, true))
+		_list.add_child(head)
 	var rows: Array = play.game.rift_missions()
 	var names: Dictionary = {}
 	for z: String in RuleTables.table("zones"):

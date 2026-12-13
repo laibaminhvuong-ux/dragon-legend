@@ -276,21 +276,95 @@ func travel_to(id: String) -> bool:
 			emit("notify",{"text":"Reach Lv. %d to travel to %s. Train with patrols and side quests first." % [int(option.level),option.name]})
 			return false
 		if option.zone==id:
-			if id not in state.unlocked:
-				state.unlocked.append(id)
-			if zone.has_region(id) and zone is RulePlanet:   # same planet: fly there, no loading
-				var sp: Dictionary = zone.region_spawn(id)
-				player.pos = Vector3(sp.x,zone.height_at(sp.x,sp.z)+0.2,sp.z)
-				player.vel = Vector3.ZERO
-				slot.zone = id
-				guide_pos = null
-				emit("notify",{"text":"Flew to %s." % option.name})
-				emit("teleport",{"zone":id})
-				return true
-			emit("notify",{"text":"Travelling to %s..." % option.name})
-			emit("travel",{"zone":id})
+			_go(id,str(option.name))
 			return true
 	return false
+func _go(id: String,where: String) -> void:
+	if id not in state.unlocked:
+		state.unlocked.append(id)
+	if zone.has_region(id) and zone is RulePlanet:   # same planet: fly there, no loading
+		var sp: Dictionary = zone.region_spawn(id)
+		player.pos = Vector3(sp.x,zone.height_at(sp.x,sp.z)+0.2,sp.z)
+		player.vel = Vector3.ZERO
+		slot.zone = id
+		guide_pos = null
+		emit("notify",{"text":"Flew to %s." % where})
+		emit("teleport",{"zone":id})
+		return
+	emit("notify",{"text":"Travelling to %s..." % where})
+	emit("travel",{"zone":id})
+
+# ---- special events (data events.json; the guild's Event Map, ui/event_map.gd) ----
+## Go: point the waypoint at the event's start (its NPC, else its spot) until the player gets there.
+func guide_event(id: String) -> bool:
+	if not RuleTables.table("events").has(id) or event_target(id)==null:
+		return false
+	state.flags.eventGuide = id
+	return true
+func stop_event_guide() -> void:
+	state.flags.erase("eventGuide")
+## Where an event starts: {zone, x, z[, y]} in this map's coordinates when its area is loaded, else area-local.
+func event_target(id: String) -> Variant:
+	var g: Dictionary = RuleTables.table("events").get(id,{}).get("guide",{})
+	if g.is_empty():
+		return null
+	if str(g.get("npc",""))=="rift_recruiter":   # Archivist Tem stands beside the pilot of whatever area you are in
+		var r: Variant = rift_recruiter()
+		if r!=null:
+			return {"zone":here(),"x":r.x,"y":r.y,"z":r.z}
+	var n: Dictionary = npc.get(str(g.get("npc","")),{})
+	if not n.is_empty():
+		return step_target({"type":"talk","npc":n.id})
+	var z: String = str(g.zone)
+	var out: Dictionary = zone.place_in(z,float(g.x),float(g.z)) if zone.has_region(z) else {"x":float(g.x),"z":float(g.z)}
+	out.zone = z
+	return out
+func event_route() -> Variant:
+	var id: String = str(state.flags.get("eventGuide",""))
+	var ev: Dictionary = RuleTables.table("events").get(id,{})
+	var t: Variant = event_target(id) if not ev.is_empty() else null
+	if t==null:
+		state.flags.erase("eventGuide")
+		return null
+	var out := {"eventId":id,"title":str(ev.name),"text":str(ev.guide.get("start",ev.name)),"kind":"event","zone":t.zone}
+	if zone.has_region(str(t.zone)):
+		out.merge(t,true)
+		if distance(out)<6.0:
+			state.flags.erase("eventGuide")
+			emit("notify",{"text":"%s starts here." % ev.name})
+			return null
+	else:
+		var guide: Variant = travel_guide()
+		var destination: String = worlds.get(str(t.zone),{}).get("name",str(t.zone))
+		out.kind = "travel" if guide!=null else "blocked"
+		out.text = "Visit the travel pilot for %s · %s" % [destination,out.text] if guide!=null else "Finish local story tasks to reach %s · %s" % [destination,out.text]
+		if guide!=null: out.merge({"x":guide.x,"y":guide.y,"z":guide.z})
+	if out.has("x"):
+		out.y = out.get("y",zone.height_at(out.x,out.z))
+	return out
+## Fast travel to an event's area (from the Event Map): null when on the way, else why not.
+func event_travel(id: String) -> Variant:
+	var ev: Dictionary = RuleTables.table("events").get(id,{})
+	if ev.is_empty():
+		return "No such event."
+	if str(ev.get("unlock",""))=="rift":
+		return game().enter_rift_hub()
+	if not RuleSeason.active(id):
+		return "%s has not started yet." % ev.name
+	if game().rift!=null and game().rift.active():
+		return "Finish the Rift mission first."
+	if player.health<=0:
+		return "Recover before travelling."
+	var z: String = str(ev.guide.zone)
+	var where: String = str(worlds.get(z,{}).get("name",z))
+	if z not in state.unlocked:
+		return "Fast travel opens once you have been to %s." % where
+	if int(slot.level)<travel_level(z):
+		return "Reach Lv. %d to travel to %s." % [travel_level(z),where]
+	guide_event(id)
+	if z!=here():
+		_go(z,where)
+	return null
 func distance(p: Dictionary) -> float:
 	return Vector2(p.x-player.pos.x,p.z-player.pos.z).length()
 const DOOR_RANGE := 2.6
@@ -522,6 +596,10 @@ func step_target(s: Dictionary) -> Variant:
 		return first
 	return null
 func navigation() -> Variant:
+	if state.flags.has("eventGuide"):   # the Event Map's Go wins until the player reaches the event
+		var ev_route: Variant = event_route()
+		if ev_route!=null:
+			return ev_route
 	if tracked_id!="" and not is_active(tracked_id):
 		tracked_id = ""
 		state.flags.erase("trackedQuest")

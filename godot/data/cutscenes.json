@@ -1526,5 +1526,48 @@
         "You could have ended my life. Why spare an enemy? I will find my own answer."
       ]
     ]
+  },
+  "frost_king": {
+    "before": [
+      [
+        "frost_king",
+        "Every winter this village sings. And every winter my mountain has to listen.",
+        {
+          "face": "fierce"
+        }
+      ],
+      [
+        "you",
+        "So you froze the pass and took their gifts over some singing?"
+      ],
+      [
+        "frost_king",
+        "Over a hundred winters of it. Tonight the snow stays quiet."
+      ],
+      [
+        "you",
+        "Not while I'm standing here.",
+        {
+          "face": "determined"
+        }
+      ]
+    ],
+    "after": [
+      [
+        "frost_king",
+        "The cold... it isn't answering me.",
+        {
+          "face": "hurt"
+        }
+      ],
+      [
+        "you",
+        "Come down to the plaza. It's warmer than it sounds."
+      ],
+      [
+        "frost_king",
+        "...One song. A short one."
+      ]
+    ]
   }
 }

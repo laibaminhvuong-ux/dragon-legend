@@ -80,6 +80,8 @@ var _blink_left := 0.0
 var _mouth := -1.0
 var _blink_now := 0.0
 var _cam_d2 := 0.0                  # squared distance to the camera this frame (0 outside the tree / no camera)
+var scene_pose: Dictionary = {}      # cutscene overrides merged over everything (SceneStage): pos, yaw, face, talking, charging, gesture...
+var _in_scene := false
 
 static func create(l: Dictionary) -> Fighter:
 	WorldWind.ensure_globals()   # the hair shaders read wind_time
@@ -205,6 +207,14 @@ func update(dt: float, a: Dictionary = {}) -> void:
 		return
 	a = a.duplicate()
 	a.merge(presentation,true)
+	if not scene_pose.is_empty():   # a staged cutscene (ui/scene_stage.gd) moves, turns and poses this fighter
+		_in_scene = true
+		a.merge(scene_pose,true)
+		if scene_pose.has("pos"): position = scene_pose.pos
+		if scene_pose.has("yaw"): rotation.y = float(scene_pose.yaw)
+	elif _in_scene:   # back from a scene: the game's own attack/hit serials must not replay a strike
+		_in_scene = false
+		anim._serial = int(a.get("attackSerial",0)); anim._reaction_serial = int(a.get("reactionSerial",0)); anim._hurt = bool(a.get("hurt",false))
 	a.yaw = rotation.y
 	_t += dt
 	_charge_time = minf(2.0,_charge_time+dt) if a.get("charging",false) else 0.0
@@ -318,7 +328,8 @@ func _update_face(dt: float, a: Dictionary) -> void:
 	if _cam_d2 > FACE_RANGE * FACE_RANGE:
 		return
 	var want := _face_base
-	if a.get("dead", false): want = 5
+	if a.has("face"): want = int(a.face)   # a staged expression (SceneStage)
+	elif a.get("dead", false): want = 5
 	elif a.get("hurt", false): want = 5
 	elif anim.transforming() or a.get("charging", false) or float(a.get("beamCharge", 0.0)) > 0.05: want = 3
 	elif a.get("inCombat", false) or a.get("blocking", false) or anim.current_move != "" or anim.one_shot != "": want = 1 if _face_base != 4 else 4

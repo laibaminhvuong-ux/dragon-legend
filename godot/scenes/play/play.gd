@@ -55,6 +55,8 @@ func start(index: int, gi: GameInput, q := "medium") -> bool:
 	Events.rift_boss_phase.connect(_on_rift_phase)
 	Events.rift_ally_down.connect(_on_rift_ally_down)
 	Events.enemy_defeated.connect(_on_enemy_defeated)
+	Events.quest_accepted.connect(_on_quest_accepted)
+	Events.quest_completed.connect(_on_quest_completed)
 	Music.play(game.current_region())
 	world = WorldView.build_zone(game.zone, quality)
 	add_child(world)
@@ -185,6 +187,33 @@ func _after_step(_it: Dictionary) -> void:
 	var sc: Variant = scenes.before_for(story.encounters(), game.player.pos)
 	if sc is Dictionary:
 		cutscene_requested.emit(sc)
+	_rift_scenes()
+
+## Story cutscenes (RuleCutsceneRules.story_chain), each once: chapter openings / turning points on quest accept and
+## completion; Rift Patrol's intro, arc and mission scenes; a fight scene when a Rift mission's boss wave appears.
+func _story_scenes(ids: Array, enemy := "", boss_name: Variant = null) -> void:
+	for sc: Dictionary in scenes.story_chain(ids, enemy, boss_name):
+		cutscene_requested.emit(sc)
+
+func _on_quest_accepted(id: String, _title: String) -> void:
+	_story_scenes(["start:" + id])
+
+func _on_quest_completed(id: String, _title: String) -> void:
+	_story_scenes(["done:" + id])
+
+## Polled (a resumed mission begins inside RuleGame.new, before these signals are connected).
+func _rift_scenes() -> void:
+	if game.rift == null or not game.rift.active():
+		return
+	var mission := str(game.rift.run.get("id", ""))
+	if not scenes.seen.has("story:rift_start:" + mission):
+		_story_scenes(RuleCutsceneRules.rift_start_ids(mission))
+	if scenes.seen.has("story:rift_boss:" + mission) or not RuleCutsceneRules.story_table().has("rift_boss:" + mission):
+		return
+	for e: Dictionary in game.combat.enemies:
+		if e.get("boss", false) and str(e.get("key", "")).begins_with("rift:%s:" % mission) and float(e.get("health", 0)) > 0.0:
+			_story_scenes(["rift_boss:" + mission], str(e.key), e.get("name"))
+			return
 
 func _on_enemy_defeated(d: Dictionary) -> void:
 	var enemy := str(d.get("enemy", ""))
@@ -202,13 +231,36 @@ func actor(speaker: String) -> Dictionary:
 		return {}
 	if speaker == "you":
 		return {"pos": game.player.pos, "scale": float(Data.forms.get(str(game.player.form), {}).get("size", 1.0)) if str(game.player.form) != "" else 1.0}
-	for e: Dictionary in game.combat.enemies:
-		if str(e.get("key", "")) == speaker:
-			return {"pos": e.pos, "scale": float(e.get("scale", 1.0))}
+	var ent := entity_for(speaker)
+	if not ent.is_empty():
+		return {"pos": ent.pos, "scale": float(ent.get("scale", 1.0))}
 	for n: Dictionary in story.npcs():
 		if str(n.id) == speaker:
 			return {"pos": Vector3(float(n.x), float(n.y), float(n.z)), "scale": float(n.get("scale", 1.0))}
 	return {}
+
+## The rule entity behind a cutscene speaker: the player, or a living combat enemy / Rift ally by key or character id.
+func entity_for(speaker: String) -> Dictionary:
+	if game == null: return {}
+	if speaker == "you": return game.player
+	for list: Variant in [game.combat.enemies, game.combat.get("allies")]:
+		if list is Array:
+			for e: Dictionary in list:
+				if (str(e.get("key", "")) == speaker or str(e.get("character", "")) == speaker) and float(e.get("health", 1)) > 0.0:
+					return e
+	return {}
+
+## The model on screen for a cutscene speaker (SceneStage poses it), or null.
+func fighter_for(speaker: String) -> Fighter:
+	if speaker == "you": return player
+	var ent := entity_for(speaker)
+	if not ent.is_empty() and combat_view != null:
+		var v: Dictionary = (combat_view.get("views") as Dictionary).get(str(ent.get("id", "")), {})
+		return v.get("fighter") as Fighter
+	if story_view != null:
+		var n: Dictionary = (story_view.get("npcs") as Dictionary).get(speaker, {})
+		if not n.is_empty(): return n.get("model") as Fighter
+	return null
 
 ## Face the boss and stop, as the JS game did when a scene starts.
 func face_for_scene(sc: Dictionary) -> void:
@@ -331,9 +383,10 @@ func _on_rift_complete(d: Dictionary) -> void:
 	Events.emit_named("notify", {"text": "Mission clear! %s  +%s zeni%s" % [RiftBoard.stars(int(d.get("stars", 1))), str(r.get("zeni", 0)),
 		("  · New Hero Card!" if not cards.is_empty() else "")]})
 	Burst.spawn(self, game.player.pos + Vector3.UP, Color(1.0, 0.85, 0.4), 4.0)
+	_story_scenes(RuleCutsceneRules.rift_end_ids(str(d.get("id", ""))))
 
 func _on_rift_failed(d: Dictionary) -> void:
-	Events.emit_named("notify", {"text": "Mission failed: %s. Try again from the Mission Board." % str(d.get("reason", "the timeline collapsed"))})
+	Events.emit_named("notify", {"text": "Mission failed: %s" % str(d.get("reason", "the timeline collapsed"))})
 
 func _on_rift_phase(d: Dictionary) -> void:
 	var text := str(d.get("text", ""))   # story boss phases carry their own announce line (renamed names)
@@ -455,6 +508,10 @@ func shutdown() -> void:
 		Events.travel.disconnect(_on_travel)
 	if Events.enemy_defeated.is_connected(_on_enemy_defeated):
 		Events.enemy_defeated.disconnect(_on_enemy_defeated)
+	if Events.quest_accepted.is_connected(_on_quest_accepted):
+		Events.quest_accepted.disconnect(_on_quest_accepted)
+	if Events.quest_completed.is_connected(_on_quest_completed):
+		Events.quest_completed.disconnect(_on_quest_completed)
 	if player != null:
 		player.dispose()
 		player = null

@@ -15,6 +15,7 @@ var _image: TextureRect
 var _overlay: Control
 var _title: Label
 var _tex_for := ""
+var open_events: Callable   # PlayUi: close the map, open the guild's Event Map
 
 func _init(p: PlaySession) -> void:
 	play = p
@@ -47,7 +48,12 @@ func _init(p: PlaySession) -> void:
 	_overlay.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_overlay.draw.connect(_draw_overlay)
 	box.add_child(_overlay)
-	v.add_child(UiKit.label("N or Esc to close", "Muted"))
+	var foot := HBoxContainer.new()
+	var hint := UiKit.label("N or Esc to close", "Muted")
+	hint.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	foot.add_child(hint)
+	foot.add_child(UiKit.button("Event Map", func() -> void: if open_events.is_valid(): open_events.call()))
+	v.add_child(foot)
 	_panel.visible = false
 
 func toggle() -> void:

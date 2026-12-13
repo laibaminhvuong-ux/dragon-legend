@@ -4145,5 +4145,37 @@
     },
     "style": "speedster",
     "scale": 0.55
+  },
+  "guild_master": {
+    "name": "Guildmaster Hesper Kade",
+    "style": "brawler",
+    "look": {
+      "race": "Human",
+      "female": true,
+      "build": "Muscular",
+      "face": "Smirk",
+      "hair": "SidePonytail",
+      "hairRgb": 8014382,
+      "skin": 1,
+      "eyeRgb": 3828298,
+      "sculpt": {
+        "shoulders": 1.06,
+        "height": 1.02
+      },
+      "outfit": "Wayfarer",
+      "outfitRgb": 2382154,
+      "outfitParts": {
+        "pants": 4075042,
+        "shoes": 2759700
+      },
+      "neckwear": "scarf",
+      "neckRgb": 14198336,
+      "hat": "bandana",
+      "hatRgb": 8006178,
+      "costume": [
+        "eyepatch"
+      ],
+      "faceSeed": "guild_master"
+    }
   }
 }

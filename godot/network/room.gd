@@ -127,7 +127,7 @@ func event(identity: String,type: String,payload: Dictionary) -> void:
 		members[identity].travel = str(payload.get("zone","")); return
 	for id: String in members:
 		if id!=identity and (type not in ["attack","damage","beam","avatarStrike","riftBossPhase","riftAllyDown","riftMissionFailed"] or members[id].game.zone.id!=members[identity].game.zone.id): continue
-		if type in ["riftMissionStarted","riftMissionComplete","riftMissionFailed"]:_private_event(id,type,payload)
+		if type in ["riftMissionStarted","riftMissionComplete","riftMissionFailed","riftStory"]:_private_event(id,type,payload)
 		elif members[id].events.size()<96: members[id].events.append({"name":type,"data":CoopCodec.json_value(payload)})
 ## Room-wide roster includes connected members in other maps and members in menus.
 func player_list() -> Array:
@@ -188,6 +188,9 @@ func command(identity: String,name: String,args: Array) -> Variant:
 		"enter": m.active = true; return null
 		"rift_start":return start_rift(identity,value) if value is String and args.size()==1 else "Invalid Rift mission."
 		"rift_hub":return rift_hub(identity)
+		"rift_continue":   # the owner's story progress drives the chain
+			var next: String=g.rift.story_next()
+			return start_rift(identity,next,true) if next!="" else "The Rift story is complete. Replay chapters from the Mission Board."
 		"rift_abandon":
 			if identity!=members.keys()[0]:return "Only the server owner can end a room mission."
 			return rift_run.abandon() if rift_run!=null else "No Rift mission is active."
@@ -308,6 +311,7 @@ func _rift_rebuild(zone_id: String,pending: String="") -> void:
 		if pending!="":slot.rift.pending=pending
 		else:slot.rift.erase("pending")
 		m.game=member_game(slot,m.sink,id)
+		if pending!="" and not m.game.rift.active():m.game.rift.begin(pending)   # story chain: a member behind the owner joins the owner's chapter
 		m.story=RuleStory.new(m.game,m.sink)
 	# One clean authoritative mission world; old maps keep their own saved ambient state.
 	var first: RuleGame=members.values()[0].game
@@ -336,10 +340,11 @@ func rift_hub(identity: String) -> Variant:
 		if "time_nexus" not in m.game.slot.story.unlocked:m.game.slot.story.unlocked.append("time_nexus")
 	rift_checkpoint()
 	return null
-func start_rift(identity: String,id: String) -> Variant:
+func start_rift(identity: String,id: String,story: bool=false) -> Variant:
 	var error: Variant=_rift_owner(identity)
 	if error!=null:return error
-	for m: Dictionary in members.values():
+	if story and not members[identity].game.rift.unlocked(id):return "That mission is locked."
+	for m: Dictionary in members.values() if not story else []:   # story chain: from anywhere, on the owner's progress
 		if m.game.current_region()!="time_nexus":return "Bring the patrol to the Time Nexus first."
 		if not m.game.rift.unlocked(id):return "That mission is locked for a patrol member."
 	var mission: Dictionary=members[identity].game.rift.find(id)

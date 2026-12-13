@@ -198,6 +198,9 @@ func _slow_update() -> void:
 	if not inter is Dictionary and not frozen and ui_node != null and ui_node.has_method("near_board") and ui_node.near_board():
 		_prompt.visible = true
 		_prompt.text = "[%s] Mission Board · Rift Patrol" % UiKit.key_name("interact")
+	if not frozen and ui_node != null and ui_node.has_method("near_guild_map") and ui_node.near_guild_map():   # the map wins the key (PlayUi)
+		_prompt.visible = true
+		_prompt.text = "[%s] Event Map · Adventurers' Guild" % UiKit.key_name("interact")
 	_rift_panel(frozen)
 	_actions.text = "%s Melee · %s Ki blast · %s %s · %s Guard · %s Charge · %s Lock-on · %s Flight · %s Run %s · %s Dash/Boost · %s Kaiyoken · %s Base form · %s Style: %s · %s Menu" % [
 		UiKit.key_name("melee"), UiKit.key_name("ki_blast"), UiKit.key_name("beam"), str(c.get("techniqueName", "Energy Wave")), UiKit.key_name("block"),
@@ -253,7 +256,11 @@ func _slow_update() -> void:
 	elif n is Dictionary and n.get("giver") != null:
 		_next.text = "Next story: %s · %s · %s" % [n.title, n.giver, n.get("zone", "")]
 	else:
-		_next.text = "Speak to a Training Guide for repeatable combat quests."
+		var rs: Dictionary = play.game.rift_story() if play.game.has_method("rift_story") else {}
+		if not rs.is_empty() and not rs.get("done", false):
+			_next.text = "Rift story · Chapter %d/%d: %s · %s > Quests > Continue story" % [int(rs.chapter), int(rs.total), str(rs.name), UiKit.key_name("menu")]
+		else:
+			_next.text = "Speak to a Training Guide for repeatable combat quests."
 
 func select_quest(id: String) -> void:
 	if play.story.track_quest(id):
@@ -321,7 +328,8 @@ func _rift_panel(frozen: bool) -> void:
 	if not show:
 		return
 	var t := float(m.get("timer", 0.0))
-	var lines: PackedStringArray = ["RIFT · %s · %d:%02d%s" % [str(m.name), int(t) / 60, int(t) % 60, "  (★ under 4:00)" if t <= 240.0 else ""]]
+	var lines: PackedStringArray = ["Chapter %d · %s" % [int(m.get("chapter", 0)), str(m.get("arcName", ""))],
+		"RIFT · %s · %d:%02d%s" % [str(m.name), int(t) / 60, int(t) % 60, "  (★ under 4:00)" if t <= 240.0 else ""]]
 	for o: Dictionary in m.get("objectives", []):
 		if o.has("count"):
 			lines.append("%s  %d / %d" % [str(o.text), int(o.get("progress", 0)), int(o.count)])

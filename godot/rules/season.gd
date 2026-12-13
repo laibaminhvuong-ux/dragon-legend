@@ -23,6 +23,8 @@ static func active(id: String = "xmas", date: Dictionary = {}) -> bool:
 	var ev: Variant = _events().get(id)
 	if not ev is Dictionary:
 		return false
+	if not (ev as Dictionary).has("from"):   # no window: always on (story events such as Rift Patrol)
+		return true
 	return in_window(int(date.month), int(date.day), ev.from, ev.to)
 static var _today: Dictionary = {}   # event id -> [ticks msec, on]
 

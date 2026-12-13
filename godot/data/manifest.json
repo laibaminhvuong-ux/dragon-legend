@@ -45,17 +45,19 @@
     "web/src/game/zones.js": "c38525cfada5f1496007b9e0555d13926ef1ec944abbc238832901109696e0e4",
     "tools/fighting_styles.mjs": "3fe9a62f1f9aa477f68fffd3688a500f9b5f5f0caf96681904030b3c8fd07907",
     "tools/skill_presentation.mjs": "447b6907ff183affbc451f0cfc6ea987c0e928256f7a3c5f988cc01a5636b322",
-    "tools/rift_patrol.mjs": "9a8f75eb2680280575ec3e9ebc89abc47290abb7a979cc945b8eaf5a1594ca20",
+    "tools/rift_patrol.mjs": "b0e3323d71ab4d1019f1d9c16821a0f9abb8330b4e3f27ded03ece48475cc998",
     "tools/origins.mjs": "97858b7fdf33c5a81fa201c40e16bd6bc96606f26584eee3347806f7260a6a8e",
     "tools/godot_additions.mjs": "2a789f5e48387ae95e7c9a89b36b115ce1cbccea75c52c4267fda7de1f340b6d",
-    "tools/xmas_event.mjs": "5d9afa886db5890908644a674abfa2b5c8e53dccadfd53b762195360b6176dce",
+    "tools/xmas_event.mjs": "295c886cd6c53f5685cd0ff66a8bce900e7019ad1d6f0cd9a6a806626a09aecc",
     "tools/xmas_looks.mjs": "ec97d8377d0e27298f8349db51b51c6f048ad7c7ef11efb6d1f6978b122d6d82",
+    "tools/story_scenes.mjs": "b7e02a580749d66043d10750e315f3420fcb32411d140accabf094e4e979a828",
+    "tools/guild_hall.mjs": "60283c0e3ac5b1dcf28c0fb95d37e47a7a80f39c31c059c5692423a6763b387b",
     "web/src/core/save.js": "335c3ac043e6cdfdbb75d93cd7b31fbc3f13fa41461dd1cad9b8f3a9028a3336"
   },
   "files": {
     "narrative.json": {
-      "sha256": "7c96d996e8721b2cc727457a4f5f26efc811e4cd94f0b7cddcc6062fde4facfb",
-      "bytes": 3448,
+      "sha256": "d67c2ca5a682d5dece28a5b656d1cd5b0f56fe55f67527153783074789c688ba",
+      "bytes": 3592,
       "kind": "object",
       "entries": 5
     },
@@ -66,16 +68,16 @@
       "entries": 147
     },
     "npcs.json": {
-      "sha256": "316914594031dddc56249a57668e5c0fc92c2e05f382175521ac7032f836a39a",
-      "bytes": 44056,
+      "sha256": "61fb6ebf048268de0df5e7b03d95ac7c6c15d4253970b2766e7bd053bb59a43d",
+      "bytes": 44206,
       "kind": "array",
-      "entries": 216
+      "entries": 217
     },
     "characters.json": {
-      "sha256": "38cc3d9efdbf3810583966c6b21548e0ce90a580f263c0c37d92dad47c669d20",
-      "bytes": 87564,
+      "sha256": "3b8950c706bea752e62156ceddf6663c482a4473c1fefda96c5b29392225af49",
+      "bytes": 88264,
       "kind": "object",
-      "entries": 161
+      "entries": 162
     },
     "links.json": {
       "sha256": "8f8480e2c850ef3239b7c7fe9d97af608afb1c2255b467117e8cd82182832ca1",
@@ -186,10 +188,10 @@
       "entries": 11
     },
     "cutscenes.json": {
-      "sha256": "54b1868b7eddb12dc6e96f9697bf3ef82a4869f6e8a37804a19a33e33563691f",
-      "bytes": 30073,
+      "sha256": "479a975c09baf83810972397acb26ef44f49b07fa80416f2d0d950aa0cc2361a",
+      "bytes": 30947,
       "kind": "object",
-      "entries": 74
+      "entries": 75
     },
     "form_looks.json": {
       "sha256": "08698817b760dee15e5700edaa2826a97726016be70345f5f52d923534535fc5",
@@ -276,10 +278,10 @@
       "entries": 6
     },
     "rift_missions.json": {
-      "sha256": "34a34306c8239b855c0936aa93da3800a99527776579e073761c20cc5617163b",
-      "bytes": 55146,
+      "sha256": "1e7680c7b34d21e2305be0e639e9951f56d51b70beca75bd2b7507b0495d8ba1",
+      "bytes": 60909,
       "kind": "object",
-      "entries": 4
+      "entries": 5
     },
     "hero_cards.json": {
       "sha256": "954210f23ff5775a78e24583ea1b8974a3f96d9bc3a884ac743076ec0fff7f30",
@@ -312,10 +314,22 @@
       "entries": 3
     },
     "events.json": {
-      "sha256": "a995de92bc3e0f0d96c80a7a1d9415dab2f3dd25ee6a7c5a0b8f4ac27f47fbb1",
-      "bytes": 2307,
+      "sha256": "3155d469906163e9d228fd4a6143a7a4ab636c4b175928fbfb180c4fdd2b21f5",
+      "bytes": 3490,
       "kind": "object",
-      "entries": 1
+      "entries": 2
+    },
+    "guild.json": {
+      "sha256": "e64db45ab327347cf1f6bf6949cf5c717c135d740a6ef9824a7763368afb2a93",
+      "bytes": 284,
+      "kind": "object",
+      "entries": 5
+    },
+    "story_scenes.json": {
+      "sha256": "a4757bb6311f1554eb36c8f930ed145d93bdadc65ed3ae3779d574751e111288",
+      "bytes": 23959,
+      "kind": "object",
+      "entries": 66
     },
     "parity.json": {
       "sha256": "f1f651b14d3d60ad3d79bcd510ba2d812bb42922631c70eec6c2cd4195a28ff0",

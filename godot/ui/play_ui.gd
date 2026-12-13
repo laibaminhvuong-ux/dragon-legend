@@ -10,6 +10,7 @@ var rpg: RpgMenu
 var forms: FormPicker
 var styles: StylePicker
 var rift: RiftBoard
+var events: EventMap
 var map: WorldMap
 var radar: DragonRadar
 var tutorial: TutorialPanel
@@ -57,8 +58,21 @@ func _init(p: PlaySession, gi: GameInput) -> void:
 	rift.closed.connect(func() -> void:
 		play.freeze("rift", false)
 		input.capture = not play.paused)
+	Events.rift_mission_complete.connect(_rift_result.bind(true))
+	Events.rift_mission_failed.connect(_rift_result.bind(false))
+	events = EventMap.new(p)
+	add_child(events)
+	events.opened.connect(func() -> void:
+		play.freeze("events", true)
+		input.capture = false)
+	events.closed.connect(func() -> void:
+		play.freeze("events", false)
+		input.capture = not play.paused)
 	map = WorldMap.new(p)
 	add_child(map)
+	map.open_events = func() -> void:
+		map.close()
+		events.open()
 	map.opened.connect(func() -> void:
 		play.freeze("map", true)
 		input.capture = false)
@@ -77,19 +91,41 @@ func _init(p: PlaySession, gi: GameInput) -> void:
 		input.capture = not play.paused)
 	p.tutorial_step_done.connect(tutorial.flash)
 
+## Results after a Rift mission (with "Continue story"), shown once any story cutscene for the clear has finished.
+func _rift_result(d: Dictionary, cleared: bool) -> void:
+	while cutscene.active and is_inside_tree():
+		await get_tree().process_frame
+	if is_inside_tree():
+		rift.results(d, cleared)
+
+## Queues a cutscene; scenes play back to back (a story chain), each after any open dialogue closes. Settings
+## "storyScenes" off: none play (they still count as seen). Pause skips one scene, Menu skips the rest of the chain.
+var scene_queue: Array = []
 func play_scene(sc: Dictionary) -> void:
-	if cutscene.active:
+	if not bool(Settings.get_value("storyScenes")):
 		return
-	rpg.close()
+	scene_queue.append(sc)
+	_next_scene()
+	cutscene.more = scene_queue.size()
+
+func _next_scene() -> void:
+	if cutscene.active or scene_queue.is_empty() or rpg.is_open or play.paused or play.game == null:
+		return
+	var sc: Dictionary = scene_queue.pop_front()
 	forms.close()
 	map.close()
+	events.close()
 	play.face_for_scene(sc)
 	play.freeze("cutscene", true)
 	hud.visible = false
+	cutscene.host = play
+	cutscene.more = scene_queue.size()
 	cutscene.play(sc, play.actor, func() -> void:
 		play.freeze("cutscene", false)
 		hud.visible = true
-		play.save_now())
+		if cutscene.skipped_all: scene_queue.clear()
+		play.save_now()
+		_next_scene())
 
 ## Keys handled by the UI; returns true when the step's input was used by a menu.
 func handle_input() -> bool:
@@ -111,6 +147,12 @@ func handle_input() -> bool:
 			forms.close()
 		elif input.pressed("interact") or (input.last_device == "gamepad" and input.pressed("jump")):
 			forms.activate()
+		return true
+	if events.is_open:
+		if input.pressed("pause") or input.pressed("menu") or (input.last_device == "gamepad" and input.pressed("dash")):
+			events.close()
+		elif input.pressed("interact") or (input.last_device == "gamepad" and input.pressed("jump")):
+			events.activate()
 		return true
 	if rift.is_open:
 		if input.pressed("pause") or input.pressed("menu") or (input.last_device == "gamepad" and input.pressed("dash")):
@@ -139,6 +181,9 @@ func handle_input() -> bool:
 	if input.pressed("interact") and near_board():
 		rift.open()
 		return true
+	if input.pressed("interact") and near_guild_map():
+		events.open()
+		return true
 	if input.pressed("style"):
 		styles.open()
 		return true
@@ -153,6 +198,7 @@ func handle_input() -> bool:
 	return false
 
 func refresh(dt: float) -> void:
+	_next_scene()
 	cutscene.drive_camera(play.camera, dt)
 	hud.update_hud(dt)
 	radar.refresh(play.story, play.game.player.pos, play.follow.yaw, dt, play.is_frozen())
@@ -165,3 +211,12 @@ func near_board() -> bool:
 		return false
 	var p: Vector3 = play.game.player.pos
 	return Vector2(p.x, p.z).distance_to(BOARD) < 9.0
+
+## The Adventurers' Guild map table (data guild.json, area-local spot) is within reach: interact opens the Event Map.
+func near_guild_map() -> bool:
+	var g: Variant = RuleTables.table("guild")
+	if play.game == null or not g is Dictionary or not play.game.zone.has_region(str(g.zone)):
+		return false
+	var at: Dictionary = play.game.zone.place_in(str(g.zone), float(g.map.x), float(g.map.z))
+	var p: Vector3 = play.game.player.pos
+	return Vector2(p.x, p.z).distance_to(Vector2(float(at.x), float(at.z))) < float(g.map.r) and absf(p.y - play.game.zone.height_at(float(at.x), float(at.z))) < 4.0

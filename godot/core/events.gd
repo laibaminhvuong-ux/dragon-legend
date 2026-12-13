@@ -23,6 +23,7 @@ signal rift_mission_complete(d: Dictionary)
 signal rift_mission_failed(d: Dictionary)
 signal rift_boss_phase(d: Dictionary)
 signal rift_ally_down(d: Dictionary)
+signal rift_story(d: Dictionary)   # story hooks for cutscenes: {hook, mission, arc, chapter, first} (COLLABORATION.md, TASK R)
 
 ## Emits a JS-style event: name as in the JS game, payload the same object it sends.
 func emit_named(name: String, payload: Variant = null) -> void:
@@ -48,4 +49,5 @@ func emit_named(name: String, payload: Variant = null) -> void:
 		"riftMissionFailed": rift_mission_failed.emit(d)
 		"riftBossPhase": rift_boss_phase.emit(d)
 		"riftAllyDown": rift_ally_down.emit(d)
+		"riftStory": rift_story.emit(d)
 		_: push_warning("Events: unknown event '%s'" % name)
