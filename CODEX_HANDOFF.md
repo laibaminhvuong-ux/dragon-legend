@@ -22,11 +22,13 @@
 - Last commit includes the building-by-building audit (30+ fixes), stand-on surfaces (`RuleZone.add_surface/surface_top/ground_at(x,z,reach_y)`, `world/landmark_collision.gd`), King Kae road painted on terrain, planets re-baked, 385 tests passing; that build is installed on the user's PC.
 - Four subagents were launched on the leftovers (see below). Their results are NOT yet integrated unless a later commit says so.
 
-## Where Claude stopped (updated 2026-11-14)
-**0.0.8 is released.** The user said "make the video and release 0.0.8": done. Code pushed to origin/main; GitHub release v0.0.8 created (all 8 download assets built by the "Build downloads" workflow, Windows zip checked: only the exe, no saves); website published (patch notes + update video at https://thedragonlegend.github.io/game-for-free/); videos saved for Instagram in the user's Windows Downloads: The-Dragon-Legend-0.0.8-instagram-vertical-9x16.mp4 and ...-landscape-16x9.mp4.
-Open items (none blocking):
-- King Yemmo's dais steps in a real session (player stopped at the foot twice; headless test passes); Gyran looks waist-deep on the Tournament ring in one cutscene frame; in-game Earth ~41 fps (244 lights, 67 enemies); small visuals (Ginger tower fence, hair caps drawn inside out, skirt stretch in a full stride).
-- Forms with no boss use: GoldenOozaru, SSJ4Daima, SSJBlueKaioken/Evolved, UI forms, Beast, PotentialUnleashed, etc. (hero-only forms); a sparring quest with Gokan could host them.
-- Next version: bump godot/core/version.gd, godot/project.godot, website/index.html together; release flow = commit, `git push origin main`, `gh release create vX --target main --title "The Dragon Legend" --notes-file <file>` (workflow builds the assets, ~30 min), then `tools/publish_site.sh`.
-Rules still apply: no canon names in UI, user's maxed save never ships, the game must never take files/data from a player's machine, back up the save and check tasklist before installing.
-VS Code: `code ~/dragon-ball/dragon-legend.code-workspace`.
+## Where Claude stopped (updated 2026-12-13 ~01:40 ET)
+0.0.8 is released. Since then (uncommitted unless a later commit says so):
+- Christmas 0.0.9 previews (approved as previews only, NOT built yet): godot/tools_xmas_preview.gd/.tscn, renders in C:/Users/Public/xmas/. The real build needs: Santa hat, coat, gift sack, staff, elder face, Frost King parts (crown, horns, wings, crystal plates, ice aura) + 2 form looks + boss phases, fir tree/gift/snowman/lamp builders, snow on the hills around Snowpeak (Earth rebake), gift pickup item + gift-hunt quest.
+- Character audit: godot/tools_charaudit.gd, renders C:/Users/Public/charaudit/.
+- The user (asleep, wants it done by morning, "wait for token resets and continue") approved implementing the audit's recommendations NOW, including an ORIGINAL starter outfit/hair/palette for the character creator (no more hero gi as the default). Three subagents were launched:
+  1. hair cap fix (Geo.cap winding) + hair strand shapes + aura rework (fx/);
+  2. cel shading + outline LOD for everyone (+ settings toggle), real clothes/boots, face expressions + elder age, relaxed NPC idles;
+  3. original creator defaults per race, NPC palette/material pass, NPC silhouettes.
+- NOT approved yet: redesigning the named near-copy characters / races / forms to be more distinct (needs the user's review), building the Christmas content, publishing.
+Next steps: wait for the three reports (resume any stopped on a rate limit), run `flock /tmp/dl_test.lock tools/godot_test.sh --check-data` until 0 failures, measure in-game fps on earth_plains/amber_city (must not drop badly), commit own files, back up the save, check tasklist, export + install, report to the user in Vietnamese with before/after images. Do NOT push or release unless the user says.
