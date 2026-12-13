@@ -59,6 +59,7 @@ func _fix(l: Dictionary) -> Dictionary:
 	if int(out.get("skin", 0)) >= (race.skins as Array).size(): out["skin"] = 0
 	var starters := _starters(str(race.id))
 	if not starters.has(out.get("outfit")): out["outfit"] = starters[0]
+	if int(out.get("outfitTint", 0)) in _hidden_tints(str(race.id)): out["outfitTint"] = RuleSchema.new().default_look(str(race.id)).outfitTint
 	return out
 
 static func _race_order() -> Array:
@@ -69,9 +70,11 @@ static func _starters(race_id: String) -> Array:
 	var out := []
 	for id: String in RuleTables.table("outfit_order"):
 		var o: Dictionary = Data.outfits.get(id, {})
+		if id == "TurtleGi" and race_id != "Saiyan":
+			continue   # the orange gi is a Saiyan-only creator option (user request); saves that already wear it stay valid
 		if o.get("starter", false) and (o.get("races") == null or (o.races as Array).has(race_id)):
 			out.append(id)
-	return out if not out.is_empty() else ["TurtleGi"]
+	return out if not out.is_empty() else ["Wayfarer"]
 
 func _draw() -> void:
 	for c in _form.get_children():
@@ -112,7 +115,7 @@ func _draw() -> void:
 		_choices("Hair", (race.hairStyles as Array).map(func(id: String) -> Array: return [id, id]), look.get("hair"), func(v: Variant) -> void: look["hair"] = v; _draw())
 		_swatches("Hair colour", Data.appearance.HAIR_COLORS, int(look.get("hairColor", 0)), func(i: int) -> void: look["hairColor"] = i; _draw())
 	_choices("Outfit", _starters(str(look.race)).map(func(id: String) -> Array: return [id, Data.outfits[id].name]), look.get("outfit"), func(v: Variant) -> void: look["outfit"] = v; _draw())
-	_swatches("Outfit colour", Data.appearance.TINTS, int(look.get("outfitTint", 0)), func(i: int) -> void: look["outfitTint"] = i; _draw())
+	_swatches("Outfit colour", Data.appearance.TINTS, int(look.get("outfitTint", 0)), func(i: int) -> void: look["outfitTint"] = i; _draw(), _hidden_tints(str(look.race)))
 	var actions := HBoxContainer.new()
 	actions.add_child(UiKit.button("Create", _create, true))
 	actions.add_child(UiKit.button("Back", func() -> void: main.call("go_menu")))
@@ -128,10 +131,16 @@ func _choices(label_text: String, options: Array, value: Variant, pick: Callable
 		flow.add_child(b)
 	_form.add_child(flow)
 
-func _swatches(label_text: String, colors: Array, value: int, pick: Callable) -> void:
+## Orange (tint 0, the hero's gi colour) is offered to Saiyans only (user request); saves that use it stay valid.
+static func _hidden_tints(race_id: String) -> Array:
+	return [] if race_id == "Saiyan" else [0]
+
+func _swatches(label_text: String, colors: Array, value: int, pick: Callable, hidden: Array = []) -> void:
 	_form.add_child(UiKit.label(label_text, "HeaderMedium"))
 	var flow := HFlowContainer.new()
 	for i in colors.size():
+		if i in hidden:
+			continue
 		var b := Button.new()
 		b.custom_minimum_size = Vector2(40, 40)
 		var sb := StyleBoxFlat.new(); sb.bg_color = Color.hex((int(colors[i]) << 8) | 0xff); sb.set_corner_radius_all(20)
@@ -151,7 +160,7 @@ func _randomize() -> void:
 	look = _fix({"race": race.id, "build": builds.pick_random().id, "skin": randi() % (race.skins as Array).size(),
 		"face": (Data.appearance.FACES as Array).pick_random().id, "faceSeed": "face:%d" % randi(), "female": randf() < 0.5, "hair": (race.hairStyles as Array).pick_random(),
 		"hairColor": randi() % (Data.appearance.HAIR_COLORS as Array).size(), "outfit": _starters(race.id).pick_random(),
-		"outfitTint": randi() % (Data.appearance.TINTS as Array).size(), "kiColor": look.get("kiColor", 0)})
+		"outfitTint": 1 + randi() % ((Data.appearance.TINTS as Array).size() - 1), "kiColor": look.get("kiColor", 0)})
 	_draw()
 
 func _create() -> void:

@@ -46,3 +46,15 @@ func test_npc_palette_pass() -> void:
 	ok(float(chars.morrigath.look.plateRough) > 0.42, "Morrigath's plate is dull")
 	for id: String in ["farmer", "training_guide", "announcer", "archivist_tem"]:
 		ok(chars[id].look.get("sculpt") is Dictionary, id + ": own build")
+
+## User request 2026-12-13: outside Saiyan, the creator never offers the orange gi or the orange outfit colour.
+func test_no_orange_outside_saiyan() -> void:
+	UiKit.ensure_data()
+	for race: String in RuleTables.table("race_order"):
+		var gi_offered: bool = "TurtleGi" in Creator._starters(race)
+		var orange_hidden: bool = 0 in Creator._hidden_tints(race)
+		if race == "Saiyan":
+			ok(gi_offered and not orange_hidden, "Saiyan keeps the gi and the orange colour as options")
+		else:
+			ok(not gi_offered, race + ": no orange gi in the creator")
+			ok(orange_hidden, race + ": no orange outfit colour in the creator")
