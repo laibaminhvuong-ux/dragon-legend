@@ -1,0 +1,10 @@
+# Workspace
+
+- Game: Godot 4.7.2 typed GDScript in `godot/`. Linux Godot: `~/.cache/godot/Godot_v4.7.2-stable_linux.x86_64`; Windows Godot (GPU renders): `/mnt/c/Godot/Godot_v4.7.2-stable_win64_console.exe --path "$(wslpath -w ~/dragon-ball/godot)"`.
+- Tests: `flock /tmp/dl_test.lock tools/godot_test.sh --check-data > <log> 2>&1` (data parity + ~450 tests, 5-10 min; run in background and poll).
+- Data: edit `tools/godot_additions.mjs` / `tools/origins.mjs` / `web/src/data/*`, then `node tools/export_godot_data.mjs`. Never hand-edit `godot/data/*.json`.
+- Renders: in-game `scenes/main.tscn -- --play=8 --zone=<id> --noui=1 --walk=2 --shot=C:/Users/Public/<dir>/<name>.png --frames=400` (slot 8 only); world `scenes/world_preview.tscn -- --zone=<id> --focus=<i>`; characters `tools_lineup.gd --ids=a,b --per=8 --yaw=0.6 [--anime]`; dev flags `--door --tour --at=x,z,yaw --local=1 --quest=id:step`. View every PNG. C: drive is ~97% full: few small images.
+- Previews (dev only): `godot/tools_xmas_preview.gd` (Christmas, renders in C:/Users/Public/xmas/), `godot/tools_charaudit.gd` (character audit, C:/Users/Public/charaudit/).
+- Planet terrain grids are baked in `godot/world/baked/` keyed by zone-data hash: changing a planet's zone data makes it stale (slow load). Rebake: `~/.cache/godot/Godot_v4.7.2-stable_linux.x86_64 --headless --path godot -s res://tools_bake_planets.gd [-- --only=earth]` (Earth ~30 min), then delete stale grid files.
+- Build + install: `cd godot && <linux godot> --headless --export-release "Windows Desktop" "../build/windows/The Dragon Legend.exe"`, back up `%APPDATA%\DragonLegend\profile.json` to `profile.before-<tag>-<time>.json`, check `tasklist.exe | grep -i "the dragon legend"` (must be closed), copy to `/mnt/c/Users/LAPTOP USD/AppData/Local/Programs/The Dragon Legend/`.
+- Release flow (only when the user says): bump `godot/core/version.gd`, `godot/project.godot`, `website/index.html`; commit; `git push origin main`; `gh release create vX --target main --title "The Dragon Legend" --notes-file <f>` (workflow builds assets ~30 min); then `tools/publish_site.sh`.

@@ -1,8 +1,10 @@
 # Codex handoff (kept current by Claude; read this first)
 
+> The live state now lives in `AGENT_HANDOFF.md` and `.agent-handoff/` (snapshot, decisions, work log, backlog). Read those first; this file keeps the paste-into-Codex prompt.
+
 **Prompt to paste into Codex:**
 
-> You are taking over "The Dragon Legend" (Godot 4.7.2, ~/dragon-ball/godot) from Claude, who ran out of tokens. Read `/home/laptop_usd/dragon-ball/CODEX_HANDOFF.md`, `AGENTS.md` and the bottom of `COLLABORATION.md`, then continue exactly from "Where Claude stopped". Do not publish, push, tag or make videos unless the user says. Finish with all tests passing, commit only your own files, and update the "Where Claude stopped" section as you go.
+> You are taking over "The Dragon Legend" (Godot 4.7.2, ~/dragon-ball/godot) from Claude, who ran out of tokens. Read `/home/laptop_usd/dragon-ball/AGENT_HANDOFF.md` and `.agent-handoff/` (snapshot, decisions, backlog, work log), then `AGENTS.md`, and continue from the snapshot's next actions. Do not publish, push, tag or make videos unless the user says. Finish with all tests passing, commit only your own files, and update the "Where Claude stopped" section as you go.
 
 ## Standing rules (from the user)
 - Version 0.0.8 is in progress. **Publishing, pushing, GitHub release/workflow, website update, intro video and release notes are ON HOLD until the user says.** The user wants to check the update first.

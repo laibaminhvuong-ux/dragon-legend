@@ -1,5 +1,8 @@
 # Agent instructions (Codex)
 
+> **Start here:** read `AGENT_HANDOFF.md` (and `.agent-handoff/`) first; record every finished task or handover in `.agent-handoff/work-log.md`.
+
+
 This is **Dragon Legend**: a standalone 3D action RPG inspired by Dragon Ball, shipped as a downloadable app. It is not a Roblox game. Three AI agents (Claude Code, Codex, Freebuff) share this folder.
 
 **Since 2026-11-03 the main game is the Godot 4.7.2 port in `godot/`** (typed GDScript). The JavaScript/Three.js game in `web/` (Electron `desktop/`, Capacitor `mobile/`) is the "classic" version: keep it as the reference for behaviour, but new work goes into `godot/`. Codex owns `godot/rules/`, `godot/data/`, `godot/tests/rules/`, `tools/export_godot_data.mjs`, `tools/check_godot_export.mjs` and `tools/godot_test.sh`. Run `tools/godot_test.sh --check-data` before every release note.
