@@ -13,3 +13,6 @@ Next: full suite, quiet-machine fps on earth_plains/amber_city, commit, back up 
 
 ## 2026-12-13 09:15 status
 All feature work done and tests green (469/469), but a severe fps regression blocks the install (earth_plains 4 fps vs ~41 at HEAD). Perf agent is bisecting and fixing. After it: re-measure, commit, back up save, install, report to the user.
+
+## 2026-12-13 ~10:00
+0.0.9 work committed (385b591) and installed on the user's PC. Open: measure fps on an idle GPU (close Roblox first); user to playtest; later: distinctiveness redesign and release (both need the user's go-ahead).
