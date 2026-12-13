@@ -24,6 +24,7 @@ const MIN_SIZE := 1.5      # pieces whose world box is smaller than this in ever
 const POST := 0.6          # thinner than this in both horizontal directions: lamp posts, poles, flag poles
 const THIN := 0.25         # thinner than this in one direction and lower than LOW_WALL: fences, rails, signs
 const LOW_WALL := 2.5
+const INLAY := 0.3        # flat pieces thinner than this lying on a surface are part of the floor
 const WALK_TOP := 0.8      # tops lower than this are floors, paths, steps: walked over
 const PLATFORM_TOP := 2.0  # wide pieces lower than this are rings, stages, plinths: stood on
 const PLATFORM_MIN := 3.0
@@ -188,6 +189,8 @@ static func build(g: Node3D) -> Array:
 		var lo: Vector3 = inf.lo; var hi: Vector3 = inf.hi; var size: Vector3 = inf.size
 		if maxf(size.x, maxf(size.y, size.z)) < MIN_SIZE or hi.y - base < WALK_TOP:
 			continue
+		if size.y < INLAY and _on_surface(accepted, lo.y, Rect2(lo.x, lo.z, size.x, size.z)):
+			continue   # seams, inlays, rugs and trims lying on a floor/ring: walked over (user video: ring seams blocked you)
 		var rect := Rect2(lo.x, lo.z, size.x, size.z)
 		if lo.y - base > GROUNDED and not _on_terrace(accepted, lo.y, rect):   # a building on a stand-on terrace is solid itself
 			resting.append([lo.y, hi.y, rect])
@@ -219,6 +222,13 @@ static func build(g: Node3D) -> Array:
 	return [out, surfaces]
 
 ## Does a piece with this bottom and footprint stand on a builder-marked (stand_on) terrace?
+## Does a piece with this bottom and footprint lie on any stand-on surface (a ring, stage or floor top)?
+static func _on_surface(accepted: Array, bottom: float, rect: Rect2) -> bool:
+	for a: Dictionary in accepted:
+		if absf(float(a.hi.y) - bottom) <= 0.1 and (a.rect as Rect2).grow(0.05).intersects(rect):
+			return true
+	return false
+
 static func _on_terrace(accepted: Array, bottom: float, rect: Rect2) -> bool:
 	for a: Dictionary in accepted:
 		if a.p.get("stand_on", false) and absf(float(a.hi.y) - bottom) <= 0.3 and (a.rect as Rect2).grow(0.05).intersects(rect):

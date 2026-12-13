@@ -172,3 +172,23 @@ func test_zone_points_are_not_inside_collision() -> void:
 			var body := root.get_node_or_null("Collision_" + g.name)
 			ok(body != null and body.get_child_count() == cs.size(), "%s: %s has a StaticBody3D with its shapes" % [zid, l.type])
 		root.free()
+
+## User video (2026-12-13): the pink seams on the Echo Prison ring stopped you like walls. Strips, seams and inlays
+## lying on a ring or floor are part of the floor: walking straight across the ring meets no collider.
+func test_floor_seams_do_not_block() -> void:
+	var zone := RuleZone.new("echo_prison")
+	for l: Dictionary in zone.landmarks:
+		if str(l.type) != "cellarena":
+			continue
+		var g := WorldLandmarks.build_one(zone, l)
+		var cs: Array = LandmarkCollision.build(g)[0]
+		var hits := 0
+		for i in 101:
+			var x := float(l.x) - 24.0 + 48.0 * i / 100.0
+			for c: Dictionary in cs:
+				if LandmarkCollision.inside(c, x, float(l.z) + 3.0, 0.35) or LandmarkCollision.inside(c, float(l.x) + 3.0, x - float(l.x) + float(l.z), 0.35):
+					hits += 1
+		ok(hits == 0, "nothing blocks a walk across the ring (%d hits)" % hits)
+		g.free()
+		return
+	ok(false, "Echo Prison has its ring")
