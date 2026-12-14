@@ -35,7 +35,7 @@ func panel(kind: String) -> StyleBox:
 			var b := _box(navy, Color(c.rim, 0.75), 18 if kind == "menu" else 14)
 			b.border_width_top = 2
 			b.shadow_color = Color(c.accent2, 0.16); b.shadow_size = 10
-			if kind == "menu": b.content_margin_left = 22; b.content_margin_right = 22; b.content_margin_top = 16; b.content_margin_bottom = 16
+			if kind == "menu": b.bg_color.a = 0.97; b.content_margin_left = 22; b.content_margin_right = 22; b.content_margin_top = 16; b.content_margin_bottom = 16
 			return b
 		"toast":
 			var b := _box(Color(c.accent2.darkened(0.35), 0.92), c.accent, 10, -0.25)

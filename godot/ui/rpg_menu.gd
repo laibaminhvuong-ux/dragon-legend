@@ -28,7 +28,7 @@ func _init(p: PlaySession) -> void:
 	set_anchors_preset(Control.PRESET_FULL_RECT)
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_panel = PanelContainer.new()
-	_panel.add_theme_stylebox_override("panel", UiKit.panel_box(Color(0.05, 0.07, 0.12, 0.94), 14))
+	UiKit.style_panel(_panel, "menu")
 	_panel.anchor_left = 0.5; _panel.anchor_right = 0.5; _panel.anchor_top = 0.08; _panel.anchor_bottom = 0.92
 	_panel.offset_left = -360; _panel.offset_right = 360
 	add_child(_panel)
@@ -48,6 +48,7 @@ func _exit_tree() -> void:
 
 func _tell(err: Variant) -> void:
 	if err is String and err != "":
+		UiKit.sfx(self, "error")
 		Events.emit_named("notify", {"text": err})
 	elif save.is_valid():
 		save.call()
@@ -79,7 +80,7 @@ func _open(speaker: String, text: String) -> void:
 
 func _card() -> VBoxContainer:
 	var p := PanelContainer.new()
-	p.add_theme_stylebox_override("panel", UiKit.panel_box(Color(0.1, 0.13, 0.2, 0.9), 10))
+	UiKit.style_panel(p, "card")
 	var v := VBoxContainer.new()
 	p.add_child(v)
 	_box.add_child(p)
@@ -388,8 +389,8 @@ func _tab_forms(slot: Dictionary, race: Dictionary) -> void:
 				next_txt = " · Next: %s at Mastery Lv. %d" % [Data.forms.get(str(m.next), {}).get("name", m.next), _n(m.get("required")) / 10]
 			v.add_child(UiKit.label("Mastery Lv. %d · %d points%s" % [int(m.get("level", 0)), floori(float(m.get("points", 0))), next_txt], "Muted", true))
 			if _n(m.get("required")) > 0:
-				var bar := UiKit.bar(UiKit.ACCENT, 10.0)
-				bar.value = clampf(float(m.points) / float(_n(m.required)), 0.0, 1.0)
+				var bar := UiKit.bar("xp", 10.0)
+				bar.snap(clampf(float(m.points) / float(_n(m.required)), 0.0, 1.0))
 				v.add_child(bar)
 		var active: bool = str(play.game.player.form) == id
 		var b := UiKit.button("Active" if active else "Transform", func() -> void: _tell(play.game.select_form(id)); open_tab("Forms"), not active)

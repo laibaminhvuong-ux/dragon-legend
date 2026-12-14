@@ -88,7 +88,12 @@ func theme() -> Theme:
 	t.set_stylebox("hover", "Button", panel("row_hover"))
 	t.set_stylebox("pressed", "Button", panel("row_hover"))
 	t.set_stylebox("disabled", "Button", panel("row"))
-	t.set_stylebox("focus", "Button", StyleBoxEmpty.new())
+	var focus := StyleBoxFlat.new()   # keyboard focus stays visible in every style
+	focus.draw_center = false; focus.set_border_width_all(2); focus.border_color = Color(c.accent, 0.9); focus.set_corner_radius_all(4)
+	focus.expand_margin_left = 2; focus.expand_margin_right = 2; focus.expand_margin_top = 2; focus.expand_margin_bottom = 2
+	t.set_stylebox("focus", "Button", focus)
+	t.set_color("font_focus_color", "Button", c.text)
+	t.set_color("font_hover_pressed_color", "Button", c.text)
 	t.set_color("font_color", "Button", c.text)
 	t.set_color("font_hover_color", "Button", c.text)
 	t.set_color("font_pressed_color", "Button", c.text)
@@ -96,7 +101,7 @@ func theme() -> Theme:
 	t.set_type_variation("PrimaryButton", "Button")
 	for s: String in ["normal", "hover", "pressed"]:
 		t.set_stylebox(s, "PrimaryButton", panel("row_primary"))
-	for s: String in ["font_color", "font_hover_color", "font_pressed_color"]:
+	for s: String in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color", "font_hover_pressed_color"]:
 		t.set_color(s, "PrimaryButton", c.on_accent)
 	for v: Array in [["HeaderLarge", size_title, font_title, c.accent], ["HeaderMedium", size_head, font_title, c.accent],
 			["Muted", size_small, font_body, c.muted]]:

@@ -1,15 +1,26 @@
 class_name UiKit
 extends RefCounted
-# Shared UI look and small builders: dark glass panels with an orange accent, readable type, button styles,
-# and the player's own key names for prompts.
+# Shared UI look and small builders (panels, buttons, bars, keycaps, UI sounds) and the player's own key names
+# for prompts.
 
-const ACCENT := Color("#ff9a2e")
-const ACCENT_DARK := Color("#c76a12")
-const PANEL := Color(0.05, 0.07, 0.12, 0.82)
-const PANEL_LIGHT := Color(0.1, 0.13, 0.2, 0.9)
-const TEXT := Color("#f2f4f8")
-const MUTED := Color("#a8b3c7")
+# The look comes from the player's UiStyle (Settings "uiStyle": Arena Edge, Sky Scroll or Neon Ki). Every screen holds
+# the one shared Theme below; apply_style() refills it and re-applies the style to panels/colours tagged with
+# style_panel()/tint(), so open UI restyles at once.
+
+static var _style: UiStyle
 static var _theme: Theme
+## The active look (built from Settings on first use).
+static var style: UiStyle:
+	get:
+		if _style == null:
+			_style = UiStyle.make(int(Settings.get_value("uiStyle")) - 1)
+		return _style
+static var ACCENT: Color:
+	get: return style.c.accent
+static var TEXT: Color:
+	get: return style.c.text
+static var MUTED: Color:
+	get: return style.c.muted
 
 ## Loads the data tables if the Data autoload hasn't yet (headless tools/tests start before it).
 static func ensure_data() -> void:
@@ -17,59 +28,85 @@ static func ensure_data() -> void:
 		Data.load_dir("res://data")
 
 static func theme() -> Theme:
-	if _theme != null:
-		return _theme
-	var t := Theme.new()
-	t.default_font_size = 18
-	t.set_color("font_color", "Label", TEXT)
-	t.set_color("font_outline_color", "Label", Color(0, 0, 0, 0.6))
-	t.set_constant("outline_size", "Label", 0)
-	t.set_stylebox("panel", "PanelContainer", panel_box(PANEL))
-	t.set_stylebox("panel", "Panel", panel_box(PANEL))
-	for state: String in ["normal", "hover", "pressed", "disabled", "focus"]:
-		var b := StyleBoxFlat.new()
-		b.bg_color = {"normal": Color(0.16, 0.19, 0.28, 0.95), "hover": Color(0.24, 0.28, 0.4, 0.98), "pressed": ACCENT_DARK,
-			"disabled": Color(0.12, 0.13, 0.17, 0.7), "focus": Color(0, 0, 0, 0)}[state]
-		b.set_corner_radius_all(8)
-		b.content_margin_left = 14; b.content_margin_right = 14; b.content_margin_top = 7; b.content_margin_bottom = 7
-		if state == "focus":
-			b.draw_center = false; b.set_border_width_all(2); b.border_color = ACCENT
-		t.set_stylebox(state, "Button", b)
-	t.set_color("font_color", "Button", TEXT)
-	t.set_color("font_disabled_color", "Button", Color(0.6, 0.63, 0.7))
-	t.set_color("font_hover_color", "Button", Color.WHITE)
-	var primary := StyleBoxFlat.new(); primary.bg_color = ACCENT; primary.set_corner_radius_all(8)
-	primary.content_margin_left = 14; primary.content_margin_right = 14; primary.content_margin_top = 7; primary.content_margin_bottom = 7
-	t.set_type_variation("PrimaryButton", "Button")
-	t.set_stylebox("normal", "PrimaryButton", primary)
-	var ph := primary.duplicate(); ph.bg_color = ACCENT.lightened(0.15)
-	t.set_stylebox("hover", "PrimaryButton", ph)
-	t.set_color("font_color", "PrimaryButton", Color("#1a1006"))
-	t.set_color("font_hover_color", "PrimaryButton", Color("#1a1006"))
-	var bg := StyleBoxFlat.new(); bg.bg_color = Color(0.08, 0.09, 0.13, 0.9); bg.set_corner_radius_all(5)
-	t.set_stylebox("background", "ProgressBar", bg)
-	var fill := StyleBoxFlat.new(); fill.bg_color = ACCENT; fill.set_corner_radius_all(5)
-	t.set_stylebox("fill", "ProgressBar", fill)
-	t.set_font_size("font_size", "HeaderLarge", 30)
-	t.set_type_variation("HeaderLarge", "Label")
-	t.set_font_size("font_size", "HeaderMedium", 22)
-	t.set_type_variation("HeaderMedium", "Label")
-	t.set_color("font_color", "HeaderMedium", ACCENT.lightened(0.25))
-	t.set_type_variation("Muted", "Label")
-	t.set_color("font_color", "Muted", MUTED)
-	t.set_font_size("font_size", "Muted", 15)
-	_theme = t
-	return t
+	if _theme == null:
+		_theme = Theme.new()
+		_fill_theme()
+	return _theme
 
-static func panel_box(c: Color, radius := 12) -> StyleBoxFlat:
-	var b := StyleBoxFlat.new()
-	b.bg_color = c
-	b.set_corner_radius_all(radius)
-	b.border_color = Color(1, 1, 1, 0.08)
-	b.set_border_width_all(1)
-	b.content_margin_left = 16; b.content_margin_right = 16; b.content_margin_top = 12; b.content_margin_bottom = 12
-	b.shadow_color = Color(0, 0, 0, 0.35); b.shadow_size = 8
-	return b
+static func _fill_theme() -> void:
+	var src := style.theme()
+	_theme.clear()
+	_theme.merge_with(src)
+	_theme.default_font = src.default_font
+	_theme.default_font_size = src.default_font_size
+
+## Switches the look (1-based Settings value) and restyles everything already on screen.
+static func apply_style(n: int) -> void:
+	var next := UiStyle.make(clampi(n, 1, UiStyle.count()) - 1)
+	if _style != null and _style.id == next.id:
+		return
+	_style = next
+	if _theme != null:
+		_fill_theme()
+	var tree := Engine.get_main_loop() as SceneTree
+	if tree != null and tree.root != null:
+		restyle(tree.root)
+
+## Re-applies the current style below `n`: tagged panels and colours, and a redraw for custom-drawn controls.
+static func restyle(n: Node) -> void:
+	if n.has_meta("ui_panel"):
+		style_panel(n as Control, str(n.get_meta("ui_panel")))
+	if n.has_meta("ui_tint"):
+		for prop: String in (n.get_meta("ui_tint") as Dictionary):
+			tint(n as Control, prop, str(n.get_meta("ui_tint")[prop]))
+	if n.has_method("_on_ui_style"):
+		n.call("_on_ui_style")
+	if n is CanvasItem:
+		(n as CanvasItem).queue_redraw()
+	for ch in n.get_children():
+		restyle(ch)
+
+## Gives a PanelContainer/Panel the style's look for `kind` (UiStyle.PANELS) and keeps it on a style switch.
+## A "menu" panel plays the style's open sound when it appears.
+static func style_panel(p: Control, kind := "menu") -> Control:
+	var first := not p.has_meta("ui_panel")
+	p.set_meta("ui_panel", kind)
+	p.add_theme_stylebox_override("panel", style.panel(kind))
+	p.material = style.panel_material(kind)
+	if first and kind == "menu":
+		p.visibility_changed.connect(func() -> void: if p.is_visible_in_tree(): sfx(p, "open"))
+		p.tree_entered.connect(func() -> void: if p.is_visible_in_tree(): sfx(p, "open"))
+	return p
+
+## A theme colour override from a style token (UiStyle.COLORS) that follows style switches.
+static func tint(c: Control, prop: String, token: String) -> Control:
+	var m: Dictionary = c.get_meta("ui_tint", {})
+	m[prop] = token
+	c.set_meta("ui_tint", m)
+	c.add_theme_color_override(prop, style.c.get(token, style.c.text))
+	return c
+
+## Style sound for a UI event: hover, click, confirm, back, open, toast, error, crack (assets/audio/ui/<style>/).
+static func sfx(owner: Node, event: String) -> bool:
+	return GameSfx.play(owner, "ui/%s/%s" % [style.id, event], -6.0 if event == "hover" else 0.0)
+
+## A keycap with the player's key for `action` and what it does (key-hint strips).
+static func keycap(action_key: String, what: String) -> HBoxContainer:
+	var g := HBoxContainer.new(); g.add_theme_constant_override("separation", 7)
+	g.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var cap := PanelContainer.new()
+	style_panel(cap, "key")
+	cap.custom_minimum_size = Vector2(30, 0)
+	g.add_child(cap)
+	var k := label(action_key)
+	k.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	k.add_theme_font_size_override("font_size", style.size_small)
+	cap.add_child(k)
+	var a := label(what)
+	a.add_theme_font_size_override("font_size", style.size_small)
+	a.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	g.add_child(a)
+	return g
 
 static func label(text: String, variation := "", wrap := false) -> Label:
 	var l := Label.new()
@@ -80,27 +117,24 @@ static func label(text: String, variation := "", wrap := false) -> Label:
 		l.custom_minimum_size.x = 200
 	return l
 
-const BACK_LABELS := ["Back", "Close", "Cancel", "Not now", "Resume"]
+const BACK_LABELS := ["Back", "Close", "Cancel", "Not now", "Resume", "Later"]
 
 static func button(text: String, on_press: Callable, primary := false) -> Button:
 	var b := Button.new()
 	b.text = text
 	if primary: b.theme_type_variation = "PrimaryButton"
 	# Click sound first: on_press may free the button (GameSfx voices live on the scene root, so it still plays).
-	var sound := "ui_back" if text in BACK_LABELS else "ui_confirm" if primary else "ui_click"
-	b.pressed.connect(func() -> void: GameSfx.play(b, sound))
+	var sound := "back" if text in BACK_LABELS else "confirm" if primary else "click"
+	b.pressed.connect(func() -> void: sfx(b, sound))
+	b.mouse_entered.connect(func() -> void: if not b.disabled: sfx(b, "hover"))
 	b.pressed.connect(on_press)
 	b.focus_mode = Control.FOCUS_ALL
 	return b
 
-static func bar(color: Color, height := 18.0) -> ProgressBar:
-	var p := ProgressBar.new()
-	p.show_percentage = false
+static func bar(kind := "hp", height := 18.0) -> StyleBar:
+	var p := StyleBar.new()
+	p.kind = kind
 	p.custom_minimum_size = Vector2(300, height)
-	p.max_value = 1.0
-	p.step = 0.0
-	var fill := StyleBoxFlat.new(); fill.bg_color = color; fill.set_corner_radius_all(5)
-	p.add_theme_stylebox_override("fill", fill)
 	return p
 
 ## The player's key for an action ("G", "Left click", "Space"): the first keyboard/mouse binding.

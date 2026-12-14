@@ -23,6 +23,8 @@ const SCHEMA := {
 	"animeShading": {"default": true, "type": "bool"},
 	# story and boss cutscenes (PlayUi.play_scene); off = none play, they still count as seen
 	"storyScenes": {"default": true, "type": "bool"},
+	# game-wide UI look (UiStyle.STYLES): 1 Arena Edge, 2 Sky Scroll, 3 Neon Ki; anything else falls back to 1
+	"uiStyle": {"default": 1, "options": [1, 2, 3]},
 	# overrides on top of Controls' defaults: { action: [ "key:<physical keycode>" | "mouse:<button>" ] }
 	"bindings": {"default": {}, "type": "dict"},
 	# co-op servers the player ticked "don't ask again" for: { server key: true } (CoopConsent). Nothing else is remembered.
@@ -58,6 +60,8 @@ static func sanitize(key: String, value: Variant) -> Variant:
 	if s.is_empty():
 		return null
 	if s.has("options"):
+		if value is float and s.default is int and value == floorf(value):
+			value = int(value)   # JSON numbers load as floats
 		return value if (s.options as Array).has(value) else s.default
 	if s.get("type", "") == "bool":
 		return value if value is bool else s.default
@@ -81,6 +85,8 @@ func set_value(key: String, value: Variant) -> Variant:
 	changed.emit(key, _values[key])
 	if key == "vsync":
 		apply_display()
+	if key == "uiStyle":
+		UiKit.apply_style(int(_values[key]))
 	return _values[key]
 
 func reset() -> void:
@@ -89,6 +95,7 @@ func reset() -> void:
 		changed.emit(k, _values[k])
 	_save()
 	apply_display()
+	UiKit.apply_style(int(_values.uiStyle))
 
 func _save() -> void:
 	var f := FileAccess.open(path, FileAccess.WRITE)

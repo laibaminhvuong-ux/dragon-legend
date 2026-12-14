@@ -43,3 +43,23 @@ func test_transfer_arrival_columns_stay_above_the_destination_floor() -> void:
 	node.handle_event("attack",event)
 	ok(not node.effects.is_empty()); near(node.effects[0].position.y,1.1)
 	node.clear(); node.free()
+
+func test_transfer_departure_spiral_and_bright_arrival() -> void:
+	var node := director()
+	var event := packet(); event.move_id = "InstantTransmission"; event.phase = "release"
+	node.handle_event("attack",event)
+	ok(node.effects.any(func(e: SkillEffect) -> bool: return e.moving_parts.any(func(p: MeshInstance3D) -> bool: return p.get_meta("role","")=="transfer_spiral")),"departure spiral")
+	node.clear()
+	var arrive := packet(2); arrive.move_id = "InstantTransmission"; arrive.phase = "impact"; arrive.pos = Vector3(8,0,4)
+	node.handle_event("attack",arrive)
+	var e: SkillEffect = node.effects[0]
+	ok(e.glow>1.0,"brighter landing")
+	ok(e.moving_parts.any(func(p: MeshInstance3D) -> bool: return p.get_meta("role","")=="burst_ring"),"ground ring")
+	ok(e.get_node_or_null("ArrivalLight")==null,"low quality: no light")
+	ok(e.parts.size()<=12,"cheap: %d parts" % e.parts.size())
+	node.quality = "high"
+	var lit := node.spawn_effect(SkillCatalog.get_skill("InstantTransmission"),arrive,"release",Vector3.ZERO)
+	ok(lit.get_node_or_null("ArrivalLight") is OmniLight3D,"one short light")
+	for i in 30: lit.advance(1.0/60)
+	near((lit.get_node("ArrivalLight") as OmniLight3D).light_energy,0.0,.01,"gone by 0.35 s")
+	node.clear(); node.free()

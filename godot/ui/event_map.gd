@@ -29,7 +29,7 @@ func _init(p: PlaySession) -> void:
 	set_anchors_preset(Control.PRESET_FULL_RECT)
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_panel = PanelContainer.new()
-	_panel.add_theme_stylebox_override("panel", UiKit.panel_box(Color(0.07, 0.06, 0.05, 0.96), 14))
+	UiKit.style_panel(_panel, "menu")
 	_panel.anchor_left = 0.5; _panel.anchor_right = 0.5; _panel.anchor_top = 0.5; _panel.anchor_bottom = 0.5
 	_panel.offset_left = -560; _panel.offset_right = 560; _panel.offset_top = -330; _panel.offset_bottom = 330
 	add_child(_panel)
@@ -141,7 +141,8 @@ static func any_soon(date: Dictionary = {}) -> bool:
 ## One event's card: dates, where, description, rewards, how to start; full adds the route and the news (title screen).
 static func card(r: Dictionary, full := false) -> PanelContainer:
 	var c := PanelContainer.new()
-	c.add_theme_stylebox_override("panel", UiKit.panel_box(Color(0.13, 0.11, 0.09, 0.95) if r.live else Color(0.1, 0.1, 0.11, 0.9), 10))
+	UiKit.style_panel(c, "card")
+	if not r.live: c.modulate = Color(1, 1, 1, 0.78)
 	var v := VBoxContainer.new()
 	v.add_theme_constant_override("separation", 4)
 	c.add_child(v)
@@ -150,7 +151,7 @@ static func card(r: Dictionary, full := false) -> PanelContainer:
 	t.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	head.add_child(t)
 	var w := UiKit.label(str(r.when))
-	w.add_theme_color_override("font_color", Color(0.55, 1.0, 0.6) if r.live else Color(0.8, 0.82, 0.88))
+	UiKit.tint(w, "font_color", "accent" if r.live else "muted")
 	head.add_child(w)
 	v.add_child(head)
 	v.add_child(UiKit.label("Where: " + str(r.where), "Muted"))

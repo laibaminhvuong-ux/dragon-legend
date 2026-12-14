@@ -24,7 +24,7 @@ func _init(p: PlaySession) -> void:
 	set_anchors_preset(Control.PRESET_FULL_RECT)
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_panel = PanelContainer.new()
-	_panel.add_theme_stylebox_override("panel", UiKit.panel_box(Color(0.05, 0.07, 0.12, 0.95), 14))
+	UiKit.style_panel(_panel, "menu")
 	_panel.set_anchors_preset(Control.PRESET_CENTER)
 	_panel.custom_minimum_size = Vector2(760, 820)
 	_panel.position = Vector2(-380, -410)

@@ -12,6 +12,7 @@ var on_skip: Callable
 func _init() -> void:
 	name = "Tutorial"
 	theme = UiKit.theme()
+	UiKit.style_panel(self, "card")
 	set_anchors_preset(Control.PRESET_CENTER_TOP)
 	custom_minimum_size = Vector2(560, 0)
 	position = Vector2(-280, 130)

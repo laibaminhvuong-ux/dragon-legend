@@ -72,3 +72,42 @@ func test_events_button_on_the_title_screen_works_without_a_save() -> void:
 	ok(EventMap.any_soon({"year": 2026, "month": 12, "day": 10}), "badge: starts within 7 days")
 	ok(not EventMap.any_soon({"year": 2026, "month": 7, "day": 1}), "no badge in summer")
 	s.free(); host.free()
+
+func test_ki_marks_section_place_rename_delete() -> void:
+	var u := _setup()
+	u.play.game.slot.moves.append("InstantTransmission")
+	u.transfer.open()
+	var place: Button = u.transfer._list.find_child("PlaceMark", true, false)
+	ok(place != null and not place.disabled, "Place Ki Mark here")
+	place.pressed.emit()
+	eq(u.play.story.ki_marks().size(), 1)
+	var labels: Array = u.transfer._list.find_children("*", "Label", true, false).map(func(l: Label) -> String: return l.text)
+	ok(labels.has("Ki Marks  1/3"), "its own section")
+	eq(str(u.transfer.rows()[1].group), "mark", "right under the objective")
+	var edit: Button = u.transfer._list.find_children("*", "Button", true, false).filter(func(b: Button) -> bool: return b.text == "✎")[0]
+	edit.pressed.emit()
+	var field: LineEdit = u.transfer._list.find_child("MarkName", true, false)
+	ok(field != null, "a name field")
+	field.text_submitted.emit("Training rock")
+	eq(str(u.play.story.ki_marks()[0].name), "Training rock")
+	u.transfer._list.find_children("*", "Button", true, false).filter(func(b: Button) -> bool: return b.text == "✕")[0].pressed.emit()
+	eq(u.play.story.ki_marks().size(), 0, "deleted")
+	u.transfer.close()
+	_done(u)
+
+func test_event_notice_shows_once_and_go_now_sets_off() -> void:
+	var u := _setup()
+	RuleSeason.force = true
+	u.play.game.slot.moves.append("InstantTransmission")
+	u._notice_wait = 0.0
+	u._check_event_notice(0.1)
+	ok(u.notice.is_open and u.play.is_frozen(), "the notice, game paused")
+	ok(u.notice._title.text.contains("has started"))
+	u.notice.go_now()
+	ok(not u.notice.is_open and not u.play.is_frozen(), "closed")
+	ok(not u.play.story.transfer_pending.is_empty(), "Instant Transfer on its way")
+	u._notice_wait = 0.0
+	u._check_event_notice(0.1)
+	ok(not u.notice.is_open, "never twice for the same run")
+	RuleSeason.force = false
+	_done(u)

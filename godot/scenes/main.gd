@@ -8,6 +8,7 @@ extends Node
 #      --noui=1 --walk=<s>  hide the play UI / move forward for s seconds (GPU screenshots); --sprint=1 holds
 #                         Shift, --fly=1 takes off first
 #   -- --shot=<png> --frames=<n>   save a screenshot after n frames and quit (GPU checks)
+#      --ui=<1|2|3>       dev: show this UI style for the run (not saved to Settings)
 
 var input: GameInput
 var ui: CanvasLayer
@@ -23,6 +24,8 @@ func _ready() -> void:
 		if a.begins_with("--"):
 			var eq := a.find("=")
 			_args[a.substr(2, eq - 2) if eq > 0 else a.substr(2)] = a.substr(eq + 1) if eq > 0 else "1"
+	if _args.has("ui"):
+		UiKit.apply_style(int(_args.ui))
 	input = GameInput.new()
 	input.name = "Input"
 	add_child(input)
@@ -102,10 +105,20 @@ func _ready() -> void:
 			await get_tree().create_timer(2.5).timeout
 			if play != null:
 				if "InstantTransmission" not in play.game.slot.moves: play.game.slot.moves.append("InstantTransmission")
+				if _args.has("stage"):   # dev: two Ki Marks and two (pretend) co-op teammates in the picker
+					play.game.slot.loadout.erase("kiMarks")
+					play.story.place_ki_mark()
+					play.story.rename_ki_mark(0, "Training rock")
+					play.story.place_ki_mark()
+					_dev_room.rows = [{"id": "friend:a", "name": "Mira", "map": str(play.game.zone.id), "zone": play.story.here(), "level": 42,
+						"x": play.game.player.pos.x + 40.0, "z": play.game.player.pos.z + 20.0},
+						{"id": "friend:b", "name": "Tobi", "map": "interior_home", "zone": "interior_home", "level": 18, "x": 0.0, "z": 0.0, "indoors": true}]
+					play.game.combat.party = weakref(_dev_room)
 				play_ui.transfer.open()
 				if _args.has("tshots"):
 					await get_tree().create_timer(0.6).timeout
 					await _dev_snap(str(_args.tshots) + "_picker.png")
+					play.game.combat.party = null   # the pretend room only feeds the picker
 					var key := "objective"
 					for r: Dictionary in play_ui.transfer.rows():
 						if str(r.name) == str(_args.get("to", "")): key = str(r.key)
@@ -117,12 +130,40 @@ func _ready() -> void:
 					await get_tree().create_timer(1.6).timeout
 					await _dev_snap(str(_args.tshots) + "_land.png")
 					get_tree().quit(0)
+		"notice":   # dev: the event-start notice (events forced on, a fresh notice)
+			await get_tree().create_timer(2.5).timeout
+			if play != null:
+				RuleSeason.force = true
+				play.story.state.flags.erase("eventNotices")
+				play_ui._notice_wait = 0.0
 		"pause", "menu", "dialogue":
 			await get_tree().create_timer(2.0).timeout
 			if play != null:
-				if _args.screen == "pause": set_paused(true)
+				if _args.screen == "pause":
+					set_paused(true)
+					for pm: PauseMenu in ui.find_children("*", "PauseMenu", true, false):   # --tab=settings etc.
+						pm.tab = str(_args.get("tab", pm.tab)); pm.draw()
 				elif _args.screen == "menu": play_ui.rpg.open_tab(str(_args.get("tab", "Stats")))
 				elif _args.screen == "dialogue": Events.emit_named("dialogue", {"speaker": "Gokan", "text": "You came! Let's see how strong you've got.", "kind": "line"})
+		"bossbreak":   # dev: the nearest enemy becomes a 3-phase boss and drops into its second phase (boss bar break)
+			await get_tree().create_timer(1.5).timeout
+			if play != null and not play.game.combat.enemies.is_empty():
+				var e: Dictionary = play.game.combat.enemies[0]
+				var ep: Vector3 = e.pos
+				play.game.player.pos = Vector3(ep.x + 9.0, play.game.zone.height_at(ep.x + 9.0, ep.z), ep.z)
+				play.prev_pos = play.game.player.pos
+				e.boss = true; e.name = "Gyran"
+				e.phases = [{"at": 1, "name": "Breach"}, {"at": 0.66, "name": "Fracture"}, {"at": 0.33, "name": "Collapse"}]
+				play.game.player.lockTarget = e.id
+				await get_tree().create_timer(0.6).timeout
+				play.game.player.lockTarget = e.id
+				e.health = e.maxHealth * 0.58
+				play.game.player.health = float(play.game.player.maxHealth) * 0.18   # low-HP look too
+				play.game.combat.boss_phase(e)
+				await get_tree().create_timer(float(_args.get("hold", 0.14))).timeout
+				if _args.has("bshot"):
+					await _dev_snap(str(_args.bshot))
+					get_tree().quit(0)
 		"fight":
 			await get_tree().create_timer(1.5).timeout
 			if play != null and not play.game.combat.enemies.is_empty():
@@ -272,9 +313,10 @@ func _clear_ui() -> void:
 ## A full-screen card while a world builds (port of the JS travel card).
 func loading_card(zone_id: String) -> void:
 	var z: Dictionary = Data.zones.get(zone_id, {})
-	var card := ColorRect.new()
+	var card := Panel.new()   # full-screen card in the player's UI style
 	card.name = "Loading"
-	card.color = Color(0.02, 0.03, 0.06)
+	card.theme = UiKit.theme()
+	UiKit.style_panel(card, "card")
 	card.set_anchors_preset(Control.PRESET_FULL_RECT)
 	var v := VBoxContainer.new()
 	v.set_anchors_preset(Control.PRESET_CENTER)
@@ -489,6 +531,11 @@ func _dev_scene_shots(base: String) -> void:
 	await get_tree().create_timer(1.0).timeout
 	await _dev_snap(base + "_handoff.png")
 	get_tree().quit(0)
+
+class DevRoom extends RefCounted:
+	var rows: Array = []
+	func teammates(_id: String) -> Array: return rows
+var _dev_room := DevRoom.new()
 
 func _dev_snap(path: String) -> void:
 	await RenderingServer.frame_post_draw

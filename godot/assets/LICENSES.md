@@ -21,3 +21,4 @@ Every asset here is CC0 (public domain): free for any use, no attribution requir
 | Alegreya (fonts/Alegreya-Variable.ttf), Huerta Tipográfica | UI style "Sky Scroll" body | https://github.com/google/fonts/tree/main/ofl/alegreya | SIL OFL 1.1 (fonts/OFL-alegreya.txt) |
 | Kaushan Script (fonts/KaushanScript-Regular.ttf), Pablo Impallari | UI style "Sky Scroll" titles | https://github.com/google/fonts/tree/main/ofl/kaushanscript | SIL OFL 1.1 (fonts/OFL-kaushanscript.txt) |
 | Chakra Petch (fonts/ChakraPetch-*.ttf), Cadson Demak | UI style "Neon Ki" | https://github.com/google/fonts/tree/main/ofl/chakrapetch | SIL OFL 1.1 (fonts/OFL-chakrapetch.txt) |
+| UI style sounds (audio/ui/<style>/*.wav) | hover, click, confirm, back, open, toast, error, boss-phase crack per UI style | Synthesized procedurally by tools/render_ui_sounds.mjs (sines, noise, filters; no samples) | Original, project-owned |

@@ -26,7 +26,7 @@ func _init(m: Node, settings_only := false) -> void:
 	var shade := ColorRect.new(); shade.color = Color(0.0, 0.0, 0.03, 0.5)
 	shade.set_anchors_preset(Control.PRESET_FULL_RECT); add_child(shade)
 	var panel := PanelContainer.new()
-	panel.add_theme_stylebox_override("panel", UiKit.panel_box(Color(0.05, 0.07, 0.12, 0.95), 14))
+	UiKit.style_panel(panel, "menu")
 	panel.anchor_left = 0.5; panel.anchor_right = 0.5; panel.anchor_top = 0.06; panel.anchor_bottom = 0.94
 	panel.offset_left = -400; panel.offset_right = 400
 	add_child(panel)
@@ -89,6 +89,16 @@ func _fighter() -> void:
 		if ui != null: ui.events.open()))
 
 func _settings() -> void:
+	# interface look: switching restyles every open screen at once (UiKit.apply_style via Settings)
+	var st := HBoxContainer.new()
+	st.add_child(_row_label("Interface style"))
+	for i in UiStyle.count():
+		var n := i + 1
+		var look := UiStyle.make(i)
+		st.add_child(UiKit.button(look.title, func() -> void: Settings.set_value("uiStyle", n); draw(), UiKit.style.id == look.id))
+	var sw := StyleSwatch.new()
+	st.add_child(sw)
+	_box.add_child(st)
 	var q := HBoxContainer.new()
 	q.add_child(_row_label("Graphics"))
 	for o: String in ["low", "medium", "high"]:
@@ -152,3 +162,15 @@ func _input(e: InputEvent) -> void:
 	Settings.set_value("bindings", b)
 	Events.emit_named("notify", {"text": "Controls saved."})
 	draw()
+
+## A small live preview of the current UI style: a card with an HP bar mid-trail and ki cells.
+class StyleSwatch extends Control:
+	func _init() -> void:
+		custom_minimum_size = Vector2(150, 44)
+		mouse_filter = Control.MOUSE_FILTER_IGNORE
+	func _draw() -> void:
+		var s := UiKit.style
+		var r := Rect2(Vector2.ZERO, size)
+		s.panel("card").draw(get_canvas_item(), r)
+		s.draw_bar(self, Rect2(10, 8, r.size.x - 20, 13), 0.55, 0.72, "hp")
+		s.draw_cells(self, Rect2(10, 27, r.size.x - 20, 9), 3.5, s.ki_cells)

@@ -10,7 +10,7 @@ func _init(p: PlaySession) -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	caption = Label.new(); caption.position = Vector2(-150,20); caption.size = Vector2(300,60)
 	caption.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	caption.add_theme_color_override("font_color",Color("ffe17e"))
+	UiKit.tint(caption,"font_color","xp")
 	caption.add_theme_constant_override("outline_size",5)
 	caption.add_theme_font_size_override("font_size",17)
 	add_child(caption)
@@ -45,10 +45,5 @@ func refresh() -> void:
 	visible = true
 	queue_redraw()
 func _draw() -> void:
-	var color := Color("ffe17e")
-	if edge:
-		var side := arrow.orthogonal()
-		draw_colored_polygon(PackedVector2Array([arrow*13,-arrow*9+side*8,-arrow*9-side*8]),color)
-	else:
-		draw_polyline(PackedVector2Array([Vector2(-10,-10),Vector2(0,2),Vector2(10,-10)]),color,3,true)
-		draw_arc(Vector2.ZERO,17,0,TAU,32,Color(color,0.5),1,true)
+	# style arrow: towards the screen edge when the objective is off screen, else pointing down at it
+	UiKit.style.draw_arrow(self,Vector2.ZERO,arrow.angle()+PI/2 if edge else PI,13.0 if edge else 11.0)

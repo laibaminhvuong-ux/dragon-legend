@@ -25,6 +25,7 @@ All feature work done and tests green (469/469), but a severe fps regression blo
 - TASK G (guild hall + Event Map): DONE (see work-log); suite 494/494 at its run.
 - TASK T (Instant Transfer on I, learned from the Yardrat quest; title-screen Events button + panel): DONE (see work-log); uncommitted.
 - TASK W (website audit + "What's next" section): DONE locally, see work-log and reports/2026-12-13-website-audit.md; not committed, not published (needs the user's go-ahead, then tools/publish_site.sh).
-- TASK W2 (cinematic hero + motion): DONE locally (website/index.html, media/hero-reel.*, hero-poster*); not committed, not published.
+- TASK W2 (cinematic hero + motion): committed 485207a. W2b (label-free close-up reel, countdown, install steps): DONE locally, not committed/published.
 - TASK U phase 1 (3 UI style mockups): DONE, waiting for the user's pick (C:/Users/Public/ui_styles/style1-3.png vs current.png); phase 2 plan in backlog.md.
 - TASK I (teammate jump, new Instant Transfer fx, Ki Marks, event-start notice): DONE (see work-log); uncommitted.
+- TASK U2 (3 UI styles selectable in Settings, per-style UI sounds, boss-bar phase break): DONE (see work-log); uncommitted, shares play_ui/main.gd with TASK I.

@@ -29,7 +29,7 @@ func panel(kind: String) -> StyleBox:
 		"hud", "card":
 			b.border_width_left = 3; b.border_color = Color(c.accent, 0.55)
 		"menu":
-			b.bg_color.a = 0.88; b.border_width_top = 2; b.border_color = Color(c.accent2, 0.8)
+			b.bg_color.a = 0.95; b.border_width_top = 2; b.border_color = Color(c.accent2, 0.8)
 			b.shadow_color = Color(c.accent2, 0.25); b.shadow_size = 18
 			b.content_margin_left = 22; b.content_margin_right = 22; b.content_margin_top = 16; b.content_margin_bottom = 16
 		"boss":

@@ -197,6 +197,14 @@ func normalize(input: Dictionary) -> Dictionary:
 		loadout.erase("transferFavs")
 	else:
 		loadout.transferFavs = pins
+	var marks: Array = []   # Ki Marks (RuleStory.place_ki_mark): {name, map, zone, x, z}, at most 3
+	for m: Variant in (loadout.get("kiMarks") if loadout.get("kiMarks") is Array else []):
+		if m is Dictionary and m.get("name") is String and m.get("map") is String and m.get("zone") is String and _number(m.get("x")) and _number(m.get("z")) and marks.size() < 3:
+			marks.append({"name": str(m.name).left(32), "map": str(m.map), "zone": str(m.zone), "x": float(m.x), "z": float(m.z)})
+	if marks.is_empty():
+		loadout.erase("kiMarks")
+	else:
+		loadout.kiMarks = marks
 	if not s.get("formMastery") is Dictionary:
 		s.formMastery = {}
 	for key: String in s.formMastery:

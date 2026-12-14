@@ -15,6 +15,7 @@ var phase_name := "release"
 var layers: Array[String] = []
 var moving_parts: Array[MeshInstance3D] = []
 var power_scale := 1.0
+var glow := 1.0
 func setup(recipe: Dictionary,event: Dictionary,phase: String,segments: int = 24) -> void:
 	phase_name = phase
 	layers.assign(recipe.get("layers",[]))
@@ -117,6 +118,20 @@ func polish(tint: Color,accent: Color,width: float) -> void:
 		for i in 6:
 			var line := BoxMesh.new(); line.size = Vector3(.025,1.2+(i%3)*.3,.025)
 			var part := add_part(line,Color(accent,.65)); part.position = Vector3(cos(i*TAU/6)*.5,0,sin(i*TAU/6)*.5); moving_parts.append(part); part.set_meta("role","transfer")
+		if phase_name=="release": duration = maxf(duration,.45)   # visible for the whole 0.45 s wind-up, and as long on arrival
+		if str(packet.get("phase",""))=="impact":
+			# arrival: a bright ground ring that spreads, a white core flash and one short-lived light
+			glow = 1.8
+			var ring := add_arc(.7,TAU,.06,Color(1,1,1,.9)); ring.rotation.x = PI/2; ring.position.y = -1.05; moving_parts.append(ring); ring.set_meta("role","burst_ring")
+			var core := BoxMesh.new(); core.size = Vector3(.09,2.6,.09)
+			var pillar := add_part(core,Color(1,1,1,.85)); moving_parts.append(pillar); pillar.set_meta("role","pillar")
+			if segment_count>12:
+				var light := OmniLight3D.new(); light.light_color = accent; light.light_energy = 2.5; light.omni_range = 7.0; light.shadow_enabled = false
+				light.name = "ArrivalLight"; add_child(light)
+		elif phase_name=="release":
+			# departure: a streak of light spiralling up the body while you fade out
+			add_helix(2.4,.5,Color(accent.lightened(.35),.9)); var spiral: MeshInstance3D = parts[parts.size()-1]
+			spiral.position.y = -1.1; moving_parts.append(spiral); spiral.set_meta("role","transfer_spiral")
 	elif id=="SpiritBomb":
 		for i in 6:
 			var mote := SphereMesh.new(); mote.radius = .06; mote.height = .12; mote.radial_segments = 8; mote.rings = 4
@@ -138,10 +153,15 @@ func advance(dt: float) -> bool:
 			"muzzle": part.scale = Vector3.ONE*(1+progress*2)
 			"rush": part.position.z -= dt*3
 			"transfer": part.position.y = sin(age*12+i)*.15; part.scale.y = 1-progress*.8
+			"transfer_spiral": part.rotate_y(dt*14); part.scale = Vector3(1-progress*.6,.6+progress*.8,1-progress*.6)
+			"burst_ring": part.scale = Vector3.ONE*(1+progress*3.5)
+			"pillar": part.scale = Vector3(1-progress,1+progress*.5,1-progress)
 			"inward":
 				var a: float = float(part.get_meta("angle",0))+age*.7
 				var radius: float = (1-fmod(age*.7+i/6.0,1))*float(profile.width)*2
 				part.position = Vector3(cos(a)*radius,sin(a*2)*radius*.4,sin(a)*radius)
 	for part in parts:
-		(part.material_override as ShaderMaterial).set_shader_parameter("intensity",(.4+strength) if sustained else 1-progress)
+		(part.material_override as ShaderMaterial).set_shader_parameter("intensity",(.4+strength) if sustained else (1-progress)*glow)
+	var light := get_node_or_null("ArrivalLight") as OmniLight3D
+	if light!=null: light.light_energy = 2.5*maxf(0,1-age/.35)
 	return sustained or age<duration

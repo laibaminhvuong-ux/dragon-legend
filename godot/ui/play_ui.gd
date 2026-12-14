@@ -12,6 +12,7 @@ var styles: StylePicker
 var rift: RiftBoard
 var events: EventMap
 var transfer: TransferPicker
+var notice: EventNotice
 var map: WorldMap
 var radar: DragonRadar
 var tutorial: TutorialPanel
@@ -77,6 +78,14 @@ func _init(p: PlaySession, gi: GameInput) -> void:
 	transfer.closed.connect(func() -> void:
 		play.freeze("transfer", false)
 		input.capture = not play.paused)
+	notice = EventNotice.new(p)
+	add_child(notice)
+	notice.opened.connect(func() -> void:
+		play.freeze("notice", true)
+		input.capture = false)
+	notice.closed.connect(func() -> void:
+		play.freeze("notice", false)
+		input.capture = not play.paused)
 	map = WorldMap.new(p)
 	add_child(map)
 	map.open_events = func() -> void:
@@ -111,8 +120,13 @@ func _transfer_flash(d: Dictionary) -> void:
 	f.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(f)
 	var impact := str(d.get("phase", "")) == "impact"
+	# its own voice over the skill's cue: the travel whoosh pitched into a rising zip out, a falling settle in
+	if impact:
+		GameSfx.play(self, "travel_whoosh", -5.0, 2.1, 1.1)
+	else:
+		GameSfx.play(self, "travel_whoosh", -4.0, 0.9, 2.4)
 	var t := create_tween()
-	t.tween_property(f, "color:a", 0.0 if impact else 0.75, 0.0 if impact else 0.4)
+	t.tween_property(f, "color:a", 0.0 if impact else 0.5, 0.0 if impact else 0.4)   # light enough to see the spiral
 	if impact:
 		f.color.a = 0.8
 		play.follow.set_yaw(float(play.game.player.yaw))   # the camera turns with you to face the destination
@@ -144,6 +158,7 @@ func _next_scene() -> void:
 	map.close()
 	events.close()
 	transfer.close()
+	notice.close()
 	play.face_for_scene(sc)
 	play.freeze("cutscene", true)
 	hud.visible = false
@@ -177,7 +192,15 @@ func handle_input() -> bool:
 		elif input.pressed("interact") or (input.last_device == "gamepad" and input.pressed("jump")):
 			forms.activate()
 		return true
+	if notice.is_open:
+		if input.pressed("pause") or input.pressed("menu"):
+			notice.later()
+		elif input.pressed("interact") or input.pressed("instant_transfer"):
+			notice.go_now()
+		return true
 	if transfer.is_open:
+		if transfer.typing() and not input.pressed("pause"):
+			return true   # naming a Ki Mark: letters (I, E...) go to the text field
 		if input.pressed("pause") or input.pressed("menu") or (input.last_device == "gamepad" and input.pressed("dash")):
 			transfer.close()
 		elif input.pressed("instant_transfer") or input.pressed("interact") or (input.last_device == "gamepad" and input.pressed("jump")):
@@ -241,6 +264,23 @@ func refresh(dt: float) -> void:
 	hud.update_hud(dt)
 	radar.refresh(play.story, play.game.player.pos, play.follow.yaw, dt, play.is_frozen())
 	tutorial.refresh(dt, rpg.is_open or play.paused or cutscene.active)
+	_check_event_notice(dt)
+
+## A live event this fighter has not been told about yet: the Go now / Later card, checked a moment after loading
+## and every few seconds while playing, never over a menu, cutscene or fight. Solo only (co-op saves live on the host).
+var _notice_wait := 2.0
+func _check_event_notice(dt: float) -> void:
+	_notice_wait -= dt
+	if _notice_wait > 0.0:
+		return
+	_notice_wait = 5.0
+	if notice.is_open or play.story is CoopStoryMirror or play.paused or play.is_frozen() or cutscene.active or play.game.player.health <= 0:
+		return
+	if play.game.combat.enemies.any(func(e: Dictionary) -> bool: return e.get("boss", false) and e.health > 0 and e.get("aggro", false)):
+		return
+	var n: Variant = play.story.event_notice()
+	if n is Dictionary:
+		notice.show_notice(n)
 
 ## The Time Nexus Mission Board terminal (world (0, 30) on the hub map) is within reach.
 const BOARD := Vector2(0.0, 30.0)

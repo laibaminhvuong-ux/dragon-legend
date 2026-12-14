@@ -366,6 +366,36 @@ func event_travel(id: String) -> Variant:
 	if z!=here():
 		_go(z,where)
 	return null
+## A dated event (events.json `from`/`to`) that is live and not yet announced to this fighter: {id, key, name, start},
+## else null. One notice per event per run of its window (key "<id>:<year it opened>", kept in flags.eventNotices).
+func event_notice(date: Dictionary = {}) -> Variant:
+	var today: Dictionary = date if not date.is_empty() else Time.get_date_dict_from_system()
+	var seen: Array = state.flags.get("eventNotices",[])
+	var events: Dictionary = RuleTables.table("events")
+	for id: String in events:
+		var ev: Dictionary = events[id]
+		if not ev.has("from") or not ev.has("guide") or not (RuleSeason.active(id) if date.is_empty() else RuleSeason.active(id,date)):
+			continue
+		var opened: int = int(today.get("year",2000))-(1 if int(today.month)*100+int(today.day)<int(ev.from[0])*100+int(ev.from[1]) else 0)
+		var key: String = "%s:%d" % [id,opened]
+		if key not in seen:
+			return {"id":id,"key":key,"name":str(ev.name),"start":str(ev.guide.get("start",""))}
+	return null
+func dismiss_event_notice(key: String) -> void:
+	var seen: Array = state.flags.get("eventNotices",[]).duplicate()
+	if key not in seen:
+		seen.append(key)
+	state.flags.eventNotices = seen.slice(-20)
+## The notice's "Go now": an Instant Transfer to the event's start when learned and allowed, else the Event Map's
+## waypoint. null when on the way, else the toast to show.
+func event_go_now(id: String) -> Variant:
+	if not guide_event(id):
+		return "No route to that event from here."
+	var why: Variant = transfer_blocked()
+	if why!=null:
+		return "Waypoint set. Follow the marker." if not transfer_learned() else "Waypoint set. %s" % why
+	var err: Variant = instant_transfer("objective")
+	return null if err==null else "Waypoint set. %s" % err
 # ---- Instant Transfer (the I key, ui/transfer_picker.gd): jump to the next objective, an unlocked area or a named spot ----
 const TRANSFER_COOLDOWN := 3.0
 const TRANSFER_DELAY := 0.45   # the forehead pose + departure columns play before you vanish
@@ -428,7 +458,50 @@ func transfer_options() -> Array:
 		r.fav = str(r.key) in favs
 	var objective: Array = out.filter(func(r: Dictionary) -> bool: return r.group=="objective")
 	var rest: Array = out.filter(func(r: Dictionary) -> bool: return r.group!="objective")
-	return objective+rest.filter(func(r: Dictionary) -> bool: return r.fav)+rest.filter(func(r: Dictionary) -> bool: return not r.fav)
+	return objective+_mark_rows()+_mate_rows()+rest.filter(func(r: Dictionary) -> bool: return r.fav)+rest.filter(func(r: Dictionary) -> bool: return not r.fav)
+## Ki Marks (slot.loadout.kiMarks): on this map a jump to the spot; on another map a trip that lands there.
+func _mark_rows() -> Array:
+	var out: Array = []
+	var marks: Array = ki_marks()
+	for i: int in marks.size():
+		var m: Dictionary = marks[i]
+		var area: String = str(worlds.get(str(m.zone),{}).get("name",m.zone))
+		var row: Dictionary = {"key":"mark:%d" % i,"group":"mark","mark":i,"name":str(m.name),"sub":"" if str(m.name).begins_with(area) else area,
+			"zone":str(m.zone),"locked":false,"level":0,"fav":false}
+		_land_or_arrive(row,str(m.map),float(m.x),float(m.z))
+		out.append(row)
+	return out
+## Teammates in this co-op room: land beside them; their area must be one you could travel to, and not a room or a
+## Rift mission (refused with why).
+func _mate_rows() -> Array:
+	var out: Array = []
+	for t: Dictionary in teammates():
+		var area: String = str(t.zone)
+		var row: Dictionary = {"key":"mate:"+str(t.id),"group":"mate","name":str(t.name),"zone":area,"locked":false,"level":0,"fav":false,
+			"sub":"%s · Lv. %d" % [str(worlds.get(area,{}).get("name",area)),int(t.level)]}
+		if bool(t.get("indoors",false)):
+			row.refuse = "%s is indoors. Try again once they step outside." % t.name
+		elif bool(t.get("rift",false)):
+			row.refuse = "%s is on a Rift mission." % t.name
+		elif area!=here() and area not in state.unlocked:
+			row.refuse = "You haven't been to %s yet." % worlds.get(area,{}).get("name",area)
+		_land_or_arrive(row,str(t.map),float(t.x),float(t.z))
+		out.append(row)
+	return out
+## Same map: land at (x, z). Another map: travel to the row's area, then land at (x, z) there (slot.transferArrive),
+## with that area's level gate.
+func _land_or_arrive(row: Dictionary,map: String,x: float,z: float) -> void:
+	if map==str(zone.id):
+		row.merge({"x":x,"z":z})
+		return
+	row.arrive = {"map":map,"x":x,"z":z,"name":str(row.name)}
+	if worlds.has(str(row.zone)) and str(row.zone)!=here():
+		row.level = travel_level(str(row.zone))
+		row.locked = int(slot.level)<int(row.level)
+## Other fighters in this co-op room (CoopRoom.teammates); none when playing alone.
+func teammates() -> Array:
+	var party: WeakRef = game().combat.party
+	return party.get_ref().teammates(str(player.id)) if party!=null and party.get_ref()!=null else []
 ## The HUD arrow's target (navigation(): tracked / main quest, event waypoint), else the next main quest's giver, else
 ## the Rift story's next chapter.
 func _transfer_objective() -> Variant:
@@ -482,8 +555,10 @@ func instant_transfer(key: String) -> Variant:
 			row = r
 	if row.is_empty():
 		return "You can't sense that place from here."
+	if row.has("refuse"):
+		return row.refuse
 	if row.locked:
-		return "Reach Lv. %d to travel to %s." % [int(row.level),row.name]
+		return "Reach Lv. %d to travel to %s." % [int(row.level),worlds.get(str(row.zone),{}).get("name",row.name)]
 	var c: RuleCombat = game().combat
 	player.attackSerial += 1
 	player.vel = Vector3.ZERO
@@ -501,8 +576,18 @@ func _transfer_land(row: Dictionary) -> void:
 		if err is String: emit("notify",{"text":err})
 		return
 	if not row.has("x"):
-		_go(str(row.zone),str(row.name))
+		if row.has("arrive"):
+			slot.transferArrive = row.arrive.duplicate()   # landed by update() once the new map is loaded
+		_go(str(row.zone),str(worlds.get(str(row.zone),{}).get("name",row.name)))
 		return
+	_transfer_place(row)
+## After a cross-map Instant Transfer: put the fighter at the saved landing spot on the map that just loaded.
+func _transfer_arrive() -> void:
+	var a: Variant = slot.get("transferArrive")
+	slot.erase("transferArrive")
+	if a is Dictionary and str(a.get("map",""))==str(zone.id):
+		_transfer_place(a)
+func _transfer_place(row: Dictionary) -> void:
 	var p: Vector3 = transfer_spot(float(row.x),float(row.z))
 	player.pos = p
 	player.vel = Vector3.ZERO
@@ -512,9 +597,56 @@ func _transfer_land(row: Dictionary) -> void:
 	if look.length()>0.5:
 		player.yaw = atan2(look.x,look.y)   # face what you came for
 	if zone is RulePlanet:
-		slot.zone = zone.region_at(p.x,p.z) if zone.region_at(p.x,p.z)!="" else str(row.zone)
+		slot.zone = zone.region_at(p.x,p.z) if zone.region_at(p.x,p.z)!="" else str(row.get("zone",here()))
 	emit("attack",game().combat.skill_packet(_transfer_context(),"impact",{"id":player.id,"pos":p,"destination":p,"transfer":true}))
 	emit("notify",{"text":"Instant Transfer: %s." % row.name})
+# ---- Ki Marks: up to 3 spots a fighter marks to come back to by Instant Transfer (slot.loadout.kiMarks) ----
+const KI_MARKS_MAX := 3
+func ki_marks() -> Array:
+	return slot.loadout.get("kiMarks",[])
+## Marks where you stand, named "<Area> · <nearest named landmark>": null, or why not.
+func place_ki_mark() -> Variant:
+	if not transfer_learned():
+		return "You haven't learned Instant Transfer yet."
+	if game().rift!=null and game().rift.active():
+		return "Not during a Rift mission."
+	if str(zone.def.get("kind",""))=="interior":
+		return "Ki Marks can't be placed indoors."
+	var marks: Array = ki_marks().duplicate(true)
+	if marks.size()>=KI_MARKS_MAX:
+		return "You can hold %d Ki Marks. Delete one first." % KI_MARKS_MAX
+	var area: String = here()
+	var name: String = str(worlds.get(area,{}).get("name",area))
+	var best: float = 150.0
+	var near_name := ""
+	for l: Dictionary in zone.landmarks:
+		var lr: String = str(l.get("region","")) if l.get("region")!=null else zone.region_at(float(l.x),float(l.z))
+		var d: float = Vector2(float(l.x)-player.pos.x,float(l.z)-player.pos.z).length()
+		if l.has("name") and lr==area and d<best and str(l.name)!=name:
+			best = d
+			near_name = str(l.name)
+	if near_name!="":
+		name += " · "+near_name
+	marks.append({"name":name,"map":str(zone.id),"zone":area,"x":snappedf(player.pos.x,0.01),"z":snappedf(player.pos.z,0.01)})
+	slot.loadout.kiMarks = marks
+	emit("notify",{"text":"Ki Mark placed: %s." % name})
+	return null
+func rename_ki_mark(i: int,new_name: String) -> Variant:
+	var text: String = new_name.strip_edges().left(32)
+	if i<0 or i>=ki_marks().size():
+		return "That Ki Mark is gone."
+	if text=="":
+		return "Give the mark a name."
+	slot.loadout.kiMarks[i].name = text
+	return null
+func delete_ki_mark(i: int) -> void:
+	var marks: Array = ki_marks().duplicate(true)
+	if i>=0 and i<marks.size():
+		marks.remove_at(i)
+	if marks.is_empty():
+		slot.loadout.erase("kiMarks")
+	else:
+		slot.loadout.kiMarks = marks
 ## A standing spot near (x, z): outside every collider (free_position), on the floor you would walk on (ground_at
 ## with a step's reach, so never under a floor or on a roof), not in water, not inside a building.
 func transfer_spot(x: float,z: float) -> Vector3:
@@ -904,7 +1036,12 @@ func interact(choose: bool = false) -> Variant:
 		say(n.name,"..." if n.boss else narrative.ambient.get(n.id,"Train hard!"),"ambient")
 		return "ambient"
 	return null
+var _arrival_checked := false
 func update(dt: float,intents: Dictionary = {}) -> void:
+	if not _arrival_checked:   # the first frame on a freshly loaded map: finish a cross-map Instant Transfer
+		_arrival_checked = true
+		if slot.has("transferArrive"):
+			_transfer_arrive()
 	if game().rift!=null and game().rift.active():return
 	if player.health<=0 or not is_finite(dt) or dt<=0:
 		transfer_pending = {}

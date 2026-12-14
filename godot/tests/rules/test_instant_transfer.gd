@@ -109,3 +109,106 @@ func test_favourites_pin_and_survive_normalize() -> void:
 	ok(not RuleSchema.new().normalize(old).loadout.has("transferFavs"), "old saves stay as they were")
 	s.story.toggle_transfer_favorite(str(last.key))
 	ok(not s.slot.loadout.has("transferFavs"), "unpinned")
+
+func test_ki_marks_place_name_rename_delete_and_cap() -> void:
+	var s := _learned()
+	s.slot.moves.erase("InstantTransmission")
+	ok(str(s.story.place_ki_mark()).contains("haven't learned"), "gated by learning Instant Transfer")
+	s.slot.moves.append("InstantTransmission")
+	eq(s.story.place_ki_mark(), null)
+	var m: Dictionary = s.story.ki_marks()[0]
+	ok(str(m.name).begins_with("Amber City"), "named after the area: " + str(m.name))
+	ok(str(m.name).contains(" · "), "and a landmark near it: " + str(m.name))
+	var rows: Array = s.story.transfer_options()
+	eq(str(rows[0].key), "objective", "objective stays first")
+	eq(str(rows[1].group), "mark", "Ki Marks right after it")
+	eq(s.story.rename_ki_mark(0, "  Home base  "), null)
+	eq(str(s.story.ki_marks()[0].name), "Home base")
+	ok(s.story.rename_ki_mark(0, "   ") is String, "blank names refused")
+	ok(s.story.rename_ki_mark(5, "x") is String, "unknown mark refused")
+	eq(s.story.place_ki_mark(), null)
+	eq(s.story.place_ki_mark(), null)
+	ok(str(s.story.place_ki_mark()).contains("Delete one"), "three at most")
+	var n: Dictionary = RuleSchema.new().normalize(s.slot)
+	eq(n.loadout.kiMarks.size(), 3, "kept by normalize")
+	var bad: Dictionary = s.slot.duplicate(true)
+	bad.loadout.kiMarks = [{"name": "ok", "map": "earth", "zone": "amber_city", "x": 1, "z": 2}, {"name": 3}, "junk", {"name": "nan", "map": "a", "zone": "b", "x": NAN, "z": 0}]
+	eq(RuleSchema.new().normalize(bad).loadout.kiMarks.size(), 1, "junk dropped")
+	var old: Dictionary = s.slot.duplicate(true)
+	old.loadout.erase("kiMarks")
+	ok(not RuleSchema.new().normalize(old).loadout.has("kiMarks"), "old saves stay as they were")
+	for i: int in 3:
+		s.story.delete_ki_mark(0)
+	ok(not s.slot.loadout.has("kiMarks"), "all deleted")
+	var i := Session.new("Human")
+	i.enter("interior_home")
+	i.slot.moves.append("InstantTransmission")
+	ok(str(i.story.place_ki_mark()).contains("indoors"), "not inside a room")
+
+func test_ki_mark_same_map_jump_and_other_map_trip() -> void:
+	var s := _learned()
+	var mark_pos: Vector3 = s.game.player.pos
+	eq(s.story.place_ki_mark(), null)
+	s.at({"x": mark_pos.x + 120.0, "z": mark_pos.z + 40.0})
+	eq(s.story.instant_transfer("mark:0"), null)
+	_land(s)
+	ok(Vector2(s.game.player.pos.x - mark_pos.x, s.game.player.pos.z - mark_pos.z).length() < 30.0, "same map: back at the mark")
+	var map: String = str(s.game.zone.id)
+	s.enter("namek")
+	s.game.time = 100.0
+	var row: Dictionary = s.story.transfer_options().filter(func(r: Dictionary) -> bool: return str(r.key) == "mark:0")[0]
+	ok(not row.has("x") and row.arrive.map == map, "other map: a trip %s" % row)
+	eq(s.story.instant_transfer("mark:0"), null)
+	_land(s)
+	ok(s.bus.log.any(func(e: Dictionary) -> bool: return e.event == "travel" and str(e.value.zone) == "amber_city"), "travels to the mark's area")
+	ok(s.slot.has("transferArrive"), "landing saved")
+	s.slot.zone = "amber_city"   # the play scene loads the new map from the saved slot
+	s.game = RuleGame.new(0, s.slot, s.bus)
+	s.story = StoryRules.new(s.game, s.bus)
+	s.story.update(1.0 / 60.0)
+	ok(not s.slot.has("transferArrive"), "used once")
+	ok(Vector2(s.game.player.pos.x - mark_pos.x, s.game.player.pos.z - mark_pos.z).length() < 30.0, "lands at the mark, not the area's spawn")
+
+func test_event_notice_once_per_run_with_go_now() -> void:
+	RuleSeason.force = null   # the runner switches events off; these checks pass their own dates
+	var s := _learned()
+	eq(s.story.event_notice({"year": 2026, "month": 7, "day": 1}), null, "nothing in summer")
+	var n: Variant = s.story.event_notice({"year": 2026, "month": 12, "day": 20})
+	ok(n is Dictionary and n.id == "xmas", "the festival opened")
+	eq(str(n.key), "xmas:2026")
+	ok(str(n.start) != "", "one line saying where it starts")
+	eq(str(s.story.event_notice({"year": 2027, "month": 1, "day": 2}).key), "xmas:2026", "January belongs to the run that opened in December")
+	s.story.dismiss_event_notice(str(n.key))
+	eq(s.story.event_notice({"year": 2026, "month": 12, "day": 21}), null, "shown once")
+	ok(s.story.event_notice({"year": 2027, "month": 12, "day": 16}) is Dictionary, "next year's festival is new")
+	eq(RuleSchema.new().normalize(s.slot).story.flags.eventNotices, ["xmas:2026"], "kept in the save")
+	RuleSeason.force = true
+	eq(s.story.event_go_now("xmas"), null, "learned: Instant Transfer goes")
+	ok(not s.story.transfer_pending.is_empty())
+	eq(str(s.story.state.flags.get("eventGuide", "")), "xmas", "the waypoint is set too")
+	var fresh := Session.new("Human")
+	go(fresh, "amber_city")
+	ok(str(fresh.story.event_go_now("xmas")).contains("Waypoint"), "not learned: the waypoint only")
+	ok(fresh.story.transfer_pending.is_empty())
+	RuleSeason.force = false
+
+class FakeRoom extends RefCounted:
+	var rows: Array = []
+	func teammates(_id: String) -> Array: return rows
+
+func test_teammate_rows_refuse_rooms_rift_missions_and_unknown_areas() -> void:
+	var s := _learned()
+	var room := FakeRoom.new()
+	s.game.combat.party = weakref(room)
+	var map: String = str(s.game.zone.id)
+	room.rows = [{"id": "friend:a", "name": "Ana", "map": map, "zone": "amber_city", "level": 5, "x": 10.0, "z": 10.0},
+		{"id": "friend:b", "name": "Bo", "map": "interior_home", "zone": "interior_home", "level": 5, "x": 0.0, "z": 0.0, "indoors": true},
+		{"id": "friend:c", "name": "Cy", "map": "echo_prison", "zone": "echo_prison", "level": 5, "x": 0.0, "z": 0.0, "rift": true},
+		{"id": "friend:d", "name": "Di", "map": "namek", "zone": "nameck_east", "level": 5, "x": 0.0, "z": 0.0}]
+	var rows: Array = s.story.transfer_options().filter(func(r: Dictionary) -> bool: return r.group == "mate")
+	eq(rows.size(), 4, "a row per teammate")
+	ok(rows[0].has("x") and str(rows[0].sub).contains("Amber City"), "same map: a jump beside them")
+	ok(str(s.story.instant_transfer("mate:friend:b")).contains("indoors"))
+	ok(str(s.story.instant_transfer("mate:friend:c")).contains("Rift"))
+	ok(str(s.story.instant_transfer("mate:friend:d")).contains("haven't been"), "the pilot's unlock rule")
+	eq(s.story.instant_transfer("mate:friend:a"), null)

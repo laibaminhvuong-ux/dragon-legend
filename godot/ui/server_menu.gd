@@ -24,7 +24,7 @@ func _init(m: Node) -> void:
 	theme = UiKit.theme()
 	var shade := ColorRect.new(); shade.color = Color(0.02,0.03,0.06,0.98); shade.set_anchors_preset(Control.PRESET_FULL_RECT); add_child(shade)
 	var center := CenterContainer.new(); center.set_anchors_preset(Control.PRESET_FULL_RECT); add_child(center)
-	var box := PanelContainer.new(); box.custom_minimum_size.x = 650; center.add_child(box)
+	var box := PanelContainer.new(); box.custom_minimum_size.x = 650; UiKit.style_panel(box, "menu"); center.add_child(box)
 	panel = VBoxContainer.new(); panel.add_theme_constant_override("separation",12); box.add_child(panel)
 	panel.add_child(UiKit.label("Server","HeaderLarge"))
 	panel.add_child(UiKit.label("Private co-op for up to 8 friends. Choose your fighter slot. The room closes when its owner leaves.","Muted",true))
@@ -38,7 +38,7 @@ func _init(m: Node) -> void:
 	# Privacy/safety (2026-11-13): UPnP is off by default and explains that it opens a port to the Internet.
 	router = CheckBox.new(); router.text = "Map router port with UPnP when I create a server (opens TCP 8910 to the Internet)"; router.button_pressed = false; panel.add_child(router)
 	router_warning = UiKit.label("Warning: while you host, this asks your router to open TCP port 8910 on your public Internet address. Anyone on the Internet can then reach the game's server port (they still need the six-digit code to join). Leave it off for same-network play; the mapping is removed when the room closes.","Muted",true)
-	router_warning.add_theme_color_override("font_color",Color(1.0,0.72,0.3)); router_warning.visible = false; panel.add_child(router_warning)
+	UiKit.tint(router_warning,"font_color","danger"); router_warning.visible = false; panel.add_child(router_warning)
 	router.toggled.connect(func(on: bool) -> void: router_warning.visible = on)
 	var row := HBoxContainer.new(); panel.add_child(row)
 	for mode: String in ["join","create"]:
@@ -99,7 +99,7 @@ func ask_consent(key: String) -> void:
 	consent_layer = Control.new(); consent_layer.set_anchors_preset(Control.PRESET_FULL_RECT); add_child(consent_layer)
 	var dim := ColorRect.new(); dim.color = Color(0,0,0,0.7); dim.set_anchors_preset(Control.PRESET_FULL_RECT); consent_layer.add_child(dim)
 	var center := CenterContainer.new(); center.set_anchors_preset(Control.PRESET_FULL_RECT); consent_layer.add_child(center)
-	var box := PanelContainer.new(); box.custom_minimum_size.x = 600; center.add_child(box)
+	var box := PanelContainer.new(); box.custom_minimum_size.x = 600; UiKit.style_panel(box, "menu"); center.add_child(box)
 	var col := VBoxContainer.new(); col.add_theme_constant_override("separation",12); box.add_child(col)
 	col.add_child(UiKit.label("Share this fighter with the host?","HeaderLarge"))
 	col.add_child(UiKit.label(CoopConsent.summary(address.text,nickname.text.strip_edges()),"",true))

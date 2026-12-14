@@ -43,9 +43,12 @@ func _init() -> void:
 	_bottom = ColorRect.new(); _bottom.color = Color(0, 0, 0, 0.92)
 	_bottom.anchor_top = 0.74; _bottom.anchor_right = 1.0; _bottom.anchor_bottom = 1.0
 	add_child(_bottom)
+	var box := PanelContainer.new()   # the subtitle card in the player's UI style
+	UiKit.style_panel(box, "card")
+	box.anchor_left = 0.1; box.anchor_right = 0.9; box.anchor_top = 0.08; box.anchor_bottom = 0.92
+	_bottom.add_child(box)
 	var v := VBoxContainer.new()
-	v.anchor_left = 0.12; v.anchor_right = 0.88; v.anchor_top = 0.05; v.anchor_bottom = 0.95
-	_bottom.add_child(v)
+	box.add_child(v)
 	_who = UiKit.label("", "HeaderMedium")
 	_who.add_theme_font_size_override("font_size", 28)
 	v.add_child(_who)
@@ -99,7 +102,7 @@ func _show() -> void:
 	var l: Dictionary = stage.line
 	lines_shown += 1
 	_who.text = str(l.get("name", ""))
-	_who.add_theme_color_override("font_color", Color("#8fd0ff") if str(l.get("who", "")) == "you" else UiKit.ACCENT.lightened(0.2))
+	UiKit.tint(_who, "font_color", "accent2" if str(l.get("who", "")) == "you" else "accent")
 	typed = 0.0
 	_line.text = ""
 	_hint.text = _hint_text()

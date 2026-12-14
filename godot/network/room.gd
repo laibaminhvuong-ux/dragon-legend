@@ -129,12 +129,19 @@ func event(identity: String,type: String,payload: Dictionary) -> void:
 		if id!=identity and (type not in ["attack","damage","beam","avatarStrike","riftBossPhase","riftAllyDown","riftMissionFailed"] or members[id].game.zone.id!=members[identity].game.zone.id): continue
 		if type in ["riftMissionStarted","riftMissionComplete","riftMissionFailed","riftStory"]:_private_event(id,type,payload)
 		elif members[id].events.size()<96: members[id].events.append({"name":type,"data":CoopCodec.json_value(payload)})
-## Room-wide roster includes connected members in other maps and members in menus.
+## Room-wide roster includes connected members in other maps and members in menus; where each one is feeds the
+## Instant Transfer picker's Teammates rows (RuleStory._mate_rows).
 func player_list() -> Array:
 	var out := []
 	for member: Dictionary in members.values():
-		out.append({"id":str(member.game.player.id),"name":str(member.name)})
+		var g: RuleGame = member.game
+		out.append({"id":str(g.player.id),"name":str(member.name),"active":bool(member.active),"map":str(g.zone.id),"zone":g.current_region(),
+			"level":int(g.slot.level),"x":snappedf(g.player.pos.x,0.01),"z":snappedf(g.player.pos.z,0.01),
+			"indoors":str(g.zone.def.get("kind",""))=="interior","rift":g.rift!=null and g.rift.active()})
 	return out
+## Everyone else in the room who is in play (not in a menu).
+func teammates(player_id: String) -> Array:
+	return player_list().filter(func(p: Dictionary) -> bool: return p.active and p.id!=player_id)
 func _private_event(identity: String,name: String,payload: Dictionary) -> void:
 	# Transfer notices take priority over older presentation events; revision saves do not rely on this queue.
 	var queue: Array = members[identity].events
@@ -228,6 +235,11 @@ func command(identity: String,name: String,args: Array) -> Variant:
 		"transfer": return story.instant_transfer(value) if value is String else "Invalid destination."
 		"transfer_fav":
 			if value is String and value.length()<=80: story.toggle_transfer_favorite(value)
+			return null
+		"mark_place": return story.place_ki_mark()
+		"mark_rename": return story.rename_ki_mark(int(value),args[1]) if args.size()==2 and (value is int or value is float) and args[1] is String else "Invalid Ki Mark."
+		"mark_delete":
+			if value is int or value is float: story.delete_ki_mark(int(value))
 			return null
 		"buy": return story.buy(str(value))
 		"item": return null if story.use_item(str(value)) else "Item cannot be used right now."

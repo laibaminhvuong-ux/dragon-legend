@@ -59,13 +59,15 @@ func draw() -> void:
 		_root.remove_child(c); c.queue_free()
 	var title := UiKit.label("The Dragon Legend", "HeaderLarge")
 	title.add_theme_font_size_override("font_size", 64)
-	title.add_theme_color_override("font_color", UiKit.ACCENT)
+	UiKit.tint(title, "font_color", "accent")
 	title.add_theme_constant_override("outline_size", 10)
-	title.add_theme_color_override("font_outline_color", Color(0.1, 0.05, 0.0))
+	UiKit.tint(title, "font_outline_color", "on_accent")
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_root.add_child(title)
 	var tag := UiKit.label("Create a fighter, then take on the story.")
 	tag.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	tag.add_theme_constant_override("outline_size", 5)
+	UiKit.tint(tag, "font_outline_color", "on_accent")
 	_root.add_child(tag)
 	var grid := GridContainer.new()
 	grid.columns = 5
@@ -77,6 +79,13 @@ func draw() -> void:
 	var slots: Array = SaveStore.list_slots()
 	for i in SaveStore.SLOTS:
 		grid.add_child(_card(slots[i] if i < slots.size() else null, i))
+	var bottom := PanelContainer.new()   # the footer rows on a strip, readable over the title world in every style
+	UiKit.style_panel(bottom, "strip")
+	bottom.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	_root.add_child(bottom)
+	var rows := VBoxContainer.new()
+	rows.add_theme_constant_override("separation", 8)
+	bottom.add_child(rows)
 	var foot := HBoxContainer.new()
 	foot.alignment = BoxContainer.ALIGNMENT_CENTER
 	foot.add_child(UiKit.button("Server",func() -> void: add_child(ServerMenu.new(main)),true))
@@ -90,7 +99,7 @@ func draw() -> void:
 		main.get_tree().quit()))
 	var ver := UiKit.label("   v" + GameVersion.current(), "Muted")
 	foot.add_child(ver)
-	_root.add_child(foot)
+	rows.add_child(foot)
 	var upd := HBoxContainer.new()
 	upd.alignment = BoxContainer.ALIGNMENT_CENTER
 	_upd_text = UiKit.label(_upd_msg, "Muted")
@@ -106,10 +115,10 @@ func draw() -> void:
 		upd.add_child(UiKit.button("Check for updates", func() -> void: Updater.set_choice("on"); Updater.check(); draw()))
 	elif _offered != "" and not _upd_ready:
 		upd.add_child(UiKit.button("Download v%s" % _offered, func() -> void: _offered = ""; Updater.download(), true))
-	_root.add_child(upd)
+	rows.add_child(upd)
 	var hint := UiKit.label("WASD walk · tap Shift to run · mouse look · Space jump · Esc pause", "Muted")
 	hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_root.add_child(hint)
+	rows.add_child(hint)
 	if _codes:
 		_root.add_child(SaveCodePanel.new(func() -> void: _codes = false; draw()))
 
@@ -172,7 +181,7 @@ func open_events() -> void:
 	events_panel = shade
 	add_child(shade)
 	var panel := PanelContainer.new()
-	panel.add_theme_stylebox_override("panel", UiKit.panel_box(Color(0.07, 0.06, 0.05, 0.96), 14))
+	UiKit.style_panel(panel, "menu")
 	panel.anchor_left = 0.5; panel.anchor_right = 0.5; panel.anchor_top = 0.06; panel.anchor_bottom = 0.94
 	panel.offset_left = -440; panel.offset_right = 440
 	shade.add_child(panel)

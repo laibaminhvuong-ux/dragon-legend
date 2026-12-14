@@ -8,19 +8,29 @@ const TOAST_SECONDS := 3.4
 const MAX_TOASTS := 4
 var play: PlaySession
 var _name: Label
-var _hp: ProgressBar
-var _ki: ProgressBar
-var _xp: ProgressBar
+var _form: Label
+var _hp: StyleBar
+var _ki: StyleBar
+var _xp: StyleBar
 var _hp_text: Label
 var _ki_text: Label
 var _meta: Label
+var _portrait: Control
 var _points: Button
 var _toasts: VBoxContainer
 var _target: Label
+var _target_phase: Label
+var _target_panel: PanelContainer
+var boss_bar: StyleBar
+var _target_id := ""
+var _phase_pop: Label
+var _vignette: TextureRect
 var _prompt: Label
 var _tracker: VBoxContainer
 var _next: Label
-var _actions: Label
+var _keys: PanelContainer
+var _keys_row: HBoxContainer
+var _keys_stamp := ""
 var _progress: Label
 var _death: Label
 var _fps: Label
@@ -29,6 +39,9 @@ var _reticle: Control
 var _stamp := ""
 var _quest_stamp := ""
 var _timer := 0.0
+var _filled := false
+var _level := 1
+var _ki_tint := Color.WHITE
 var _zeni_seen := -1          # last zeni total shown; a rise plays the coin sound
 var _sting_ms := -100000      # last level/quest sting, so its zeni reward does not stack a coin sound on top
 var open_menu: Callable   # set by main: opens the fighter menu on a tab
@@ -39,38 +52,65 @@ func _init(p: PlaySession) -> void:
 	theme = UiKit.theme()
 	set_anchors_preset(Control.PRESET_FULL_RECT)
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
-	# top-left: the fighter
+	# low health: the screen edge warms to the style's danger colour (behind everything)
+	var g := Gradient.new()
+	g.set_color(0, Color(1, 1, 1, 0)); g.set_color(1, Color(1, 1, 1, 1)); g.set_offset(0, 0.6)
+	var gt := GradientTexture2D.new()
+	gt.gradient = g; gt.fill = GradientTexture2D.FILL_RADIAL; gt.fill_from = Vector2(0.5, 0.5); gt.fill_to = Vector2(1.05, 1.05)
+	gt.width = 128; gt.height = 72
+	_vignette = TextureRect.new(); _vignette.texture = gt
+	_vignette.set_anchors_preset(Control.PRESET_FULL_RECT); _vignette.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	_vignette.mouse_filter = Control.MOUSE_FILTER_IGNORE; _vignette.visible = false
+	add_child(_vignette)
+	# top-left: the fighter (portrait with the level badge, HP with damage trail, ki cells, XP)
 	var left := PanelContainer.new()
-	left.position = Vector2(18, 16)
-	add_child(left)
-	var lv := VBoxContainer.new(); lv.add_theme_constant_override("separation", 6)
-	left.add_child(lv)
+	UiKit.style_panel(left, "hud")
+	var column := VBoxContainer.new()   # the fighter card with the toast feed under it
+	column.position = Vector2(18, 16)
+	column.add_theme_constant_override("separation", 12)
+	column.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(column)
+	column.add_child(left)
+	var row := HBoxContainer.new(); row.add_theme_constant_override("separation", 14)
+	left.add_child(row)
+	_portrait = Control.new(); _portrait.custom_minimum_size = Vector2(84, 94)
+	_portrait.draw.connect(func() -> void: UiKit.style.draw_portrait(_portrait, Rect2(Vector2.ZERO, _portrait.size), _ki_tint, "Lv %d" % _level))
+	row.add_child(_portrait)
+	var lv := VBoxContainer.new(); lv.add_theme_constant_override("separation", 5)
+	row.add_child(lv)
+	var head := HBoxContainer.new(); head.add_theme_constant_override("separation", 10)
+	lv.add_child(head)
 	_name = UiKit.label("", "HeaderMedium")
-	lv.add_child(_name)
-	for spec: Array in [["hp", Color("#e8524a")], ["ki", Color("#4fb6ff")], ["xp", Color("#f2c94c")]]:
-		var holder := Control.new(); holder.custom_minimum_size = Vector2(320, 20 if spec[0] != "xp" else 10)
-		var b := UiKit.bar(spec[1], 20.0 if spec[0] != "xp" else 10.0)
-		b.set_anchors_preset(Control.PRESET_FULL_RECT)
-		holder.add_child(b)
-		if spec[0] != "xp":
-			var t := UiKit.label(""); t.set_anchors_preset(Control.PRESET_FULL_RECT); t.add_theme_font_size_override("font_size", 14)
-			t.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; t.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-			t.add_theme_constant_override("outline_size", 4)
-			holder.add_child(t)
-			if spec[0] == "hp": _hp_text = t
-			else: _ki_text = t
-		lv.add_child(holder)
-		match spec[0]:
-			"hp": _hp = b
-			"ki": _ki = b
-			"xp": _xp = b
+	head.add_child(_name)
+	_form = UiKit.label("", "Muted")
+	_form.size_flags_vertical = Control.SIZE_SHRINK_END
+	head.add_child(_form)
+	_hp = UiKit.bar("hp", 24.0)
+	_hp.custom_minimum_size.x = 290
+	_hp_text = UiKit.label("")
+	_hp_text.set_anchors_preset(Control.PRESET_FULL_RECT); _hp_text.offset_right = -16
+	_hp_text.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT; _hp_text.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	_hp_text.add_theme_constant_override("outline_size", 4)
+	_hp.add_child(_hp_text)
+	lv.add_child(_hp)
+	_ki = UiKit.bar("ki", 14.0)
+	_ki.custom_minimum_size.x = 290
+	lv.add_child(_ki)
+	_xp = UiKit.bar("xp", 5.0)
+	_xp.custom_minimum_size.x = 290
+	lv.add_child(_xp)
+	var meta := HBoxContainer.new(); meta.add_theme_constant_override("separation", 14)
+	lv.add_child(meta)
+	_ki_text = UiKit.label("", "Muted")
+	meta.add_child(_ki_text)
 	_meta = UiKit.label("", "Muted")
-	lv.add_child(_meta)
+	meta.add_child(_meta)
 	_points = UiKit.button("", func() -> void: if open_menu.is_valid(): open_menu.call("Stats"), true)
 	_points.visible = false
 	lv.add_child(_points)
 	# top-right: quests
 	var right := PanelContainer.new()
+	UiKit.style_panel(right, "card")
 	right.set_anchors_preset(Control.PRESET_TOP_RIGHT)
 	right.position = Vector2(-380, 16)
 	right.custom_minimum_size = Vector2(360, 0)
@@ -78,25 +118,66 @@ func _init(p: PlaySession) -> void:
 	add_child(right)
 	var rv := VBoxContainer.new(); rv.add_theme_constant_override("separation", 6)
 	right.add_child(rv)
-	rv.add_child(UiKit.label("QUESTS · hold Alt to click", "HeaderMedium"))
+	rv.add_child(UiKit.label("Quests · hold Alt to click", "HeaderMedium"))
 	_tracker = VBoxContainer.new()
 	rv.add_child(_tracker)
 	_next = UiKit.label("", "Muted", true)
 	rv.add_child(_next)
-	# toasts (top centre), target, prompt, bottom hints
+	# top centre: the target / boss bar with phase marks
+	_target_panel = PanelContainer.new()
+	UiKit.style_panel(_target_panel, "boss")
+	_target_panel.anchor_left = 0.5; _target_panel.anchor_right = 0.5
+	_target_panel.offset_left = -290; _target_panel.offset_right = 290; _target_panel.offset_top = 14
+	_target_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_target_panel.visible = false
+	add_child(_target_panel)
+	var tv := VBoxContainer.new(); tv.add_theme_constant_override("separation", 4)
+	_target_panel.add_child(tv)
+	var th := HBoxContainer.new()
+	tv.add_child(th)
+	_target = UiKit.label("", "HeaderMedium")
+	_target.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_target.clip_text = true
+	th.add_child(_target)
+	_target_phase = UiKit.label("", "Muted")
+	th.add_child(_target_phase)
+	boss_bar = UiKit.bar("boss", 18.0)
+	boss_bar.custom_minimum_size.x = 540
+	tv.add_child(boss_bar)
+	_phase_pop = UiKit.label("", "HeaderLarge")
+	_phase_pop.anchor_left = 0.5; _phase_pop.anchor_right = 0.5
+	_phase_pop.anchor_top = 0.3; _phase_pop.anchor_bottom = 0.3
+	_phase_pop.offset_left = -300; _phase_pop.offset_right = 300
+	_phase_pop.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_phase_pop.add_theme_font_size_override("font_size", 46)
+	_phase_pop.add_theme_constant_override("outline_size", 10)
+	UiKit.tint(_phase_pop, "font_color", "accent")
+	UiKit.tint(_phase_pop, "font_outline_color", "on_accent")
+	_phase_pop.pivot_offset = Vector2(300, 28)
+	_phase_pop.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_phase_pop.visible = false
+	add_child(_phase_pop)
+	# toasts (a feed under the fighter card: the top centre belongs to the boss bar and the tutorial), prompt, hints
 	_toasts = VBoxContainer.new()
-	_toasts.set_anchors_preset(Control.PRESET_CENTER_TOP)
-	_toasts.position = Vector2(-300, 20); _toasts.custom_minimum_size = Vector2(600, 0)
-	_toasts.alignment = BoxContainer.ALIGNMENT_BEGIN
+	_toasts.add_theme_constant_override("separation", 6)
 	_toasts.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	add_child(_toasts)
-	_target = _centered_label(Vector2(0, 0.17), 22, Color("#ffd9a8"))
+	column.add_child(_toasts)
 	_prompt = _centered_label(Vector2(0, 0.66), 24, Color.WHITE)
 	_death = _centered_label(Vector2(0, 0.42), 40, Color("#ff7a6a"))
-	_progress = _centered_label(Vector2(0, 0.88), 17, UiKit.ACCENT.lightened(0.3))
-	_actions = _centered_label(Vector2(0, 0.92), 16, UiKit.MUTED)
+	_progress = _centered_label(Vector2(0, 0.86), 17, Color.WHITE)
+	UiKit.tint(_progress, "font_color", "ghost" if UiKit.style.id == "sky_scroll" else "accent")
+	_keys = PanelContainer.new()
+	UiKit.style_panel(_keys, "strip")
+	_keys.anchor_left = 0.5; _keys.anchor_right = 0.5; _keys.anchor_top = 1.0; _keys.anchor_bottom = 1.0
+	_keys.grow_horizontal = Control.GROW_DIRECTION_BOTH; _keys.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	_keys.offset_bottom = -14
+	_keys.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(_keys)
+	_keys_row = HBoxContainer.new(); _keys_row.add_theme_constant_override("separation", 16)
+	_keys.add_child(_keys_row)
 	_fps = UiKit.label("", "Muted")
 	_fps.set_anchors_preset(Control.PRESET_BOTTOM_LEFT); _fps.position = Vector2(18, -32)
+	_fps.add_theme_constant_override("outline_size", 4)
 	add_child(_fps)
 	direction = QuestDirection.new(p)
 	add_child(direction)
@@ -106,9 +187,37 @@ func _init(p: PlaySession) -> void:
 	Events.levelup.connect(_on_levelup)
 	Events.quest_accepted.connect(_on_quest_accepted)
 	Events.quest_completed.connect(_on_quest_completed)
+	Events.rift_boss_phase.connect(on_boss_phase)
+	_on_ui_style()
+
+## Style switch (UiKit.restyle): cell count and the key strip follow the new look.
+func _on_ui_style() -> void:
+	_ki.cells = UiKit.style.ki_cells
+	_keys_stamp = ""
+	UiKit.tint(_progress, "font_color", "ghost" if UiKit.style.id == "sky_scroll" else "accent")
+
+## A boss entered a new phase: the bar shakes, the lost chunk shatters, the phase name pops (once per event).
+func on_boss_phase(d: Dictionary) -> void:
+	var phase := int(d.get("phase", 0))
+	if phase <= 0:
+		return
+	var ticks: Array = boss_bar.ticks
+	var at: float = ticks[phase - 1] if phase - 1 < ticks.size() else boss_bar.value
+	var from: float = ticks[phase - 2] if phase >= 2 and phase - 2 < ticks.size() else 1.0
+	boss_bar.break_phase(at, from)
+	UiKit.sfx(self, "crack")
+	_phase_pop.text = str(d.get("name", "")).capitalize()
+	_phase_pop.visible = _phase_pop.text != ""
+	_phase_pop.scale = Vector2(1.6, 1.6); _phase_pop.modulate.a = 1.0
+	if is_inside_tree():
+		var tw := create_tween()
+		tw.tween_property(_phase_pop, "scale", Vector2.ONE, 0.22).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+		tw.tween_interval(1.1)
+		tw.tween_property(_phase_pop, "modulate:a", 0.0, 0.5)
+		tw.tween_callback(func() -> void: _phase_pop.visible = false)
 
 func _exit_tree() -> void:
-	for pair: Array in [[Events.notify, toast], [Events.levelup, _on_levelup], [Events.quest_accepted, _on_quest_accepted], [Events.quest_completed, _on_quest_completed]]:
+	for pair: Array in [[Events.notify, toast], [Events.levelup, _on_levelup], [Events.quest_accepted, _on_quest_accepted], [Events.quest_completed, _on_quest_completed], [Events.rift_boss_phase, on_boss_phase]]:
 		if (pair[0] as Signal).is_connected(pair[1]):
 			(pair[0] as Signal).disconnect(pair[1])
 
@@ -140,12 +249,13 @@ func toast(text: String) -> void:
 	if text == "":
 		return
 	var p := PanelContainer.new()
-	p.add_theme_stylebox_override("panel", UiKit.panel_box(Color(0.06, 0.08, 0.14, 0.88), 10))
+	UiKit.style_panel(p, "toast")
+	p.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var l := UiKit.label(RuleRuntime.rename_text(text), "", true)
-	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	p.add_child(l)
 	p.set_meta("life", TOAST_SECONDS)
 	_toasts.add_child(p)
+	UiKit.sfx(self, "toast")
 	while _toasts.get_child_count() > MAX_TOASTS:
 		var first := _toasts.get_child(0)
 		_toasts.remove_child(first); first.queue_free()
@@ -161,14 +271,27 @@ func update_hud(dt: float) -> void:
 	if g == null:
 		return
 	var s := g.hud()
-	var form := "" if str(s.formName) == "Base" else " · " + str(s.formName)
-	_name.text = "%s · Lv %d%s · %s" % [s.raceName, int(s.level), form, s.zoneName]
-	_hp.value = clampf(float(s.health) / maxf(1.0, float(s.maxHealth)), 0.0, 1.0)
-	_hp_text.text = "HP %d / %d" % [ceili(float(s.health)), int(s.maxHealth)]
-	_ki.value = clampf(float(s.ki) / maxf(1.0, float(s.maxKi)), 0.0, 1.0)
+	_name.text = "%s · Lv %d" % [s.raceName, int(s.level)]
+	_form.text = ("" if str(s.formName) == "Base" else str(s.formName) + " · ") + str(s.zoneName)
+	if int(s.level) != _level or not _filled:
+		_level = int(s.level)
+		var hex := RuleRuntime.ki_color(g.slot.get("appearance", {}))
+		_ki_tint = Color.hex((hex << 8) | 0xff)   # the fighter's own ki colour as the portrait emblem
+		_portrait.queue_redraw()
+	var hp := clampf(float(s.health) / maxf(1.0, float(s.maxHealth)), 0.0, 1.0)
+	var ki := clampf(float(s.ki) / maxf(1.0, float(s.maxKi)), 0.0, 1.0)
+	var xp := clampf(float(s.xp) / maxf(1.0, float(s.xpNext)), 0.0, 1.0)
+	if not _filled or hp >= 1.0 and _hp.value <= 0.0:   # first frame / respawn: no damage trail
+		_filled = true
+		_hp.snap(hp); _ki.snap(ki); _xp.snap(xp)
+	_hp.value = hp; _ki.value = ki; _xp.value = xp
+	_hp_text.text = "%d / %d" % [ceili(float(s.health)), int(s.maxHealth)]
 	_ki_text.text = "Ki %d / %d" % [int(s.ki), int(s.maxKi)]
-	_xp.value = clampf(float(s.xp) / maxf(1.0, float(s.xpNext)), 0.0, 1.0)
+	_vignette.visible = _hp.is_low()
+	if _vignette.visible:
+		_vignette.self_modulate = Color(UiKit.style.c.hp_low, 0.38 + 0.14 * sin(Time.get_ticks_msec() * 0.007))
 	_meta.text = "PL %s · %s zeni" % [_grouped(int(s.powerLevel)), _grouped(int(s.zeni))]
+	_hp_text.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.85) if UiKit.style.id != "sky_scroll" else Color(UiKit.style.c.on_accent, 0.9))
 	if _zeni_seen >= 0 and int(s.zeni) > _zeni_seen and Time.get_ticks_msec() - _sting_ms > 1500:
 		GameSfx.play(self, "zeni")
 	_zeni_seen = int(s.zeni)
@@ -202,16 +325,24 @@ func _slow_update() -> void:
 		_prompt.visible = true
 		_prompt.text = "[%s] Event Map · Adventurers' Guild" % UiKit.key_name("interact")
 	_rift_panel(frozen)
-	_actions.text = "%s Melee · %s Ki blast · %s %s · %s Guard · %s Charge · %s Lock-on · %s Flight · %s Run %s · %s Dash/Boost · %s Kaiyoken · %s Base form · %s Style: %s · %s Menu" % [
-		UiKit.key_name("melee"), UiKit.key_name("ki_blast"), UiKit.key_name("beam"), str(c.get("techniqueName", "Energy Wave")), UiKit.key_name("block"),
-		UiKit.key_name("charge"), UiKit.key_name("lock_on"), UiKit.key_name("flight"), UiKit.key_name("sprint"), "ON" if play.fast_mode else "off", UiKit.key_name("dash"), UiKit.key_name("kaioken"), UiKit.key_name("base"),
-		UiKit.key_name("style"), FightStyles.NAMES.get(str(p.get("style", "turtle")), "Turtle School"), UiKit.key_name("menu")]
-	if play.story.has_method("transfer_learned") and play.story.transfer_learned():
-		_actions.text += " · %s Instant Transfer" % UiKit.key_name("instant_transfer")
+	_key_strip(c.get("target") is Dictionary, str(c.get("techniqueName", "Energy Wave")), bool(p.get("flying", false)))
 	var tgt: Variant = c.get("target")
-	_target.visible = tgt is Dictionary
+	_target_panel.visible = tgt is Dictionary
 	if tgt is Dictionary:
-		_target.text = "%s%s · Lv. %d · %d / %d HP" % ["BOSS · " if tgt.get("boss", false) else "", tgt.name, int(tgt.level), ceili(float(tgt.health)), ceili(float(tgt.maxHealth))]
+		_target.text = "%s · Lv. %d" % [tgt.name, int(tgt.level)]
+		var ticks: Array = tgt.get("phases", [])
+		var phase := 0
+		var ratio := float(tgt.health) / maxf(1.0, float(tgt.maxHealth))
+		for t: float in ticks:
+			if ratio <= t: phase += 1
+		_target_phase.text = ("Phase %d of %d · " % [phase + 1, ticks.size() + 1] if not ticks.is_empty() else "") + "%d / %d" % [ceili(float(tgt.health)), ceili(float(tgt.maxHealth))]
+		if str(tgt.id) != _target_id:
+			_target_id = str(tgt.id)
+			boss_bar.snap(ratio)
+		boss_bar.ticks = ticks
+		boss_bar.value = ratio
+	else:
+		_target_id = ""
 	var bits: Array[String] = []
 	if float(c.get("beamCharge", 0.0)) > 0.0: bits.append("charging %d%%" % roundi(float(c.beamCharge) * 100.0))
 	if p.get("boosting", false): bits.append("Rocket boost %ds" % ceili(float(p.get("boostRemaining", 0.0))))
@@ -263,6 +394,21 @@ func _slow_update() -> void:
 			_next.text = "Rift story · Chapter %d/%d: %s · %s > Quests > Continue story" % [int(rs.chapter), int(rs.total), str(rs.name), UiKit.key_name("menu")]
 		else:
 			_next.text = "Speak to a Training Guide for repeatable combat quests."
+
+## Bottom keycaps: only the keys that matter now (fighting vs exploring).
+func _key_strip(fighting: bool, technique: String, flying: bool) -> void:
+	var keys: Array = [["melee", "Melee"], ["ki_blast", "Ki blast"], ["beam", technique], ["block", "Guard"], ["lock_on", "Lock on"], ["charge", "Charge"]] if fighting \
+		else [["flight", "Land" if flying else "Fly"], ["sprint", "Run" if not play.fast_mode else "Run (on)"], ["dash", "Dash"], ["interact", "Talk"], ["menu", "Menu"], ["map", "Map"]]
+	if play.story.has_method("transfer_learned") and play.story.transfer_learned():
+		keys.append(["instant_transfer", "Transfer"])
+	var stamp := JSON.stringify(keys) + UiKit.key_name("melee") + UiKit.key_name("menu")
+	if stamp == _keys_stamp:
+		return
+	_keys_stamp = stamp
+	for ch in _keys_row.get_children():
+		_keys_row.remove_child(ch); ch.queue_free()
+	for k: Array in keys:
+		_keys_row.add_child(UiKit.keycap(UiKit.key_name(k[0]), k[1]))
 
 func select_quest(id: String) -> void:
 	if play.story.track_quest(id):

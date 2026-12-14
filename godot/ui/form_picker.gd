@@ -20,7 +20,7 @@ func _init(p: PlaySession) -> void:
 	set_anchors_preset(Control.PRESET_FULL_RECT)
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_panel = PanelContainer.new()
-	_panel.add_theme_stylebox_override("panel", UiKit.panel_box(Color(0.05, 0.07, 0.12, 0.94), 14))
+	UiKit.style_panel(_panel, "menu")
 	_panel.anchor_left = 0.5; _panel.anchor_right = 0.5; _panel.anchor_top = 0.5; _panel.anchor_bottom = 0.5
 	_panel.offset_left = -230; _panel.offset_right = 230
 	_panel.grow_vertical = Control.GROW_DIRECTION_BOTH

@@ -112,6 +112,8 @@ func handle_event(name: String,packet: Dictionary) -> void:
 		if ghost is Node3D:
 			var carrier := spawn_effect(profile,packet,"release",pos)
 			carrier.add_child(ghost)
+	if id=="InstantTransmission" and phase=="impact" and name=="attack" and ghost_factory.is_valid():
+		_transfer_ghost(key,SkillCatalog.color(packet,profile))
 	if audio!=null and name!="beam":
 		if name=="damage" and packet.get("blocked",false): audio.play_cue("guard",pos,1,int(packet.get("seed",0)))
 		else:
@@ -168,3 +170,18 @@ func unbind() -> void:
 	_connections.clear(); _bus = null
 func _exit_tree() -> void:
 	unbind()
+## Instant Transfer leaves a glowing silhouette where you stood (the fighter has not moved yet when the arrival
+## packet comes in); it fades out over 0.4 s. One shared material, freed with the ghost.
+func _transfer_ghost(key: String,color: Color) -> void:
+	if not is_inside_tree(): return
+	var ghost: Variant = ghost_factory.call(key,color)
+	if not ghost is Node3D or (ghost as Node3D).get_child_count()==0:
+		if ghost is Node: (ghost as Node).queue_free()
+		return
+	add_child(ghost)
+	var mat: StandardMaterial3D = (ghost as Node3D).get_child(0).material_override
+	var t := create_tween()
+	t.set_parallel(true)
+	t.tween_property(mat,"albedo_color:a",0.0,0.4)
+	t.tween_property(mat,"emission_energy_multiplier",0.0,0.4)
+	t.chain().tween_callback((ghost as Node).queue_free)

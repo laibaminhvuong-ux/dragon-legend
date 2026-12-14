@@ -15,8 +15,9 @@ static var _last: Dictionary = {}
 static func clip(id: String) -> AudioStream:
 	var key: String = ALIASES.get(id, id)
 	if not _clips.has(key):
-		var path := DIR + key + ".wav"
-		_clips[key] = load(path) if key in SOUNDS and ResourceLoader.exists(path) else null
+		# "ui/<style>/<event>": the UI style's own sound set (UiKit.sfx, tools/render_ui_sounds.mjs)
+		var path := ("res://assets/audio/" if key.begins_with("ui/") else DIR) + key + ".wav"
+		_clips[key] = load(path) if (key in SOUNDS or key.begins_with("ui/")) and ResourceLoader.exists(path) else null
 	return _clips[key]
 
 static func bus() -> String:
@@ -39,8 +40,9 @@ static func _host(tree: SceneTree) -> Node:
 		tree.root.add_child.call_deferred(host)
 	return host
 
-## Plays a general sound; `volume_db` trims it per call site. Returns false when muted, unknown or throttled.
-static func play(owner: Node, id: String, volume_db := 0.0) -> bool:
+## Plays a general sound; `volume_db` trims it per call site; `pitch` (glides to `pitch_to` over the clip when > 0)
+## re-voices a clip, e.g. Instant Transfer's rising zip out of travel_whoosh. Returns false when muted, unknown or throttled.
+static func play(owner: Node, id: String, volume_db := 0.0, pitch := 1.0, pitch_to := 0.0) -> bool:
 	if owner == null or not owner.is_inside_tree() or gain() <= 0.001:
 		return false
 	var stream := clip(id)
@@ -63,6 +65,9 @@ static func play(owner: Node, id: String, volume_db := 0.0) -> bool:
 			host.add_child(voice)
 	voice.stream = stream
 	voice.volume_db = linear_to_db(maxf(0.0001, gain() * 0.7)) + volume_db
+	voice.pitch_scale = pitch
+	if pitch_to > 0.0:
+		host.create_tween().tween_property(voice, "pitch_scale", pitch_to, stream.get_length() / ((pitch + pitch_to) * 0.5))
 	if voice.is_inside_tree(): voice.play()
 	else: voice.play.call_deferred()
 	return true

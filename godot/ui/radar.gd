@@ -23,6 +23,7 @@ func _init() -> void:
 	_read = UiKit.label("", "Muted")
 	_read.position = Vector2(0, SIZE + 4)
 	_read.add_theme_constant_override("outline_size", 4)
+	_read.add_theme_color_override("font_color", Color(0.85, 0.95, 0.88))   # over the world in every style
 	add_child(_read)
 	visible = false
 
@@ -61,7 +62,7 @@ func _draw() -> void:
 		var h := sqrt(maxf(0.0, R * R - o * o))
 		draw_line(c + Vector2(o, -h), c + Vector2(o, h), Color(0.63, 1.0, 0.75, 0.28), 1.0)
 		draw_line(c + Vector2(-h, o), c + Vector2(h, o), Color(0.63, 1.0, 0.75, 0.28), 1.0)
-	draw_arc(c, R + 1.5, 0, TAU, 64, Color("#cfd6dc"), 3.0, true)
+	draw_arc(c, R + 1.5, 0, TAU, 64, UiKit.style.c.rim, 3.0, true)
 	var a := t * 2.2
 	for i in 10:   # sweep
 		var w := float(i) / 10.0

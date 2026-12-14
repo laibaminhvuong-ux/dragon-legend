@@ -21,3 +21,9 @@
 2. Đếm ngược tới 15/12 dưới tiêu đề (nhỏ).
 3. Một video nền riêng cho mùa lễ hội, toàn cảnh Snowpeak về đêm (vừa).
 4. Bản tiếng Việt của trang (vừa).
+
+## Cập nhật (ý tưởng 1-3 đã duyệt)
+- Video nền quay lại: không còn chữ nhiệm vụ, bảng tên hay biển hiệu; thêm cảnh cận mặt hai nhân vật đối mặt, biểu cảm, gồng sức. 13 giây, WebM 807 KB + MP4 864 KB. Công cụ quay mới: godot/tools_hero_capture.gd (chỉ dùng khi làm việc, không vào bản game).
+- Đếm ngược tới 15/12 dưới tiêu đề (ngày / giờ / phút); trong lễ hội hiện "Live now · until Jan 6"; sau lễ hội ẩn đi.
+- Bấm Download thì hiện bảng hướng dẫn cài theo hệ máy (Windows SmartScreen, Mac mở lần đầu, Android cho phép cài, Linux chmod +x), đóng bằng ✕ hoặc Esc.
+- Ảnh: C:/Users/Public/website/hero2_*.png. Đã xóa các clip thô không dùng.

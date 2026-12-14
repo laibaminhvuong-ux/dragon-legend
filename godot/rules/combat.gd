@@ -178,6 +178,13 @@ func body_reach(e: Dictionary) -> float:
 ## Where ki and beams aim at / hit a fighter: the chest (1 m up, size x higher for a giant).
 func body_center(e: Dictionary) -> Vector3:
 	return (e.pos as Vector3)+Vector3.UP*body_size(e)
+## A boss's phase thresholds below full health (health fractions, highest first) for the HUD's boss bar marks.
+func phase_marks(e: Dictionary) -> Array:
+	var out: Array = []
+	for ph: Dictionary in e.get("phases",[]):
+		if float(ph.get("at",1))<1.0:out.append(float(ph.get("at",1)))
+	out.sort();out.reverse()
+	return out
 ## A boss back at full health after a reset (the player was knocked out) starts its fight again from the first phase.
 func reset_boss_phase(e: Dictionary) -> void:
 	if e.get("phases",[]).is_empty() or str(e.key).begins_with("rift:"):return
@@ -435,7 +442,7 @@ func avatar_state() -> Dictionary:
 	return avatar_info().merged({"pos":p.pos,"yaw":p.yaw})
 func snapshot() -> Dictionary:
 	var e: Dictionary = locked()
-	var target: Variant = null if e.is_empty() else {"id":e.id,"name":e.name,"level":e.level,"health":e.health,"maxHealth":e.maxHealth,"boss":e.boss}
+	var target: Variant = null if e.is_empty() else {"id":e.id,"name":e.name,"level":e.level,"health":e.health,"maxHealth":e.maxHealth,"boss":e.boss,"phases":phase_marks(e)}
 	return {"style":p.style,"styleBusy":style_busy(),"skill":skill.duplicate(true),"kaioken":game.kaioken.snapshot(),"avatar":avatar_info(),"instinctFocus":maxf(0,p.get("uiTechniqueUntil",0)-clock),"instinctDodges":int(p.get("uiDodges",UI_DODGES)),"instinctRecharge":maxf(0,float(p.get("uiRecharge",0))-clock),"technique":technique,"techniqueName":move_def(technique).get("name"),
 		"beamCharge":minf(1,beam_time/c.beamCharge),"meleeCd":melee_cd,"blastCd":blast_cd,"beamCd":beam_cd,"target":target,"respawn":maxf(0,respawn_at-clock) if respawn_at>0 else 0}
 static func segment_distance(point: Vector3,start: Vector3,end: Vector3) -> float:
