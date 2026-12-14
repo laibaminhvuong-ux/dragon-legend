@@ -208,8 +208,15 @@ func travel_options(any: bool = false) -> Array:
 		break
 	var out: Array = []
 	var order: Array = next.duplicate()
+	var planets: Dictionary = {}
 	for z: String in state.unlocked:
 		if z not in order:
+			order.append(z)
+		if worlds.has(z):
+			planets[str(worlds[z].get("planet",""))] = true
+	# open-world towns on any planet you have reached are always listed, found on foot or not (user: "can't find Snowpeak Village")
+	for z: String in worlds:
+		if z not in order and str(worlds[z].get("kind",""))=="town" and planets.has(str(worlds[z].get("planet",""))):
 			order.append(z)
 	for z: String in order:
 		if z==here() or z==zone.id or z=="test" or not worlds.has(z):

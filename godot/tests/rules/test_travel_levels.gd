@@ -40,3 +40,15 @@ func test_king_kae_planet_portal_needs_its_level_too() -> void:
 	s.game.time += 5.0
 	s.story.update(1.0 / 60)
 	eq(s.bus.count("travel"), 1, "lands at the level")
+
+## User report 2026-12-13: Snowpeak Village (and every open-world town) was missing from the travel lists unless found
+## on foot first. Towns on a planet you have reached are always listed; towns on planets you haven't reached are not.
+func test_towns_on_reached_planets_are_listed() -> void:
+	var s := Session.new()
+	_pilot(s)
+	var zones: Array = s.story.travel_options(true).map(func(o: Dictionary) -> String: return o.zone)
+	ok("snowpeak_village" in zones, "Snowpeak Village is listed")
+	ok("amber_city" in zones and "harbor_town" in zones, "other Earth towns are listed")
+	ok("nameck_east" in zones, "towns on Nameck once Nameck is reached")
+	ok("grain_market" not in zones, "towns on a planet you haven't reached stay hidden")
+	ok(s.story.travel_to("snowpeak_village"), "the pilot flies you there")
