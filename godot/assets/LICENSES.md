@@ -17,3 +17,7 @@ Every asset here is CC0 (public domain): free for any use, no attribution requir
 | dead_tree_trunk | model | https://polyhaven.com/a/dead_tree_trunk | CC0 |
 | Universal Animation Library (Standard), Quaternius | humanoid rig, mannequin, 46 animations | https://quaternius.com/packs/universalanimationlibrary.html (mirror: github.com/J-Ponzo/gltf-universal-animation-library) | CC0 |
 | Sound effects (audio/combat/*.wav, audio/game/*.wav) | combat, UI, progression, travel sounds | Generated with ElevenLabs Sound Effects (eleven_text_to_sound_v2) on the owner's paid plan; prompts in tools/sfx_prompts.json | ElevenLabs Terms of Service: commercial use allowed on paid plans |
+| Barlow Condensed (fonts/BarlowCondensed-*.ttf), The Barlow Project Authors | UI style "Arena Edge" | https://github.com/google/fonts/tree/main/ofl/barlowcondensed | SIL OFL 1.1 (fonts/OFL-barlowcondensed.txt) |
+| Alegreya (fonts/Alegreya-Variable.ttf), Huerta Tipográfica | UI style "Sky Scroll" body | https://github.com/google/fonts/tree/main/ofl/alegreya | SIL OFL 1.1 (fonts/OFL-alegreya.txt) |
+| Kaushan Script (fonts/KaushanScript-Regular.ttf), Pablo Impallari | UI style "Sky Scroll" titles | https://github.com/google/fonts/tree/main/ofl/kaushanscript | SIL OFL 1.1 (fonts/OFL-kaushanscript.txt) |
+| Chakra Petch (fonts/ChakraPetch-*.ttf), Cadson Demak | UI style "Neon Ki" | https://github.com/google/fonts/tree/main/ofl/chakrapetch | SIL OFL 1.1 (fonts/OFL-chakrapetch.txt) |
