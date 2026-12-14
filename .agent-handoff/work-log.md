@@ -44,3 +44,4 @@
 - 2026-12-13 Claude: TASK I2 installed; auto queue empty. Reports in .agent-handoff/reports/.
 - 2026-12-13 Claude: travel lists now include all open-world towns on reached planets (Snowpeak missing bug). 527/527, installed.
 - 2026-12-13 Claude: user's PC only: 'The Dragon Legend' desktop + Start menu shortcuts now launch with '-- --xmas=on' (Winter Festival forced on for testing). Remove the Arguments to go back to the real dates. Nothing shipped.
+- 2026-12-14 Claude: user video: stuck lock-on at Snowpeak. TASK L launched (briefs/task_l_lockon.md). User's slot 0 is on xmas_4_gifts (1-3 done).
