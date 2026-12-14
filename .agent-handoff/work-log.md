@@ -26,3 +26,4 @@
 - 2026-12-13 Claude: TASK T installed (9a96ab5). Report: .agent-handoff/reports/2026-12-13-instant-transfer.md
 - 2026-12-13 Claude: installed web skills (addyosmani/web-quality-skills MIT: web-quality-audit, seo, performance, core-web-vitals, accessibility, best-practices; MengTo/skills MIT: landing-page, build-awwwards-quality-sites, gsap-scrolltrigger-storytelling, animation-on-scroll; SKILL.md files only). TASK W launched (brief briefs/task_w_website.md); no publish until the user approves.
 - 2026-12-13 Claude: TASK I launched (brief briefs/task_i_transfer_ideas.md): teammate jump, better IT fx, 3 Ki Marks, event-start notice with Go now. Website agent (TASK W) still running.
+- 2026-12-13 Claude: installed UI skills hud-system + godot-ui (GodotPrompter, MIT) and game-ui-ux (awesome-gamedev-agent-skills, Apache-2.0), SKILL.md + references only. TASK U phase 1 launched (3 UI style mockups, new files only); phase 2 after the user picks.
