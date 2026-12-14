@@ -21,4 +21,5 @@ Waiting for the user's approval:
 1. DONE: TASK U2 (3 UI styles + per-style sounds + boss-bar phase break) — running. Then: full suite, commit U2 + TASK I together, back up save, install.
 2. DONE: TASK W3 (website ideas 1-3: clean reel + close-ups, countdown, install guide) — running. Then commit; NOT published until the user says.
 3. TASK I2 DONE 2026-12-13 (uncommitted, see work-log) (Instant Transfer ideas from reports/2026-12-13-transfer-ideas.md: Ki Mark pins on world map, 0.3 s camera glide, teammate "summon" invite, Time Nexus unlock notice) — start after U2 is committed.
+4. TASK L DONE 2026-12-14 (uncommitted, see work-log): lock-on fixes. Not done: the user's exact repro steps are unknown (video frames show the explore key strip, i.e. no lock at those instants).
 Stop after this queue; new report ideas are suggestions again (not auto-built).

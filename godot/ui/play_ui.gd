@@ -178,6 +178,8 @@ func _next_scene() -> void:
 
 ## Keys handled by the UI; returns true when the step's input was used by a menu.
 func handle_input() -> bool:
+	if play.game != null and play.game.player.lockTarget != null and input.take("lock_on"):   # Tab lets go even under a card or menu
+		play.game.player.lockTarget = null
 	if cutscene.active:
 		cutscene.handle_input(input)
 		return true

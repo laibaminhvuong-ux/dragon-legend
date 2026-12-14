@@ -30,3 +30,6 @@ All feature work done and tests green (469/469), but a severe fps regression blo
 - TASK I (teammate jump, new Instant Transfer fx, Ki Marks, event-start notice): DONE (see work-log); uncommitted.
 - TASK U2 (3 UI styles selectable in Settings, per-style UI sounds, boss-bar phase break): DONE (see work-log); uncommitted, shares play_ui/main.gd with TASK I.
 - TASK I2 (Ki Mark map pins, 0.3 s transfer camera glide, Call teammates, Time Nexus notice, UI polish): DONE (see work-log); uncommitted. Suite 526/526.
+
+## 2026-12-14
+- TASK L (lock-on stuck at Snowpeak): DONE (see work-log), uncommitted. Cone lock on camera aim, auto-release (area change, dialogue, cutscene, transfer, calm trainee 6 s), Tab always releases, HUD "Tab Release" + reticle hint, town trainees camp outside the town edge.

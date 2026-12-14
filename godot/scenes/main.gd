@@ -663,6 +663,10 @@ func _dev_shot_setup() -> void:
 	if _args.has("pitch"):
 		await get_tree().create_timer(0.5).timeout
 		play.follow.pitch = float(_args.pitch)
+	if _args.has("press"):   # dev: --press=<action>[@secs][,...] taps keys after loading (e.g. pause@3,lock_on@4)
+		for k: String in str(_args.press).split(","):
+			var a := k.split("@")
+			get_tree().create_timer(float(a[1]) if a.size() > 1 else 1.0).timeout.connect(func() -> void: input.press(a[0]))
 	if _args.has("dusk"):   # dev: --dusk=1 dims the sun and sky so lights read (Winter Festival screenshots)
 		for sun: DirectionalLight3D in play.find_children("*", "DirectionalLight3D", true, false): sun.light_energy *= 0.25
 		for we: WorldEnvironment in play.find_children("*", "WorldEnvironment", true, false):

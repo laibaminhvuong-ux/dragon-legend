@@ -125,6 +125,7 @@ func intents() -> Dictionary:
 	var yaw := follow.yaw
 	it.move_x = sin(yaw) * mv.y - cos(yaw) * mv.x
 	it.move_z = cos(yaw) * mv.y + sin(yaw) * mv.x
+	it.cam_yaw = yaw   # Tab locks what the camera looks at
 	for a: String in ["jump", "dash", "flight", "melee", "ki_blast", "transform", "kaioken", "lock_on", "interact"]:
 		it[a] = input.pressed(a)
 	# Q (user request 2026-11-04): the quick dash on the ground, the rocket boost while flying
@@ -266,6 +267,7 @@ func fighter_for(speaker: String) -> Fighter:
 func face_for_scene(sc: Dictionary) -> void:
 	var p: Dictionary = game.player
 	p.vel = Vector3.ZERO
+	p.lockTarget = null   # a scene starts unlocked (the fight hand-off locks the boss again)
 	var boss := actor(str(sc.get("enemy", "")))
 	if boss.is_empty():
 		return

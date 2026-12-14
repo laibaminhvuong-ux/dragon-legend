@@ -33,6 +33,10 @@ var beam_held: bool = false
 var beam_time: float = 0
 var respawn_at: float = 0
 var last_damage: float = -100
+const LOCK_CONE := deg_to_rad(35.0)   # Tab locks inside a 70-degree cone around the camera's aim (TASK L)
+const LOCK_IDLE := 6.0   # a lock on a calm trainee with no hit dealt or taken lets go after this
+var lock_fought: float = 0
+var lock_region := ""   # the area last step
 var avatar: Dictionary = {"remaining":0.0,"readyAt":0.0,"nextStrike":0.0,"damage":0.0,"pulse":0}
 var last_kaioken := 0
 var action_sequence := 0
@@ -68,6 +72,9 @@ static func camp_in(world: RuleZone,area: String) -> Dictionary:
 	if not (world is RulePlanet):
 		return camp(world)
 	var sp: Dictionary = world.region_spawn(area)
+	for l: Dictionary in RuleTables.table("zones").get(area,{}).get("landmarks",[]):
+		if l.get("type")=="town":   # not in the town square: just outside the edge, past the arrival spot (TASK L)
+			return world.place_in(area,float(world.regions[area].zone.spawn.x)+18,float(l.z)-float(l.radius)-15)
 	return {"x":float(sp.x)+18,"z":float(sp.z)+22}
 func emit(event: String,value: Dictionary = {}) -> void:
 	RuleRuntime.emit(events,event,value)
@@ -283,6 +290,8 @@ func hit(target: Dictionary,damage: float,source: Dictionary,finisher: bool = fa
 	target.vel.z += delta.z/distance*impulse
 	hit_context.merge(RuleStyles.reaction(hit_context.style,bool(hit_context.get("finisher",finisher)),amount<damage*.5),true)
 	emit("damage",skill_packet(hit_context,"impact",{"id":target.id,"source_id":source.id,"target_id":target.id,"amount":amount,"pos":target.pos+Vector3(0,1.6,0),"blocked":amount<damage*0.5,"finisher":hit_context.get("finisher",finisher),"guard_breaker":finisher}))
+	if target==p or source==p:
+		lock_fought = clock
 	if target==p:
 		last_damage = clock
 		if p.form=="UltraEgo":
@@ -326,6 +335,17 @@ func locked() -> Dictionary:
 		if e.id==p.lockTarget and e.health>0:
 			return e
 	return {}
+## The living enemy in lock range closest to the aim (yaw) inside the cone, the nearer one on a tie; {} if none.
+func lock_candidate(yaw: float) -> Dictionary:
+	var best: Dictionary = {}
+	var best_key := Vector2(INF,INF)
+	for e: Dictionary in enemies:
+		var d: Vector3 = e.pos-p.pos
+		var off: float = absf(angle_difference(yaw,atan2(d.x,d.z)))
+		var key := Vector2(snappedf(off,0.05),p.pos.distance_to(e.pos))   # ~3 degree steps, then distance
+		if e.health>0 and key.y<c.lockRange and off<=LOCK_CONE and (key.x<best_key.x or (key.x==best_key.x and key.y<best_key.y)):
+			best = e; best_key = key
+	return best
 func target_in_front(distance: float) -> Dictionary:
 	var lock: Dictionary = locked()
 	if not lock.is_empty() and p.pos.distance_to(lock.pos)<=distance+body_reach(lock):
@@ -483,15 +503,21 @@ func update(dt: float,it: Dictionary) -> void:
 			notify("Recovered. Return to your quest when you are ready.")
 		return
 	var lock: Dictionary = locked()
-	if p.lockTarget!=null and (lock.is_empty() or p.pos.distance_to(lock.pos)>c.lockRange):
+	var region: String = game.current_region()
+	var left_area := lock_region!="" and region!=lock_region   # travel / walking into another area lets go
+	lock_region = region
+	if p.lockTarget!=null and (lock.is_empty() or p.pos.distance_to(lock.pos)>c.lockRange or left_area \
+			or (String(lock.key).begins_with("patrol_") and not lock.get("aggro",false) and clock-lock_fought>LOCK_IDLE)):
 		p.lockTarget = null
 	if it.get("lock_on",false):
 		if p.lockTarget!=null:
 			p.lockTarget = null
 		else:
-			var candidates: Array = enemies.filter(func(e: Dictionary) -> bool:return e.health>0 and p.pos.distance_to(e.pos)<c.lockRange)
-			candidates.sort_custom(func(x: Dictionary,y: Dictionary) -> bool:return p.pos.distance_to(x.pos)<p.pos.distance_to(y.pos))
-			p.lockTarget = candidates[0].id if not candidates.is_empty() else null
+			var e: Dictionary = lock_candidate(float(it.get("cam_yaw",p.yaw)))
+			p.lockTarget = e.get("id")
+			lock_fought = clock
+			if e.is_empty():
+				notify("No target in front")
 	lock = locked()
 	if not lock.is_empty():
 		p.yaw = atan2(lock.pos.x-p.pos.x,lock.pos.z-p.pos.z)

@@ -44,6 +44,8 @@ func _init(game: RuleGame,bus: Object = null) -> void:
 func game() -> RuleGame:
 	return _game.get_ref()
 func emit(event: String,payload: Dictionary) -> void:
+	if event=="dialogue":
+		player.lockTarget = null   # talking lets go of a lock
 	RuleRuntime.emit(events,event,payload)
 func say(speaker: String,text: String,kind: String,id: String = "") -> void:
 	emit("dialogue",{"speaker":speaker,"text":text,"kind":kind,"questId":id})
@@ -609,6 +611,7 @@ func _transfer_place(row: Dictionary,glide: bool = true) -> void:
 	var p: Vector3 = transfer_spot(float(row.x),float(row.z))
 	player.pos = p
 	player.vel = Vector3.ZERO
+	player.lockTarget = null
 	player.flying = false
 	player.onGround = true
 	var look := Vector2(float(row.get("lookX",row.x))-p.x,float(row.get("lookZ",row.z))-p.z)

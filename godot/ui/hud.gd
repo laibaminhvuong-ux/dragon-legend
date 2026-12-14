@@ -411,7 +411,7 @@ func _slow_update() -> void:
 
 ## Bottom keycaps: only the keys that matter now (fighting vs exploring).
 func _key_strip(fighting: bool, technique: String, flying: bool) -> void:
-	var keys: Array = [["melee", "Melee"], ["ki_blast", "Ki blast"], ["beam", technique], ["block", "Guard"], ["lock_on", "Lock on"], ["charge", "Charge"]] if fighting \
+	var keys: Array = [["melee", "Melee"], ["ki_blast", "Ki blast"], ["beam", technique], ["block", "Guard"], ["lock_on", "Release"], ["charge", "Charge"]] if fighting \
 		else [["flight", "Land" if flying else "Fly"], ["sprint", "Run" if not play.fast_mode else "Run (on)"], ["dash", "Dash"], ["interact", "Talk"], ["menu", "Menu"], ["map", "Map"]]
 	if play.story.has_method("transfer_learned") and play.story.transfer_learned():
 		keys.append(["instant_transfer", "Transfer"])
@@ -440,12 +440,23 @@ static func _grouped(n: int) -> String:
 		s = s.substr(0, s.length() - 3)
 	return ("-" if n < 0 else "") + s + out
 
+## The locked target's name and how to let go, under the reticle.
+static func lock_hint(target_name: String, key: String) -> String:
+	return "%s\n%s · release" % [target_name, key]
+
 class Reticle extends Control:
 	var on := false
 	var locked := false
+	var hint: Label
 	func _init() -> void:
 		mouse_filter = Control.MOUSE_FILTER_IGNORE
 		size = Vector2(28, 28)
+		hint = UiKit.label("")
+		hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		hint.add_theme_font_size_override("font_size", UiKit.style.size_small)
+		hint.add_theme_constant_override("outline_size", 5)
+		hint.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.85))
+		add_child(hint)
 	func refresh(p: PlaySession) -> void:
 		on = false
 		if p.game == null or float(p.game.player.health) <= 0.0 or p.is_frozen() or p.camera == null or not p.camera.is_inside_tree():
@@ -459,6 +470,11 @@ class Reticle extends Control:
 		var sp := p.camera.unproject_position(pt)
 		visible = true
 		locked = aim.get("locked", false)
+		hint.visible = locked
+		if locked:
+			hint.text = Hud.lock_hint(str(p.game.combat.locked().get("name", "")), UiKit.key_name("lock_on"))
+			hint.size = Vector2.ZERO
+			hint.position = Vector2(size.x * 0.5 - hint.get_combined_minimum_size().x * 0.5, size.y + 4)
 		position = sp - size * 0.5
 		queue_redraw()
 	func _draw() -> void:
