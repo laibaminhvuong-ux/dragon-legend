@@ -18,7 +18,7 @@ Waiting for the user's approval:
 - TASK U phase 2: DONE 2026-12-13 (see work-log). Left: no reduced-flash/motion setting exists (the low-HP vignette and boss-bar shake always play); creator/form/style pickers use the theme card look without the paper shader; scenes/play/play.gd colours are 3D world effects, left as they are.
 
 ## Queue (user 2026-12-13: "cứ tự động làm đến khi hết việc", wait for token resets and resume)
-1. TASK U2 (3 UI styles + per-style sounds + boss-bar phase break) — running. Then: full suite, commit U2 + TASK I together, back up save, install.
-2. TASK W3 (website ideas 1-3: clean reel + close-ups, countdown, install guide) — running. Then commit; NOT published until the user says.
+1. DONE: TASK U2 (3 UI styles + per-style sounds + boss-bar phase break) — running. Then: full suite, commit U2 + TASK I together, back up save, install.
+2. DONE: TASK W3 (website ideas 1-3: clean reel + close-ups, countdown, install guide) — running. Then commit; NOT published until the user says.
 3. TASK I2 DONE 2026-12-13 (uncommitted, see work-log) (Instant Transfer ideas from reports/2026-12-13-transfer-ideas.md: Ki Mark pins on world map, 0.3 s camera glide, teammate "summon" invite, Time Nexus unlock notice) — start after U2 is committed.
 Stop after this queue; new report ideas are suggestions again (not auto-built).
