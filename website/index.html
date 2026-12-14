@@ -3,17 +3,39 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>The Dragon Legend</title>
+<title>The Dragon Legend: free 3D action RPG for PC, Mac, Android and Linux</title>
 <meta name="description" content="The Dragon Legend: a free 3D action RPG. Fly across open worlds, transform, master your Ki and fight together with friends. Download for Windows, Mac, Android and Linux.">
-<meta property="og:title" content="The Dragon Legend">
+<link rel="canonical" href="https://thedragonlegend.github.io/game-for-free/">
+<meta name="theme-color" content="#0e1117">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="The Dragon Legend">
+<meta property="og:url" content="https://thedragonlegend.github.io/game-for-free/">
+<meta property="og:title" content="The Dragon Legend: a free 3D action RPG">
 <meta property="og:description" content="Fly across open worlds, transform, and fight together. Free for Windows, Mac, Android and Linux.">
-<meta property="og:image" content="media/powerup.webp">
-<link rel="icon" href="icon.png?v=3">
+<meta property="og:image" content="https://thedragonlegend.github.io/game-for-free/media/og-image.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="A fighter powering up with a golden aura in The Dragon Legend">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="icon-64.png" sizes="64x64" type="image/png">
+<link rel="icon" href="icon.png?v=3" sizes="512x512" type="image/png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+<!-- fonts are served from this site (no third-party requests); licences in fonts/ -->
+<link rel="preload" href="fonts/anton-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="media/powerup.webp" as="image" fetchpriority="high">
+<script>document.documentElement.classList.add("js")</script>
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"VideoGame","name":"The Dragon Legend","url":"https://thedragonlegend.github.io/game-for-free/",
+ "description":"A free 3D action RPG: fly across open worlds, transform, master your Ki and play the story alone or in co-op with up to 8 players.",
+ "image":"https://thedragonlegend.github.io/game-for-free/media/og-image.jpg","genre":["Action RPG","Fighting"],"gamePlatform":["Windows","macOS","Android","Linux"],
+ "applicationCategory":"Game","operatingSystem":"Windows 10, Windows 11, macOS, Android 8+, Linux","playMode":["SinglePlayer","CoOp"],"numberOfPlayers":{"@type":"QuantitativeValue","minValue":1,"maxValue":8},
+ "softwareVersion":"0.0.8","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},
+ "downloadUrl":"https://github.com/laibaminhvuong-ux/dragon-legend/releases/latest"}
+</script>
 <style>
+@font-face { font-family: Anton; font-weight: 400; font-display: swap; src: url(fonts/anton-latin.woff2) format("woff2"); }
+@font-face { font-family: Inter; font-weight: 100 900; font-display: swap; src: url(fonts/inter-latin.woff2) format("woff2"); }
 :root {
   --bg: #0e1117; --panel: #161b24; --panel2: #1d2430; --line: #2a3242;
   --text: #ece8e1; --muted: #9aa3b3; --accent: #ff5a1f; --accent2: #ffc23d; --deep: #0a0d12;
@@ -22,7 +44,7 @@
 html { scroll-behavior: smooth; }
 body { background: var(--bg); color: var(--text); font: 16px/1.6 Inter, system-ui, sans-serif; overflow-x: hidden; }
 a { color: inherit; text-decoration: none; }
-img { display: block; max-width: 100%; }
+img { display: block; max-width: 100%; height: auto; }   /* width/height attrs only reserve the ratio */
 h1, h2, h3, .display { font-family: Anton, Impact, sans-serif; font-weight: 400; letter-spacing: .02em; text-transform: uppercase; line-height: 1; }
 .wrap { width: min(1200px, 100% - 32px); margin: 0 auto; }
 .kicker { color: var(--accent); font-weight: 800; letter-spacing: .25em; text-transform: uppercase; font-size: 13px; }
@@ -39,7 +61,11 @@ nav .links a:hover { color: var(--text); }
 .btn { display: inline-flex; align-items: center; justify-content: center; gap: 10px; padding: 14px 28px; font-weight: 800; text-transform: uppercase; letter-spacing: .1em; font-size: 14px; border: 0; cursor: pointer;
   clip-path: polygon(10px 0, 100% 0, calc(100% - 10px) 100%, 0 100%); transition: transform .15s, filter .15s; }
 .btn:hover { transform: translateY(-2px); filter: brightness(1.1); }
-.btn.primary { background: var(--accent); color: #fff; }
+.btn.primary { background: #d63c0a; color: #fff; }   /* deeper than --accent so white text passes 4.5:1 */
+.btn:focus-visible, .gallery button:focus-visible, .world:focus-visible { outline: 3px solid var(--accent2); outline-offset: -5px; }
+a:focus-visible, summary:focus-visible, button:focus-visible { outline: 3px solid var(--accent2); outline-offset: 2px; }
+.skip { position: absolute; left: 12px; top: -60px; z-index: 200; background: var(--accent2); color: #111; padding: 10px 16px; font-weight: 800; }
+.skip:focus { top: 12px; }
 .btn.ghost { background: rgba(255, 255, 255, .08); color: var(--text); }
 .btn.small { padding: 10px 18px; font-size: 12px; }
 .menu-toggle { display: none; margin-left: auto; background: none; border: 0; color: var(--text); font-size: 26px; cursor: pointer; }
@@ -128,11 +154,11 @@ section { padding: 110px 0; position: relative; }
 .downloads { display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px; }
 .dl { background: var(--panel2); border: 1px solid var(--line); padding: 28px 24px; display: flex; flex-direction: column; gap: 12px; transition: border-color .2s, transform .2s; }
 .dl.mine { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent), 0 20px 50px rgba(255, 90, 31, .12); }
-.dl .tag { align-self: flex-start; background: var(--accent); color: #fff; font-size: 11px; font-weight: 800; letter-spacing: .15em; text-transform: uppercase; padding: 3px 8px; visibility: hidden; }
+.dl .tag { align-self: flex-start; background: #d63c0a; color: #fff; font-size: 11px; font-weight: 800; letter-spacing: .15em; text-transform: uppercase; padding: 3px 8px; visibility: hidden; }
 .dl.mine .tag { visibility: visible; }
 .dl h3 { font-size: 34px; }
 .dl p { color: var(--muted); font-size: 14px; flex: 1; }
-.dl .file { font-size: 12px; color: #6f7888; }
+.dl .file { font-size: 12px; color: #8b94a5; }
 .ios-note { margin-top: 22px; color: var(--muted); font-size: 14px; }
 
 .faq { display: grid; gap: 10px; max-width: 860px; }
@@ -148,12 +174,32 @@ section { padding: 110px 0; position: relative; }
 .final .wrap { position: relative; }
 .final h2 { font-size: clamp(44px, 7vw, 96px); margin-bottom: 26px; }
 
-footer { border-top: 1px solid var(--line); padding: 40px 0; color: #6f7888; font-size: 13px; }
+footer { border-top: 1px solid var(--line); padding: 40px 0; color: #8b94a5; font-size: 13px; }
 footer .wrap { display: flex; flex-wrap: wrap; gap: 14px 30px; justify-content: space-between; }
 footer a { color: var(--muted); }
 
-.reveal { opacity: 0; transform: translateY(28px); transition: opacity .8s, transform .8s; }
-.reveal.in { opacity: 1; transform: none; }
+.js .reveal { opacity: 0; transform: translateY(28px); transition: opacity .8s, transform .8s; }
+.js .reveal.in { opacity: 1; transform: none; }
+
+/* next update */
+.soon { display: inline-block; background: rgba(255,194,61,.12); border: 1px solid var(--accent2); color: var(--accent2); font-size: 12px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; padding: 4px 10px; margin-top: 14px; }
+.next { display: grid; grid-template-columns: repeat(3, 1fr); gap: 22px; }
+.next .pillar:first-child { grid-column: span 2; }
+.next .pillar:first-child img { aspect-ratio: 16/8; }
+.next .pillar h3 { font-size: 28px; }
+.event { margin-top: 56px; display: grid; grid-template-columns: 1.2fr 1fr; gap: 0; background: var(--panel2); border: 1px solid var(--line); border-top: 4px solid var(--accent2); }
+.event .pics { display: flex; flex-direction: column; background: #f4f6f9; }
+.event .pics img { width: 100%; object-fit: cover; }
+.event .pics img:first-child { flex: 1 1 0; min-height: 0; }
+.event .pics img + img { height: auto; aspect-ratio: 16/6; object-position: center 70%; background: #f4f6f9; }
+.event .body { padding: 34px 36px; }
+.event h3 { font-size: clamp(34px, 4vw, 52px); margin: 10px 0 6px; }
+.event time { color: var(--accent2); font-weight: 800; }
+.event p { color: var(--muted); margin-top: 14px; }
+.event ul { margin: 16px 0 0 18px; color: #d4cfc6; }
+.event li { margin-bottom: 6px; }
+.hero .next-line { margin-top: 10px; font-size: 14px; color: var(--muted); }
+.hero .next-line a { color: var(--accent2); text-decoration: underline; }
 
 @media (max-width: 960px) {
   nav .links { display: none; position: absolute; top: 68px; left: 0; right: 0; flex-direction: column; gap: 0; background: rgba(10,13,18,.97); padding: 8px 16px 16px; }
@@ -161,7 +207,11 @@ footer a { color: var(--muted); }
   nav .links a { padding: 12px 0; border-bottom: 1px solid var(--line); }
   nav .wrap > .btn { display: none; }
   .menu-toggle { display: block; }
-  .pillars, .worlds { grid-template-columns: 1fr; }
+  .pillars, .worlds, .next { grid-template-columns: 1fr; }
+  .next .pillar:first-child { grid-column: auto; }
+  .event { grid-template-columns: 1fr; }
+  .event .pics img:first-child { flex: none; }
+  .event .body { padding: 26px 22px; }
   .world { aspect-ratio: 16/11; }
   .split, .split.flip { grid-template-columns: 1fr; gap: 36px; }
   .split.flip .media { order: 0; }
@@ -172,17 +222,18 @@ footer a { color: var(--muted); }
   section { padding: 80px 0; }
 }
 @media (max-width: 560px) { .downloads { grid-template-columns: 1fr; } .hero .cta .btn { width: 100%; } }
-@media (prefers-reduced-motion: reduce) { .slides div.on { animation: none; } .reveal { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } .slides div { transition: none; } .slides div.on { animation: none; } .js .reveal { opacity: 1; transform: none; transition: none; } .pillar, .pillar:hover, .world img, .gallery img, .btn { transition: none; transform: none; } }
 </style>
 </head>
 <body>
+<a class="skip" href="#main">Skip to content</a>
 
 <nav id="nav">
   <div class="wrap">
-    <a class="brand" href="#top"><img src="icon.png?v=3" alt="">The Dragon Legend</a>
-    <button class="menu-toggle" aria-label="Menu" onclick="document.querySelector('nav .links').classList.toggle('open')">☰</button>
-    <div class="links">
-      <a href="#game">Game</a><a href="#worlds">Worlds</a><a href="#powers">Powers</a><a href="#coop">Co-op</a><a href="#media">Media</a><a href="#updates">Updates</a><a href="#faq">FAQ</a>
+    <a class="brand" href="#top"><img src="icon-64.png" width="34" height="34" alt="">The Dragon Legend</a>
+    <button class="menu-toggle" id="menu-toggle" aria-label="Menu" aria-expanded="false" aria-controls="nav-links">☰</button>
+    <div class="links" id="nav-links">
+      <a href="#game">Game</a><a href="#worlds">Worlds</a><a href="#powers">Powers</a><a href="#coop">Co-op</a><a href="#next">Next update</a><a href="#media">Media</a><a href="#updates">Updates</a><a href="#faq">FAQ</a>
     </div>
     <a class="btn primary small" href="#download">Download</a>
   </div>
@@ -191,12 +242,12 @@ footer a { color: var(--muted); }
 <header class="hero" id="top">
   <div class="slides" id="slides">
     <div style="background-image:url(media/powerup.webp)"></div>
-    <div style="background-image:url(media/flight.webp)"></div>
-    <div style="background-image:url(media/earth.webp)"></div>
-    <div style="background-image:url(media/station.webp)"></div>
-    <div style="background-image:url(media/amber.webp)"></div>
+    <div data-bg="media/flight.webp"></div>
+    <div data-bg="media/earth.webp"></div>
+    <div data-bg="media/station.webp"></div>
+    <div data-bg="media/amber.webp"></div>
   </div>
-  <video class="hero-video" id="hero-video" muted loop playsinline preload="auto" poster="media/flight.webp" aria-hidden="true">
+  <video class="hero-video" id="hero-video" muted loop playsinline preload="none" aria-hidden="true">
     <source src="media/hero-loop.mp4?v=2" type="video/mp4">
     <source src="media/hero-loop.webm?v=2" type="video/webm">
   </video>
@@ -209,10 +260,12 @@ footer a { color: var(--muted); }
       <button class="btn ghost" id="watch" type="button">▶ Watch the trailer</button>
     </div>
     <div class="meta" id="hero-meta">Version <b>0.0.8</b> · Windows · Mac · Android · Linux</div>
+    <p class="next-line">Coming next: a Winter Festival, the Adventurers' Guild and a Rift Patrol story. <a href="#next">See what's coming</a></p>
   </div>
   <div class="scroll-hint">Scroll</div>
 </header>
 
+<main id="main">
 <section id="game">
   <div class="wrap">
     <div class="section-head reveal">
@@ -221,9 +274,9 @@ footer a { color: var(--muted); }
       <p>Create your fighter, choose your race, and rise from a beginner on the Training Plains to a warrior who can face gods. Every planet is one open world to explore.</p>
     </div>
     <div class="pillars">
-      <article class="pillar reveal"><img src="media/flight.webp" alt="A fighter flying low over the plains" loading="lazy"><div><h3>Open worlds</h3><p>Earth is one seamless map with cities, villages, mountains and seas, and every planet is its own world. No loading screens: just fly.</p></div></article>
-      <article class="pillar reveal"><img src="media/powerup.webp" alt="A transformed fighter powering up with a golden aura" loading="lazy"><div><h3>Transformations</h3><p>Unlock form after form, from your first golden aura to the endgame paths. Each form has its own look, stance and power.</p></div></article>
-      <article class="pillar reveal"><img src="media/fight.webp" alt="Ki blasts flying in a fight" loading="lazy"><div><h3>Fast combat</h3><p>Combos, ki blasts, charged beams, dashes and guards. Lock on, power up and finish your rivals in the air or on the ground.</p></div></article>
+      <article class="pillar reveal"><img src="media/flight.webp" srcset="media/flight-800.webp 800w, media/flight.webp 1920w" sizes="(max-width: 960px) 92vw, 390px" width="1920" height="1080" alt="A fighter flying low over the plains" loading="lazy"><div><h3>Open worlds</h3><p>Earth is one seamless map with cities, villages, mountains and seas, and every planet is its own world. No loading screens: just fly.</p></div></article>
+      <article class="pillar reveal"><img src="media/powerup.webp" srcset="media/powerup-800.webp 800w, media/powerup.webp 1920w" sizes="(max-width: 960px) 92vw, 390px" width="1920" height="1080" alt="A transformed fighter powering up with a golden aura" loading="lazy"><div><h3>Transformations</h3><p>Unlock form after form, from your first golden aura to the endgame paths. Each form has its own look, stance and power.</p></div></article>
+      <article class="pillar reveal"><img src="media/fight.webp" srcset="media/fight-800.webp 800w, media/fight.webp 1920w" sizes="(max-width: 960px) 92vw, 390px" width="1920" height="1080" alt="Ki blasts flying in a fight" loading="lazy"><div><h3>Fast combat</h3><p>Combos, ki blasts, charged beams, dashes and guards. Lock on, power up and finish your rivals in the air or on the ground.</p></div></article>
     </div>
   </div>
 </section>
@@ -236,25 +289,25 @@ footer a { color: var(--muted); }
       <p>Nine planets and dozens of places, from the busy streets of Amber City to King Yemmo's hall in the Other World.</p>
     </div>
     <div class="worlds">
-      <a class="world reveal" href="#media"><img src="media/amber.webp" alt="Amber City streets" loading="lazy"><div><small>Earth</small><h3>Amber City</h3><p>Towers, domes and lamplit streets in the heart of Earth.</p></div></a>
-      <a class="world reveal" href="#media"><img src="media/station.webp" alt="King Yemmo at his desk" loading="lazy"><div><small>Other World</small><h3>Check-In Station</h3><p>Every journey beyond starts at King Yemmo's giant desk.</p></div></a>
-      <a class="world reveal" href="#media"><img src="media/kaiplanet.webp" alt="King Kae's planet in the sky" loading="lazy"><div><small>Other World</small><h3>King Kae's Planet</h3><p>Look up at the end of Serpent Road and fly to the tiny world above.</p></div></a>
-      <a class="world reveal" href="#media"><img src="media/nameck.webp?v=2" alt="A dome village on Nameck" loading="lazy"><div><small>Nameck</small><h3>Island Villages</h3><p>White dome homes on a green ocean world.</p></div></a>
-      <a class="world reveal" href="#media"><img src="media/ruins.webp?v=2" alt="Ruined city district" loading="lazy"><div><small>Future Earth</small><h3>Ruined District</h3><p>What's left of a city in a darker timeline.</p></div></a>
-      <a class="world reveal" href="#media"><img src="media/gardens.webp?v=2" alt="Temple gardens" loading="lazy"><div><small>Beeros's Planet</small><h3>Temple Gardens</h3><p>Stone shrines under a violet sky.</p></div></a>
+      <a class="world reveal" href="#media"><img src="media/amber.webp" srcset="media/amber-800.webp 800w, media/amber.webp 1920w" sizes="(max-width: 960px) 92vw, 390px" width="1920" height="1080" alt="Amber City streets" loading="lazy"><div><small>Earth</small><h3>Amber City</h3><p>Towers, domes and lamplit streets in the heart of Earth.</p></div></a>
+      <a class="world reveal" href="#media"><img src="media/station.webp" srcset="media/station-800.webp 800w, media/station.webp 1920w" sizes="(max-width: 960px) 92vw, 390px" width="1920" height="1080" alt="King Yemmo at his desk" loading="lazy"><div><small>Other World</small><h3>Check-In Station</h3><p>Every journey beyond starts at King Yemmo's giant desk.</p></div></a>
+      <a class="world reveal" href="#media"><img src="media/kaiplanet.webp" srcset="media/kaiplanet-800.webp 800w, media/kaiplanet.webp 1920w" sizes="(max-width: 960px) 92vw, 390px" width="1920" height="1080" alt="King Kae's planet in the sky" loading="lazy"><div><small>Other World</small><h3>King Kae's Planet</h3><p>Look up at the end of Serpent Road and fly to the tiny world above.</p></div></a>
+      <a class="world reveal" href="#media"><img src="media/nameck.webp?v=2" srcset="media/nameck-800.webp 800w, media/nameck.webp?v=2 1920w" sizes="(max-width: 960px) 92vw, 390px" width="1920" height="1080" alt="A dome village on Nameck" loading="lazy"><div><small>Nameck</small><h3>Island Villages</h3><p>White dome homes on a green ocean world.</p></div></a>
+      <a class="world reveal" href="#media"><img src="media/ruins.webp?v=2" srcset="media/ruins-800.webp 800w, media/ruins.webp?v=2 1920w" sizes="(max-width: 960px) 92vw, 390px" width="1920" height="1080" alt="Ruined city district" loading="lazy"><div><small>Future Earth</small><h3>Ruined District</h3><p>What's left of a city in a darker timeline.</p></div></a>
+      <a class="world reveal" href="#media"><img src="media/gardens.webp?v=2" srcset="media/gardens-800.webp 800w, media/gardens.webp?v=2 1920w" sizes="(max-width: 960px) 92vw, 390px" width="1920" height="1080" alt="Temple gardens" loading="lazy"><div><small>Beeros's Planet</small><h3>Temple Gardens</h3><p>Stone shrines under a violet sky.</p></div></a>
     </div>
   </div>
 </section>
 
 <section id="powers">
   <div class="wrap split">
-    <div class="media reveal"><img src="media/powerup.webp" alt="Powering up"></div>
+    <div class="media reveal"><img src="media/powerup.webp" srcset="media/powerup-800.webp 800w, media/powerup.webp 1920w" sizes="(max-width: 960px) 92vw, 600px" width="1920" height="1080" loading="lazy" alt="Powering up"></div>
     <div class="reveal">
       <div class="kicker">Powers</div>
       <h2 class="display" style="font-size:clamp(40px,5vw,68px);margin:10px 0 14px">Break your limits</h2>
       <p style="color:var(--muted)">Your Ki fuels everything. Charge it anywhere, even in mid-air, and spend it on blasts, beams and transformations.</p>
       <ul class="list">
-        <li><div class="num">01</div><div><b>Six races, many forms</b><span>Saiyar, Half-Saiyar, Human, Namekian, Frost Demon and Majin, each with its own path of transformations.</span></div></li>
+        <li><div class="num">01</div><div><b>Six races, many forms</b><span>Saiyar, Half-Saiyar, Human, Nameckian, Frost Fiend and Majinn, each with its own path of transformations.</span></div></li>
         <li><div class="num">02</div><div><b>Choose your endgame</b><span>At the top, pick a path: unleash a beast, master instinct that dodges every attack, or grow stronger with every hit.</span></div></li>
         <li><div class="num">03</div><div><b>Techniques to learn</b><span>Beams, teleports, healing, solar flares and more, earned from masters across the worlds.</span></div></li>
       </ul>
@@ -265,7 +318,7 @@ footer a { color: var(--muted); }
 
 <section id="coop" class="slant">
   <div class="wrap split flip">
-    <div class="media reveal"><img src="media/map.webp" alt="The world map"></div>
+    <div class="media reveal"><img src="media/map.webp" srcset="media/map-800.webp 800w, media/map.webp 1920w" sizes="(max-width: 960px) 92vw, 600px" width="1920" height="1080" loading="lazy" alt="The world map"></div>
     <div class="reveal">
       <div class="kicker">Co-op</div>
       <h2 class="display" style="font-size:clamp(40px,5vw,68px);margin:10px 0 14px">Fight together</h2>
@@ -279,22 +332,60 @@ footer a { color: var(--muted); }
   </div>
 </section>
 
+<section id="next">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <div class="kicker">Coming in the next update</div>
+      <h2>What's next</h2>
+      <p>This is what we're finishing now. It isn't in the current download (version 0.0.8) yet. When the update is ready, the game offers it on the title screen.</p>
+      <span class="soon">Not released yet</span>
+    </div>
+    <div class="next">
+      <article class="pillar reveal"><img src="media/next-guild.webp" srcset="media/next-guild-800.webp 800w, media/next-guild.webp 1280w" sizes="(max-width: 960px) 92vw, 800px" width="1280" height="720" alt="A fighter at the entrance of the Adventurers' Guild hall" loading="lazy"><div><h3>Adventurers' Guild and Event Map</h3><p>A guild hall opens on a corner of Amber City's main plaza. Inside, Guildmaster Hesper Kade keeps a map table with every event on it: dates, where it starts and what it pays. Press Go for a waypoint, or Travel to head there if you've unlocked the area.</p></div></article>
+      <article class="pillar reveal"><img src="media/next-events.webp" srcset="media/next-events-800.webp 800w, media/next-events.webp 1280w" sizes="(max-width: 960px) 92vw, 390px" width="1280" height="720" alt="The Events panel on the title screen listing the Winter Festival and Rift Patrol" loading="lazy"><div><h3>Events on the title screen</h3><p>A new Events button on the title screen shows what's on and what's coming, with dates, rewards and how to get there, before you load a fighter.</p></div></article>
+      <article class="pillar reveal"><img src="media/next-rift.webp" srcset="media/next-rift-800.webp 800w, media/next-rift.webp 1280w" sizes="(max-width: 960px) 92vw, 390px" width="1280" height="720" alt="Rift Patrol results screen with a Continue story button" loading="lazy"><div><h3>Rift Patrol: The Unwound Hours</h3><p>The 15 Rift Patrol missions become one story told in chapters. Archivist Tem guides you and old rivals come back. After each clear, Continue story starts the next chapter from wherever you are.</p></div></article>
+      <article class="pillar reveal"><img src="media/next-scene-handoff.webp" srcset="media/next-scene-handoff-800.webp 800w, media/next-scene-handoff.webp 1280w" sizes="(max-width: 960px) 92vw, 390px" width="1280" height="720" alt="A story scene on the tournament ring just before a boss fight" loading="lazy"><div><h3>66 story scenes</h3><p>Short scenes play at the big moments: chapter openings, turning points and boss fights. Fighters talk, power up and clash, then the camera hands the fight to you. Skip one, skip them all, or turn them off in the settings.</p></div></article>
+      <article class="pillar reveal"><img src="media/next-transfer.webp" srcset="media/next-transfer-800.webp 800w, media/next-transfer.webp 1280w" sizes="(max-width: 960px) 92vw, 390px" width="1280" height="720" alt="The Instant Transfer list with the next objective at the top" loading="lazy"><div><h3>Instant Transfer</h3><p>Finish the quest on Planet Yardran to learn it. Then press I: your next objective sits at the top, followed by your favourites, places you've unlocked and spots nearby. Pick one and you're there.</p></div></article>
+    </div>
+
+    <article class="event reveal" id="winter">
+      <div class="pics">
+        <img src="media/next-winter.webp" srcset="media/next-winter-800.webp 800w, media/next-winter.webp 1280w" sizes="(max-width: 960px) 100vw, 640px" width="1280" height="720" alt="Snowpeak Village with a festival tree, lamps and a snowman" loading="lazy">
+        <img src="media/next-outfits.webp" srcset="media/next-outfits-800.webp 800w, media/next-outfits.webp 1280w" sizes="(max-width: 960px) 100vw, 640px" width="1280" height="720" alt="The five winter outfits: Festive Gi, Cozy Sweater, Winter Cloak, Gift-Ribbon Vest and Snowflake Robe" loading="lazy">
+      </div>
+      <div class="body">
+        <div class="kicker">Event · in the next update</div>
+        <h3>Winter Festival</h3>
+        <time datetime="2026-12-15">December 15</time> to <time datetime="2027-01-06">January 6</time>
+        <p>A storm has scattered Grandpa Yule's gifts across Earth and blown out the lights in Snowpeak Village. Help the village get its festival back, then stop the Rime King on the north ridge.</p>
+        <ul>
+          <li>Deliver gifts, dress the big tree, find a lost fawn and hunt down 25 presents.</li>
+          <li>Five winter outfits to earn: Festive Gi, Cozy Sweater, Winter Cloak, Gift-Ribbon Vest and Snowflake Robe.</li>
+          <li>A rare prize from the Rime King, who changes form twice during the fight.</li>
+          <li>Snow, lights and festival trees in Snowpeak, Amber City, West Capital and Harbor Town.</li>
+        </ul>
+        <p>The festival needs the next update. Once you have it, the event shows up on the Event Map and the title screen.</p>
+      </div>
+    </article>
+  </div>
+</section>
+
 <section id="media">
   <div class="wrap">
     <div class="section-head reveal"><div class="kicker">Media</div><h2>Trailer &amp; screenshots</h2><p>All captured in the game.</p></div>
     <div class="trailer reveal"><video controls preload="none" playsinline poster="media/trailer-poster.webp"><source src="media/trailer.mp4?v=4" type="video/mp4"><source src="media/trailer.webm?v=4" type="video/webm"></video></div>
     <div class="gallery reveal" id="gallery">
-      <button><img src="media/powerup.webp" alt="Powering up" loading="lazy"></button>
-      <button><img src="media/amber.webp" alt="Amber City" loading="lazy"></button>
-      <button><img src="media/fight.webp" alt="Fighting" loading="lazy"></button>
-      <button><img src="media/kaiplanet.webp" alt="King Kae's planet" loading="lazy"></button>
-      <button><img src="media/nameck.webp?v=2" alt="Nameck village" loading="lazy"></button>
-      <button><img src="media/earth.webp" alt="Earth from above" loading="lazy"></button>
-      <button><img src="media/station.webp" alt="Check-In Station" loading="lazy"></button>
-      <button><img src="media/ruins.webp?v=2" alt="Ruined District" loading="lazy"></button>
-      <button><img src="media/gardens.webp?v=2" alt="Temple Gardens" loading="lazy"></button>
-      <button><img src="media/flight.webp" alt="Flying" loading="lazy"></button>
-      <button><img src="media/map.webp" alt="World map" loading="lazy"></button>
+      <button><img src="media/powerup.webp" srcset="media/powerup-800.webp 800w, media/powerup.webp 1920w" sizes="(max-width: 960px) 100vw, 600px" width="1920" height="1080" alt="Powering up" loading="lazy"></button>
+      <button><img src="media/amber.webp" srcset="media/amber-800.webp 800w, media/amber.webp 1920w" sizes="(max-width: 960px) 50vw, 300px" width="1920" height="1080" alt="Amber City" loading="lazy"></button>
+      <button><img src="media/fight.webp" srcset="media/fight-800.webp 800w, media/fight.webp 1920w" sizes="(max-width: 960px) 50vw, 300px" width="1920" height="1080" alt="Fighting" loading="lazy"></button>
+      <button><img src="media/kaiplanet.webp" srcset="media/kaiplanet-800.webp 800w, media/kaiplanet.webp 1920w" sizes="(max-width: 960px) 50vw, 300px" width="1920" height="1080" alt="King Kae's planet" loading="lazy"></button>
+      <button><img src="media/nameck.webp?v=2" srcset="media/nameck-800.webp 800w, media/nameck.webp?v=2 1920w" sizes="(max-width: 960px) 50vw, 300px" width="1920" height="1080" alt="Nameck village" loading="lazy"></button>
+      <button><img src="media/earth.webp" srcset="media/earth-800.webp 800w, media/earth.webp 1920w" sizes="(max-width: 960px) 100vw, 600px" width="1920" height="1080" alt="Earth from above" loading="lazy"></button>
+      <button><img src="media/station.webp" srcset="media/station-800.webp 800w, media/station.webp 1920w" sizes="(max-width: 960px) 50vw, 300px" width="1920" height="1080" alt="Check-In Station" loading="lazy"></button>
+      <button><img src="media/ruins.webp?v=2" srcset="media/ruins-800.webp 800w, media/ruins.webp?v=2 1920w" sizes="(max-width: 960px) 50vw, 300px" width="1920" height="1080" alt="Ruined District" loading="lazy"></button>
+      <button><img src="media/gardens.webp?v=2" srcset="media/gardens-800.webp 800w, media/gardens.webp?v=2 1920w" sizes="(max-width: 960px) 50vw, 300px" width="1920" height="1080" alt="Temple Gardens" loading="lazy"></button>
+      <button><img src="media/flight.webp" srcset="media/flight-800.webp 800w, media/flight.webp 1920w" sizes="(max-width: 960px) 50vw, 300px" width="1920" height="1080" alt="Flying" loading="lazy"></button>
+      <button><img src="media/map.webp" srcset="media/map-800.webp 800w, media/map.webp 1920w" sizes="(max-width: 960px) 50vw, 300px" width="1920" height="1080" alt="World map" loading="lazy"></button>
     </div>
   </div>
 </section>
@@ -306,10 +397,10 @@ footer a { color: var(--muted); }
       <header><h3>0.0.8 · A bigger cast, living worlds and a solid map</h3><time datetime="2026-11-14">November 14, 2026</time></header>
       <div class="trailer"><video controls preload="none" playsinline poster="media/update-0-0-8-poster.jpg"><source src="media/update-0-0-8.mp4?v=1" type="video/mp4"></video></div>
       <ul>
-        <li><b>A bigger cast:</b> new bodies and looks for dozens of fighters: free skin, hair and outfit colours, new hair styles, dresses, animal and creature bodies, Kais, angels and Frieza-force soldiers, plus two new fused fighters, Gogeto and Vegitto.</li>
+        <li><b>A bigger cast:</b> new bodies and looks for dozens of fighters: free skin, hair and outfit colours, new hair styles, dresses, animal and creature bodies, Kais, angels and Frigor Force soldiers, plus two new fused fighters, Gogeto and Vegitto.</li>
         <li><b>Boss transformations:</b> 18 bosses now power up as you hurt them, each with its own forms and announcements: Frigor's four forms, Cel's four stages, Gokan Black going Super Saiyar and then Rosé, Brolo all the way to Legendary, and Giant and Great Ape bosses with giant reach. There is also a new optional fight, "The Fusion Trial".</li>
-        <li><b>7 new forms for your fighter:</b> Super Saiyar Rosé, Wrathful, Wrathful Super Saiyar, Super Saiyar Blue Evolved and the first three Frost forms, each with its own way to unlock it.</li>
-        <li><b>New landmarks everywhere:</b> more than 60 new places, from Kame House, Gohin's hut, Pilav's palace, the Tournament hall, Capsule Corp HQ and Ginger's tower to King Yemmo's Check-In Station, Serpent Road, King Kae's planet and the Beerus temple, plus new alien planets.</li>
+        <li><b>7 new forms for your fighter:</b> Super Saiyar Rosé, Wrathful, Wrathful Super Saiyar, Super Saiyar Blue Evolved and the first three Frost Fiend forms, each with its own way to unlock it.</li>
+        <li><b>New landmarks everywhere:</b> more than 60 new places, from Kama House, Gohin's hut, Pilav's palace, the Tournament hall, Kapsule Corp HQ and Ginger's tower to King Yemmo's Check-In Station, Serpent Road, King Kae's planet and the Beeros temple, plus new alien planets.</li>
         <li><b>Real skies and weather:</b> stars, nebulae, planets in the sky, cloud layers, rain, snow and dust storms, and a sky colour for every world.</li>
         <li><b>Wind:</b> grass, trees, hair, capes and sashes move with the wind, and hair follows your motion.</li>
         <li><b>Solid, climbable buildings:</b> every building is solid by its real shape. Rings, stages, plinths and stairs can be walked up (the Tournament ring and Cel's ring have stairs); tall ones can be jumped or flown onto.</li>
@@ -343,7 +434,7 @@ footer a { color: var(--muted); }
     <article class="update reveal">
       <header><h3>0.0.6 · Faces, combos and polish</h3><time datetime="2026-11-04">November 4, 2026</time></header>
       <ul>
-        <li><b>Faces:</b> real noses, ears and brow ridges, different for every race: flat noses and heavy brows for Namekians, cheek ridges for Frost Demons, ear holes for Majins.</li>
+        <li><b>Faces:</b> real noses, ears and brow ridges, different for every race: flat noses and heavy brows for Nameckians, cheek ridges for Frost Fiends, ear holes for Majinns.</li>
         <li><b>Outfits fit every body:</b> belts, wristbands, shoulder pads and collars now follow each fighter's shape.</li>
         <li><b>More famous physiques:</b> 30 more legends have their own build, and female fighters have their own body shape.</li>
         <li><b>Combo moves:</b> every hit in a combo has its own move: jab, cross, hook, uppercut, palm strike, knee, spin kick and axe kick, with a heavier finisher.</li>
@@ -356,9 +447,9 @@ footer a { color: var(--muted); }
     <article class="update reveal">
       <header><h3>0.0.5 · New bodies, new techniques</h3><time datetime="2026-11-04">November 4, 2026</time></header>
       <ul>
-        <li><b>Real body shapes:</b> Saiyans, Half-Saiyans, Humans, Namekians, Frost Demons and Majins each have their own build, and body types change the shape, not just the size.</li>
+        <li><b>Real body shapes:</b> Saiyars, Half-Saiyars, Humans, Nameckians, Frost Fiends and Majinns each have their own build, and body types change the shape, not just the size.</li>
         <li><b>Famous fighters:</b> the legends you meet have their own physiques, from towering brutes to tiny masters.</li>
-        <li><b>Race details:</b> Namekians get pointed ears; Frost Demons get armoured shoulder domes and a chest plate.</li>
+        <li><b>Race details:</b> Nameckians get pointed ears; Frost Fiends get armoured shoulder domes and a chest plate.</li>
         <li><b>Every technique looks different:</b> waves, beams, discs, spirals, giant spheres, claw flurries, shields and more, in your own Ki colour.</li>
         <li><b>Every technique sounds different:</b> 258 new combat sounds for gathering, firing and impact.</li>
         <li><b>Technique poses:</b> cup your hands for the wave, raise both arms for the giant sphere, two fingers to the forehead for the spiral beam, then a real release.</li>
@@ -375,7 +466,7 @@ footer a { color: var(--muted); }
         <li><b>Movement:</b> tap Shift to switch between walking and running or slow and fast flight. Jump while running and charge in mid-air.</li>
         <li><b>Transformations:</b> a form picker (T); transforming costs Ki once and forms no longer drain it.</li>
         <li><b>Progression:</b> travelling to the next map needs that area's level, so train up with patrols and side quests between story chapters.</li>
-        <li><b>Ultra Instinct:</b> dodges 20 attacks automatically, then needs 30 seconds to recover.</li>
+        <li><b>Ultra Intuition:</b> dodges 20 attacks automatically, then needs 30 seconds to recover.</li>
         <li><b>Quests:</b> click a quest for a direction arrow; group fights now bring at least 10 enemies.</li>
         <li><b>Co-op (beta):</b> private rooms for up to 8 players with a six-digit code.</li>
         <li><b>And more:</b> 10 save slots, new animations and combat sounds, many fixes.</li>
@@ -407,6 +498,8 @@ footer a { color: var(--muted); }
       <details class="reveal"><summary>Do I have to download every update?</summary><div>No. After you install it once, the game checks for updates on the title screen and installs them itself.</div></details>
       <details class="reveal"><summary>How do I play with a friend in another country?</summary><div>The six-digit code finds rooms on the same Wi-Fi. Across the Internet, the easiest way is the free app <b>Tailscale</b>: both of you install it, you create the room, and your friend types your Tailscale address (<code>ws://100.x.x.x:8910</code>) in Host address, plus the code. Router port forwarding (TCP 8910) also works. When Windows asks, allow the game on the network.</div></details>
       <details class="reveal"><summary>Where are my saves? Can I move my fighter?</summary><div>Saves stay on your device, with 10 fighter slots. Use <b>Save codes</b> on the title screen to copy a fighter to another device.</div></details>
+      <details class="reveal"><summary>When is the next update?</summary><div>There's no date yet. Everything under <a href="#next" style="color:var(--accent2);text-decoration:underline">What's next</a> is still being finished and isn't in version 0.0.8. When it's out, the game shows it on the title screen and installs it for you.</div></details>
+      <details class="reveal"><summary>Does the game or this site collect my data?</summary><div>No. There are no accounts, ads, analytics or cookies, and this site loads nothing from other companies. The game only asks GitHub about updates after you say yes, and your saves stay on your device.</div></details>
       <details class="reveal"><summary>Is it on iPhone or iPad?</summary><div>Not yet. iPhone games can only be installed through the App Store.</div></details>
     </div>
   </div>
@@ -419,16 +512,17 @@ footer a { color: var(--muted); }
     <a class="btn primary" id="final-dl" href="#download">Download free</a>
   </div>
 </section>
+</main>
 
 <footer>
   <div class="wrap">
-    <span>© 2026 The Dragon Legend · A free fan-made game inspired by Dragon Ball. Not affiliated with or endorsed by its creators or owners.</span>
+    <span>© 2026 The Dragon Legend · A free, unofficial fan-made game. Not affiliated with or endorsed by any company or rights holder. No ads, no tracking, no cookies.</span>
     <span><a href="https://github.com/laibaminhvuong-ux/dragon-legend">Source on GitHub</a> · <a href="https://github.com/laibaminhvuong-ux/dragon-legend/releases">All releases</a></span>
   </div>
 </footer>
 
-<div class="lightbox" id="lightbox"><img alt=""></div>
-<div class="player" id="player" role="dialog" aria-label="Trailer"><button class="close" id="player-close" aria-label="Close">✕</button><video id="player-video" controls playsinline preload="none" poster="media/trailer-poster.webp"><source src="media/trailer.mp4?v=4" type="video/mp4"><source src="media/trailer.webm?v=4" type="video/webm"></video></div>
+<div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="Screenshot"><button class="close" id="lightbox-close" aria-label="Close" style="position:absolute;top:18px;right:22px;background:none;border:0;color:var(--text);font-size:30px;cursor:pointer">✕</button><img alt=""></div>
+<div class="player" id="player" role="dialog" aria-modal="true" aria-label="Trailer"><button class="close" id="player-close" aria-label="Close">✕</button><video id="player-video" controls playsinline preload="none"><source src="media/trailer.mp4?v=4" type="video/mp4"><source src="media/trailer.webm?v=4" type="video/webm"></video></div>
 
 <script>
 // Downloads always point at the newest release: its file names never change.
@@ -460,7 +554,8 @@ if (FILES[mine]) {
 // hero: a silent gameplay loop over the slideshow (kept as the fallback: reduced motion, data saver, no autoplay)
 const hv = document.getElementById("hero-video");
 const saveData = navigator.connection && navigator.connection.saveData;
-if (!matchMedia("(prefers-reduced-motion: reduce)").matches && !saveData) {
+const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+if (!calm && !saveData && matchMedia("(min-width: 700px)").matches) {   // phones keep the slideshow and skip the 1.4 MB loop
   hv.addEventListener("playing", () => hv.classList.add("on"), { once: true });   // only shown once it really plays
   hv.play().catch(() => {});
 }
@@ -480,12 +575,15 @@ document.querySelectorAll("video:not(#hero-video)").forEach((v) => {
   const last = v.querySelector("source:last-of-type");
   if (last) last.addEventListener("error", () => trailerFallback(v));
 });
+let lastFocus = null;
 document.getElementById("watch").addEventListener("click", () => {
+  lastFocus = document.activeElement;
   player.classList.add("on");
+  document.getElementById("player-close").focus();
   pv.currentTime = 0;
   pv.play().catch((e) => { if (e.name !== "AbortError" && e.name !== "NotAllowedError") trailerFallback(pv); });
 });
-const closePlayer = () => { pv.pause(); player.classList.remove("on"); };
+const closePlayer = () => { if (!player.classList.contains("on")) return; pv.pause(); player.classList.remove("on"); if (lastFocus) lastFocus.focus(); };
 document.getElementById("player-close").addEventListener("click", closePlayer);
 player.addEventListener("click", (e) => { if (e.target === player) closePlayer(); });
 addEventListener("keydown", (e) => { if (e.key === "Escape") closePlayer(); });
@@ -494,22 +592,32 @@ addEventListener("keydown", (e) => { if (e.key === "Escape") closePlayer(); });
 const slides = [...document.querySelectorAll("#slides div")];
 let s = 0;
 slides[0].classList.add("on");
-setInterval(() => { slides[s].classList.remove("on"); s = (s + 1) % slides.length; slides[s].classList.add("on"); }, 6000);
+// the other slides load after the page, so they don't compete with the first paint
+addEventListener("load", () => slides.forEach((d) => { if (d.dataset.bg) d.style.backgroundImage = "url(" + d.dataset.bg + ")"; }));
+if (!calm) setInterval(() => { slides[s].classList.remove("on"); s = (s + 1) % slides.length; slides[s].classList.add("on"); }, 6000);
 
 // nav background once you scroll
 const nav = document.getElementById("nav");
 addEventListener("scroll", () => nav.classList.toggle("solid", scrollY > 40), { passive: true });
-document.querySelectorAll("nav .links a").forEach((a) => a.addEventListener("click", () => document.querySelector("nav .links").classList.remove("open")));
+const links = document.getElementById("nav-links"), toggle = document.getElementById("menu-toggle");
+toggle.addEventListener("click", () => toggle.setAttribute("aria-expanded", links.classList.toggle("open")));
+links.querySelectorAll("a").forEach((a) => a.addEventListener("click", () => { links.classList.remove("open"); toggle.setAttribute("aria-expanded", "false"); }));
 
 // reveal on scroll
 const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); } }), { threshold: 0.12 });
 document.querySelectorAll(".reveal").forEach((el) => io.observe(el));
 
 // screenshot lightbox
-const lb = document.getElementById("lightbox");
-document.querySelectorAll("#gallery button").forEach((b) => b.addEventListener("click", () => { lb.querySelector("img").src = b.querySelector("img").src; lb.classList.add("on"); }));
-lb.addEventListener("click", () => lb.classList.remove("on"));
-addEventListener("keydown", (e) => { if (e.key === "Escape") lb.classList.remove("on"); });
+const lb = document.getElementById("lightbox"), lbImg = lb.querySelector("img");
+let lbFrom = null;
+document.querySelectorAll("#gallery button").forEach((b) => b.addEventListener("click", () => {
+  const img = b.querySelector("img");
+  lbImg.src = img.src; lbImg.alt = img.alt;   // src is the full-size file; srcset only picks the thumbnail
+  lbFrom = b; lb.classList.add("on"); document.getElementById("lightbox-close").focus();
+}));
+const closeLb = () => { if (!lb.classList.contains("on")) return; lb.classList.remove("on"); if (lbFrom) lbFrom.focus(); };
+lb.addEventListener("click", closeLb);
+addEventListener("keydown", (e) => { if (e.key === "Escape") closeLb(); });
 </script>
 </body>
 </html>

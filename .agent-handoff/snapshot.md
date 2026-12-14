@@ -24,3 +24,4 @@ All feature work done and tests green (469/469), but a severe fps regression blo
 
 - TASK G (guild hall + Event Map): DONE (see work-log); suite 494/494 at its run.
 - TASK T (Instant Transfer on I, learned from the Yardrat quest; title-screen Events button + panel): DONE (see work-log); uncommitted.
+- TASK W (website audit + "What's next" section): DONE locally, see work-log and reports/2026-12-13-website-audit.md; not committed, not published (needs the user's go-ahead, then tools/publish_site.sh).
