@@ -85,6 +85,16 @@ a:focus-visible, summary:focus-visible, button:focus-visible { outline: 3px soli
 .hero-bg, .hero-video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 38% 50%; }   /* keeps the festival tree in view on phones */
 .hero-video { opacity: 0; transition: opacity 1.2s; }
 .hero-video.on { opacity: 1; }
+/* install steps, shown after a download starts */
+.guide { position: fixed; z-index: 110; right: 20px; bottom: 20px; width: min(420px, calc(100% - 40px)); max-height: calc(100vh - 100px); overflow: auto; background: var(--panel); border: 1px solid var(--line); border-top: 4px solid var(--accent); padding: 22px 24px 18px; box-shadow: 0 30px 80px rgba(0,0,0,.55); animation: rise .4s ease-out; }
+.guide h2 { font-size: 26px; padding-right: 30px; }
+.guide ol { margin: 14px 0 0 20px; color: #d4cfc6; font-size: 15px; }
+.guide li { margin-bottom: 9px; }
+.guide b { color: var(--text); }
+.guide code { background: var(--deep); padding: 1px 6px; color: var(--accent2); font-size: 13px; word-break: break-all; }
+.guide-note { margin-top: 10px; color: var(--muted); font-size: 13px; }
+.guide-note a { color: var(--accent2); text-decoration: underline; }
+.guide .close { position: absolute; top: 12px; right: 12px; width: 36px; height: 36px; background: none; border: 0; color: var(--text); font-size: 20px; cursor: pointer; }
 .trailer { margin-bottom: 26px; background: #000; box-shadow: 0 30px 80px rgba(0,0,0,.45); }
 .trailer video { display: block; width: 100%; aspect-ratio: 16/9; }
 .player { position: fixed; inset: 0; z-index: 120; background: rgba(5,7,10,.95); display: none; align-items: center; justify-content: center; padding: 24px; }
@@ -101,7 +111,11 @@ a:focus-visible, summary:focus-visible, button:focus-visible { outline: 3px soli
 .play { flex: none; display: grid; place-items: center; width: clamp(56px, 6vw, 84px); aspect-ratio: 1; border-radius: 50%; border: 2px solid rgba(255,255,255,.7); background: rgba(255,255,255,.12); backdrop-filter: blur(6px); color: #fff; cursor: pointer; transition: background .2s, transform .2s; }
 .play:hover { background: rgba(255,255,255,.25); transform: scale(1.06); }
 .play svg { width: 42%; fill: currentColor; margin-left: 8%; }
-.btn.big { margin-top: 34px; padding: 20px 56px; font-size: 17px; letter-spacing: .14em; box-shadow: 0 10px 40px rgba(214,60,10,.45); }
+.countdown { min-height: 44px; margin-top: 22px; display: flex; gap: 10px; justify-content: center; align-items: center; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; font-size: 14px; color: #ece8e1; text-shadow: 0 2px 10px rgba(0,0,0,.7); }   /* height reserved: no layout shift when it fills in */
+.countdown b { display: inline-flex; align-items: baseline; gap: 5px; padding: 6px 12px; background: rgba(10,13,18,.55); border: 1px solid rgba(255,194,61,.35); backdrop-filter: blur(4px); }
+.countdown b span { font: 400 24px/1 Anton, sans-serif; letter-spacing: .02em; color: var(--accent2); }
+.countdown .live { padding: 8px 14px; background: rgba(214,60,10,.85); border: 0; color: #fff; }
+.btn.big { margin-top: 22px; padding: 20px 56px; font-size: 17px; letter-spacing: .14em; box-shadow: 0 10px 40px rgba(214,60,10,.45); }
 .platforms { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px 26px; margin-top: 28px; list-style: none; }
 .platforms a { display: flex; align-items: center; gap: 8px; color: #d9d4cb; font-size: 14px; font-weight: 600; padding: 6px 2px; transition: color .2s; }
 .platforms a:hover, .platforms a.mine { color: #fff; }
@@ -197,7 +211,7 @@ footer a { color: var(--muted); }
 .js .reveal:nth-child(2) { transition-delay: .08s; } .js .reveal:nth-child(3) { transition-delay: .16s; } .js .reveal:nth-child(4) { transition-delay: .24s; } .js .reveal:nth-child(5) { transition-delay: .32s; }
 .pillar:hover, .dl:hover { box-shadow: 0 18px 50px rgba(255,90,31,.16), 0 0 0 1px rgba(255,194,61,.25); }
 .hero-in > * { animation: rise .9s cubic-bezier(.2,.7,.2,1) backwards; }
-.hero-in > :nth-child(2) { animation-delay: .12s; } .hero-in > :nth-child(3) { animation-delay: .24s; } .hero-in > :nth-child(4) { animation-delay: .36s; } .hero-in > :nth-child(5) { animation-delay: .48s; }
+.hero-in > :nth-child(2) { animation-delay: .12s; } .hero-in > :nth-child(3) { animation-delay: .24s; } .hero-in > :nth-child(4) { animation-delay: .36s; } .hero-in > :nth-child(5) { animation-delay: .48s; } .hero-in > :nth-child(6), .hero-in > :nth-child(7) { animation-delay: .6s; }
 @keyframes rise { from { opacity: 0; transform: translateY(22px) scale(.97); filter: blur(8px); } to { opacity: 1; transform: none; filter: none; } }
 .hero-bg, .hero-video { animation: drift 24s ease-in-out infinite alternate; }
 @keyframes drift { from { transform: scale(1); } to { transform: scale(1.08) translateY(-1.5%); } }
@@ -240,7 +254,7 @@ footer a { color: var(--muted); }
   section { padding: 80px 0; }
 }
 @media (max-width: 560px) { .downloads { grid-template-columns: 1fr; } .brand { font-size: 16px; white-space: nowrap; gap: 8px; } .brand img { width: 28px; height: 28px; } .bar-right { gap: 4px; } .bar-right .btn { padding: 8px 14px; font-size: 11px; } .headline { flex-direction: column; } .hero h1 .sep { display: none; } .hero h1 .ln { display: block; } .btn.big { padding: 18px 34px; } }
-@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } .js .reveal { opacity: 1; transform: none; transition: none; } .pillar, .pillar:hover, .world img, .gallery img, .btn { transition: none; transform: none; } .hero-in > *, .hero-bg, .hero-video, .btn.big, .play { animation: none; transition: none; } .js .reveal { transition-delay: 0s; } }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } .js .reveal { opacity: 1; transform: none; transition: none; } .pillar, .pillar:hover, .world img, .gallery img, .btn { transition: none; transform: none; } .hero-in > *, .hero-bg, .hero-video, .btn.big, .play, .guide { animation: none; transition: none; } .js .reveal { transition-delay: 0s; } }
 </style>
 </head>
 <body>
@@ -274,6 +288,7 @@ footer a { color: var(--muted); }
       <button class="play" id="watch" type="button" aria-label="Watch the trailer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg></button>
     </div>
     <p class="sub">Free 3D action RPG</p>
+    <p class="countdown" id="countdown"></p><p class="sr-only" id="countdown-sr" aria-live="polite"></p>
     <a class="btn primary big" id="hero-dl" href="#download">Download free</a>
     <ul class="platforms" aria-label="Available for">
       <li><a href="#download" data-p="windows"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5.2 10.4 4v7.3H3zm8.4-1.4L21 2.5v8.8h-9.6zM3 12.7h7.4V20L3 18.8zm8.4 0H21v8.8l-9.6-1.3z"/></svg>Windows</a></li>
@@ -544,6 +559,13 @@ footer a { color: var(--muted); }
 <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="Screenshot"><button class="close" id="lightbox-close" aria-label="Close" style="position:absolute;top:18px;right:22px;background:none;border:0;color:var(--text);font-size:30px;cursor:pointer">✕</button><img alt=""></div>
 <div class="player" id="player" role="dialog" aria-modal="true" aria-label="Trailer"><button class="close" id="player-close" aria-label="Close">✕</button><video id="player-video" controls playsinline preload="none"><source src="media/trailer.mp4?v=4" type="video/mp4"><source src="media/trailer.webm?v=4" type="video/webm"></video></div>
 
+<aside class="guide" id="guide" role="dialog" aria-modal="false" aria-labelledby="guide-title" tabindex="-1" hidden>
+  <button class="close" id="guide-close" type="button" aria-label="Close the install steps">✕</button>
+  <h2 id="guide-title">Installing on <span></span></h2>
+  <ol></ol>
+  <p class="guide-note">Stuck? The <a href="#faq">FAQ</a> covers the usual problems.</p>
+</aside>
+
 <script>
 // Downloads always point at the newest release: its file names never change.
 const BASE = "https://github.com/laibaminhvuong-ux/dragon-legend/releases/latest/download/";
@@ -579,6 +601,23 @@ if (now < FEST[1]) {
   document.getElementById("hero-title").innerHTML = '<span class="ln">Winter Festival</span><span class="sep"> · </span><span class="ln">' + (now < FEST[0] ? "Dec 15" : "until Jan 6") + "</span>";
   document.getElementById("hero-h1").insertAdjacentHTML("afterbegin", '<span class="sr-only">The Dragon Legend: </span>');
 }
+// countdown under the headline: minutes are enough (no ticking seconds); screen readers hear it only when the day changes
+const cd = document.getElementById("countdown"), cdSr = document.getElementById("countdown-sr");
+let cdDay = null;
+function countdown() {
+  const t = new Date(), ms = FEST[0] - t;
+  let say;
+  if (t >= FEST[1]) { cd.textContent = ""; say = ""; }
+  else if (ms <= 0) { cd.innerHTML = '<b class="live">Live now · until Jan 6</b>'; say = "The Winter Festival is live until January 6."; }
+  else {
+    const d = Math.floor(ms / 864e5), h = Math.floor(ms / 36e5) % 24, m = Math.floor(ms / 6e4) % 60;
+    cd.innerHTML = "<span class=\"sr-only\">Starts in </span><b><span>" + d + "</span> d</b> <b><span>" + h + "</span> h</b> <b><span>" + String(m).padStart(2, "0") + "</span> min</b>";
+    say = "The Winter Festival starts in " + (d ? d + (d === 1 ? " day." : " days.") : "less than a day.");
+  }
+  if (say !== cdDay) { cdSr.textContent = cdDay === null ? "" : say; cdDay = say; }   // nothing read out on page load
+  if (t < FEST[1]) setTimeout(countdown, 60000 - (t % 60000) + 50);
+}
+countdown();
 
 // hero reel: desktop only, never with reduced motion or data saver; it waits for the page to finish loading
 const hv = document.getElementById("hero-video");
@@ -614,6 +653,42 @@ if (!calm && matchMedia("(min-width: 700px)").matches) {
   new IntersectionObserver(([e]) => toggle(seen = e.isIntersecting)).observe(cv);
   document.addEventListener("visibilitychange", () => toggle(seen));
 }
+
+// install steps for the file that was just downloaded (true to the release files: unsigned Inno Setup installer,
+// non-notarized Mac zip, sideloaded APK, bare Linux executable)
+const STEPS = {
+  windows: ["Open <b>Dragon-Legend-Setup.exe</b> from your downloads.",
+    "If Windows says <b>Windows protected your PC</b>, click <b>More info</b>, then <b>Run anyway</b>. The installer isn't code-signed yet, so SmartScreen doesn't recognise it.",
+    "Click through the installer. It doesn't need admin rights: it installs for your account only, in <code>%LOCALAPPDATA%\\Programs\\The Dragon Legend</code>, and adds Start menu and desktop shortcuts.",
+    "Leave <b>Play The Dragon Legend</b> ticked on the last page to start playing. From then on the game updates itself."],
+  mac: ["Open <b>Dragon-Legend-mac.zip</b> in Downloads. macOS unzips it for you.",
+    "Drag <b>The Dragon Legend</b> into your Applications folder.",
+    "The first time, <b>right-click</b> (or Control-click) the game, choose <b>Open</b>, then <b>Open</b> again. Apple hasn't notarized the game, so a plain double-click gets blocked.",
+    "On macOS 15 or newer there may be no Open button. Try to open the game once, then go to <b>System Settings → Privacy &amp; Security</b> and click <b>Open Anyway</b>."],
+  android: ["Tap <b>Dragon-Legend-android.apk</b> in your notifications or in Downloads.",
+    "If Android asks, let your browser <b>install unknown apps</b>, then go back.",
+    "Tap <b>Install</b>. If Play Protect warns you about an unknown developer, tap <b>More details → Install anyway</b>.",
+    "You need Android 8 or newer on a 64-bit phone with Vulkan."],
+  linux: ["Open a terminal in the folder where you saved the file.",
+    "Make it runnable: <code>chmod +x Dragon-Legend-linux.x86_64</code>. A file manager works too: <b>Properties → Permissions → Allow executing as program</b>.",
+    "Start it with <code>./Dragon-Legend-linux.x86_64</code>. It's a single program file, not an AppImage, so there's nothing else to install.",
+    "You need 64-bit Linux with working Vulkan drivers."],
+};
+const guide = document.getElementById("guide");
+let guideFrom = null;
+document.addEventListener("click", (e) => {
+  const a = e.target.closest && e.target.closest("a[href^='" + BASE + "']");
+  if (!a) return;
+  const p = Object.keys(FILES).find((k) => a.href.endsWith(FILES[k][1]));
+  if (!p) return;   // the browser goes on downloading; the panel only explains what to do next
+  guide.querySelector("h2 span").textContent = FILES[p][0];
+  guide.querySelector("ol").innerHTML = STEPS[p].map((t) => "<li>" + t + "</li>").join("");
+  guideFrom = a; guide.hidden = false; guide.focus();
+});
+const closeGuide = () => { if (guide.hidden) return; guide.hidden = true; if (guideFrom) guideFrom.focus(); };
+document.getElementById("guide-close").addEventListener("click", closeGuide);
+guide.querySelector(".guide-note a").addEventListener("click", () => { guide.hidden = true; });
+addEventListener("keydown", (e) => { if (e.key === "Escape") closeGuide(); });
 
 // trailer player
 const player = document.getElementById("player"), pv = document.getElementById("player-video");
