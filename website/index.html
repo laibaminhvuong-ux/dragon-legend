@@ -23,7 +23,6 @@
 <!-- fonts are served from this site (no third-party requests); licences in fonts/ -->
 <link rel="preload" href="fonts/anton-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="media/powerup.webp" as="image" fetchpriority="high">
 <script>document.documentElement.classList.add("js")</script>
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"VideoGame","name":"The Dragon Legend","url":"https://thedragonlegend.github.io/game-for-free/",
@@ -49,14 +48,20 @@ h1, h2, h3, .display { font-family: Anton, Impact, sans-serif; font-weight: 400;
 .wrap { width: min(1200px, 100% - 32px); margin: 0 auto; }
 .kicker { color: var(--accent); font-weight: 800; letter-spacing: .25em; text-transform: uppercase; font-size: 13px; }
 
-/* nav */
-nav { position: fixed; inset: 0 0 auto 0; z-index: 50; transition: background .3s; }
+/* top bar: logo left, GitHub + download + menu right; the section links live in the menu */
+nav { position: fixed; inset: 0 0 auto 0; z-index: 50; transition: background .3s; background: linear-gradient(180deg, rgba(10,13,18,.7), transparent); }
 nav.solid { background: rgba(10, 13, 18, .92); backdrop-filter: blur(8px); border-bottom: 1px solid var(--line); }
-nav .wrap { display: flex; align-items: center; gap: 28px; height: 68px; }
+nav .wrap { display: flex; align-items: center; gap: 18px; height: 60px; position: relative; }
 .brand { display: flex; align-items: center; gap: 10px; font-family: Anton, sans-serif; font-size: 20px; letter-spacing: .04em; }
 .brand img { width: 34px; height: 34px; border-radius: 8px; }
-nav .links { display: flex; gap: 22px; margin-left: auto; font-weight: 600; font-size: 14px; text-transform: uppercase; letter-spacing: .08em; }
-nav .links a { color: var(--muted); transition: color .2s; }
+.bar-right { margin-left: auto; display: flex; align-items: center; gap: 14px; }
+.social { display: grid; place-items: center; width: 40px; height: 40px; color: var(--muted); transition: color .2s; }
+.social:hover { color: var(--text); }
+.social svg { width: 22px; height: 22px; fill: currentColor; }
+nav .links { display: none; position: absolute; top: 60px; right: 24px; min-width: 240px; flex-direction: column; background: rgba(10,13,18,.97); border: 1px solid var(--line); padding: 8px 20px 12px; font-weight: 600; font-size: 14px; text-transform: uppercase; letter-spacing: .08em; }
+nav .links.open { display: flex; }
+nav .links a { color: var(--muted); padding: 11px 0; border-bottom: 1px solid var(--line); transition: color .2s; }
+nav .links a:last-child { border-bottom: 0; }
 nav .links a:hover { color: var(--text); }
 .btn { display: inline-flex; align-items: center; justify-content: center; gap: 10px; padding: 14px 28px; font-weight: 800; text-transform: uppercase; letter-spacing: .1em; font-size: 14px; border: 0; cursor: pointer;
   clip-path: polygon(10px 0, 100% 0, calc(100% - 10px) 100%, 0 100%); transition: transform .15s, filter .15s; }
@@ -68,15 +73,17 @@ a:focus-visible, summary:focus-visible, button:focus-visible { outline: 3px soli
 .skip:focus { top: 12px; }
 .btn.ghost { background: rgba(255, 255, 255, .08); color: var(--text); }
 .btn.small { padding: 10px 18px; font-size: 12px; }
-.menu-toggle { display: none; margin-left: auto; background: none; border: 0; color: var(--text); font-size: 26px; cursor: pointer; }
+.menu-toggle { display: flex; flex-direction: column; justify-content: center; gap: 5px; width: 44px; height: 44px; padding: 0 10px; background: none; border: 0; cursor: pointer; }
+.menu-toggle span { display: block; height: 2px; background: var(--text); transition: transform .2s, opacity .2s; }
+.menu-toggle[aria-expanded="true"] span:nth-child(1) { transform: translateY(7px) rotate(45deg); }
+.menu-toggle[aria-expanded="true"] span:nth-child(2) { opacity: 0; }
+.menu-toggle[aria-expanded="true"] span:nth-child(3) { transform: translateY(-7px) rotate(-45deg); }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 
-/* hero */
-.hero { position: relative; height: 100vh; min-height: 640px; overflow: hidden; display: flex; align-items: flex-end; }
-.slides, .slides div { position: absolute; inset: 0; }
-.slides div { background-size: cover; background-position: center; opacity: 0; transform: scale(1.08); transition: opacity 1.6s ease; }
-.slides div.on { opacity: 1; animation: kenburns 9s linear forwards; }
-@keyframes kenburns { from { transform: scale(1.08) translate(0, 0); } to { transform: scale(1.18) translate(-2%, -1.5%); } }
-.hero-video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity 1.2s; }
+/* hero: full-bleed reel, one headline, one button */
+.hero { position: relative; height: 100vh; height: 100svh; min-height: 600px; overflow: hidden; display: grid; place-items: center; text-align: center; }
+.hero-bg, .hero-video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 38% 50%; }   /* keeps the festival tree in view on phones */
+.hero-video { opacity: 0; transition: opacity 1.2s; }
 .hero-video.on { opacity: 1; }
 .trailer { margin-bottom: 26px; background: #000; box-shadow: 0 30px 80px rgba(0,0,0,.45); }
 .trailer video { display: block; width: 100%; aspect-ratio: 16/9; }
@@ -86,15 +93,21 @@ a:focus-visible, summary:focus-visible, button:focus-visible { outline: 3px soli
 .video-note { margin-top: 12px; color: var(--muted); font-size: 14px; text-align: center; }
 .video-note a { color: var(--accent2); text-decoration: underline; }
 .player .close { position: absolute; top: 18px; right: 22px; background: none; border: 0; color: var(--text); font-size: 30px; cursor: pointer; }
-.hero::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(10,13,18,.55) 0%, rgba(10,13,18,.1) 35%, rgba(10,13,18,.75) 72%, var(--bg) 100%), linear-gradient(90deg, rgba(10,13,18,.75), transparent 60%); }
-.hero .wrap { position: relative; z-index: 2; padding-bottom: 12vh; }
-.hero h1 { font-size: clamp(56px, 10vw, 150px); text-shadow: 0 6px 40px rgba(0,0,0,.5); }
-.hero h1 span { display: block; color: var(--accent); }
-.hero p.lead { max-width: 560px; font-size: clamp(17px, 2vw, 21px); color: #d9d4cb; margin: 18px 0 30px; }
-.hero .cta { display: flex; gap: 14px; flex-wrap: wrap; align-items: center; }
-.hero .meta { margin-top: 18px; color: var(--muted); font-size: 14px; }
-.hero .meta b { color: var(--accent2); }
-.scroll-hint { position: absolute; z-index: 2; left: 50%; bottom: 22px; transform: translateX(-50%); color: var(--muted); font-size: 12px; letter-spacing: .3em; text-transform: uppercase; }
+.hero::after { content: ""; position: absolute; inset: 0; z-index: 1; background: radial-gradient(ellipse at center, rgba(10,13,18,.35), rgba(10,13,18,.75) 75%), linear-gradient(180deg, rgba(10,13,18,.3) 60%, var(--bg) 100%); }
+.hero-in { position: relative; z-index: 2; padding: 90px 20px 60px; display: flex; flex-direction: column; align-items: center; }
+.headline { display: flex; align-items: center; justify-content: center; gap: clamp(14px, 2vw, 28px); }
+.hero h1 { font-size: clamp(44px, 8.4vw, 132px); line-height: .95; text-transform: uppercase; text-shadow: 0 6px 40px rgba(0,0,0,.6); }
+.hero .sub { margin-top: 14px; font-weight: 800; letter-spacing: .32em; text-transform: uppercase; font-size: clamp(13px, 1.5vw, 18px); color: #ece8e1; text-shadow: 0 2px 12px rgba(0,0,0,.7); }
+.play { flex: none; display: grid; place-items: center; width: clamp(56px, 6vw, 84px); aspect-ratio: 1; border-radius: 50%; border: 2px solid rgba(255,255,255,.7); background: rgba(255,255,255,.12); backdrop-filter: blur(6px); color: #fff; cursor: pointer; transition: background .2s, transform .2s; }
+.play:hover { background: rgba(255,255,255,.25); transform: scale(1.06); }
+.play svg { width: 42%; fill: currentColor; margin-left: 8%; }
+.btn.big { margin-top: 34px; padding: 20px 56px; font-size: 17px; letter-spacing: .14em; box-shadow: 0 10px 40px rgba(214,60,10,.45); }
+.platforms { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px 26px; margin-top: 28px; list-style: none; }
+.platforms a { display: flex; align-items: center; gap: 8px; color: #d9d4cb; font-size: 14px; font-weight: 600; padding: 6px 2px; transition: color .2s; }
+.platforms a:hover, .platforms a.mine { color: #fff; }
+.platforms svg { width: 22px; height: 22px; fill: currentColor; }
+.hero .meta { margin-top: 18px; color: #b9b2a7; font-size: 14px; }
+.hero .meta a { color: var(--accent2); text-decoration: underline; }
 
 /* sections */
 section { padding: 110px 0; position: relative; }
@@ -180,6 +193,17 @@ footer a { color: var(--muted); }
 
 .js .reveal { opacity: 0; transform: translateY(28px); transition: opacity .8s, transform .8s; }
 .js .reveal.in { opacity: 1; transform: none; }
+/* motion: cards in a row arrive one after another; everything below is switched off for reduced motion */
+.js .reveal:nth-child(2) { transition-delay: .08s; } .js .reveal:nth-child(3) { transition-delay: .16s; } .js .reveal:nth-child(4) { transition-delay: .24s; } .js .reveal:nth-child(5) { transition-delay: .32s; }
+.pillar:hover, .dl:hover { box-shadow: 0 18px 50px rgba(255,90,31,.16), 0 0 0 1px rgba(255,194,61,.25); }
+.hero-in > * { animation: rise .9s cubic-bezier(.2,.7,.2,1) backwards; }
+.hero-in > :nth-child(2) { animation-delay: .12s; } .hero-in > :nth-child(3) { animation-delay: .24s; } .hero-in > :nth-child(4) { animation-delay: .36s; } .hero-in > :nth-child(5) { animation-delay: .48s; }
+@keyframes rise { from { opacity: 0; transform: translateY(22px) scale(.97); filter: blur(8px); } to { opacity: 1; transform: none; filter: none; } }
+.hero-bg, .hero-video { animation: drift 24s ease-in-out infinite alternate; }
+@keyframes drift { from { transform: scale(1); } to { transform: scale(1.08) translateY(-1.5%); } }
+.btn.big { animation: rise .9s .24s cubic-bezier(.2,.7,.2,1) backwards, ki 2.8s 1.4s ease-in-out infinite; }
+@keyframes ki { 50% { box-shadow: 0 10px 40px rgba(214,60,10,.45), 0 0 0 6px rgba(255,194,61,.18), 0 0 60px rgba(255,140,40,.55); } }
+.embers { position: absolute; inset: 0; z-index: 1; width: 100%; height: 100%; pointer-events: none; }
 
 /* next update */
 .soon { display: inline-block; background: rgba(255,194,61,.12); border: 1px solid var(--accent2); color: var(--accent2); font-size: 12px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; padding: 4px 10px; margin-top: 14px; }
@@ -198,15 +222,9 @@ footer a { color: var(--muted); }
 .event p { color: var(--muted); margin-top: 14px; }
 .event ul { margin: 16px 0 0 18px; color: #d4cfc6; }
 .event li { margin-bottom: 6px; }
-.hero .next-line { margin-top: 10px; font-size: 14px; color: var(--muted); }
-.hero .next-line a { color: var(--accent2); text-decoration: underline; }
 
 @media (max-width: 960px) {
-  nav .links { display: none; position: absolute; top: 68px; left: 0; right: 0; flex-direction: column; gap: 0; background: rgba(10,13,18,.97); padding: 8px 16px 16px; }
-  nav .links.open { display: flex; }
-  nav .links a { padding: 12px 0; border-bottom: 1px solid var(--line); }
-  nav .wrap > .btn { display: none; }
-  .menu-toggle { display: block; }
+  nav .links { left: 0; right: 0; }
   .pillars, .worlds, .next { grid-template-columns: 1fr; }
   .next .pillar:first-child { grid-column: auto; }
   .event { grid-template-columns: 1fr; }
@@ -221,8 +239,8 @@ footer a { color: var(--muted); }
   .update ul { columns: 1; }
   section { padding: 80px 0; }
 }
-@media (max-width: 560px) { .downloads { grid-template-columns: 1fr; } .hero .cta .btn { width: 100%; } }
-@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } .slides div { transition: none; } .slides div.on { animation: none; } .js .reveal { opacity: 1; transform: none; transition: none; } .pillar, .pillar:hover, .world img, .gallery img, .btn { transition: none; transform: none; } }
+@media (max-width: 560px) { .downloads { grid-template-columns: 1fr; } .brand { font-size: 16px; white-space: nowrap; gap: 8px; } .brand img { width: 28px; height: 28px; } .bar-right { gap: 4px; } .bar-right .btn { padding: 8px 14px; font-size: 11px; } .headline { flex-direction: column; } .hero h1 .sep { display: none; } .hero h1 .ln { display: block; } .btn.big { padding: 18px 34px; } }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } .js .reveal { opacity: 1; transform: none; transition: none; } .pillar, .pillar:hover, .world img, .gallery img, .btn { transition: none; transform: none; } .hero-in > *, .hero-bg, .hero-video, .btn.big, .play { animation: none; transition: none; } .js .reveal { transition-delay: 0s; } }
 </style>
 </head>
 <body>
@@ -231,38 +249,40 @@ footer a { color: var(--muted); }
 <nav id="nav">
   <div class="wrap">
     <a class="brand" href="#top"><img src="icon-64.png" width="34" height="34" alt="">The Dragon Legend</a>
-    <button class="menu-toggle" id="menu-toggle" aria-label="Menu" aria-expanded="false" aria-controls="nav-links">☰</button>
-    <div class="links" id="nav-links">
-      <a href="#game">Game</a><a href="#worlds">Worlds</a><a href="#powers">Powers</a><a href="#coop">Co-op</a><a href="#next">Next update</a><a href="#media">Media</a><a href="#updates">Updates</a><a href="#faq">FAQ</a>
+    <div class="bar-right">
+      <a class="social" href="https://github.com/laibaminhvuong-ux/dragon-legend" aria-label="Source code on GitHub"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 0 0-3.2 19.5c.5.1.7-.2.7-.5v-1.7c-2.8.6-3.4-1.3-3.4-1.3-.4-1.2-1.1-1.5-1.1-1.5-.9-.6.1-.6.1-.6 1 .1 1.5 1 1.5 1 .9 1.5 2.3 1.1 2.9.8.1-.6.3-1.1.6-1.3-2.2-.3-4.6-1.1-4.6-5a3.9 3.9 0 0 1 1-2.7c-.1-.3-.5-1.3.1-2.7 0 0 .8-.3 2.7 1a9.4 9.4 0 0 1 5 0c1.9-1.3 2.7-1 2.7-1 .6 1.4.2 2.4.1 2.7a3.9 3.9 0 0 1 1 2.7c0 3.9-2.4 4.7-4.6 5 .4.3.7.9.7 1.9V21c0 .3.2.6.7.5A10 10 0 0 0 12 2z"/></svg></a>
+      <a class="btn primary small" href="#download">Download</a>
+      <button class="menu-toggle" id="menu-toggle" aria-label="Menu" aria-expanded="false" aria-controls="nav-links"><span></span><span></span><span></span></button>
     </div>
-    <a class="btn primary small" href="#download">Download</a>
+    <div class="links" id="nav-links">
+      <a href="#game">Game</a><a href="#worlds">Worlds</a><a href="#powers">Powers</a><a href="#coop">Co-op</a><a href="#next">Next update</a><a href="#media">Media</a><a href="#updates">Updates</a><a href="#download">Download</a><a href="#faq">FAQ</a>
+    </div>
   </div>
 </nav>
 
 <header class="hero" id="top">
-  <div class="slides" id="slides">
-    <div style="background-image:url(media/powerup.webp)"></div>
-    <div data-bg="media/flight.webp"></div>
-    <div data-bg="media/earth.webp"></div>
-    <div data-bg="media/station.webp"></div>
-    <div data-bg="media/amber.webp"></div>
-  </div>
-  <video class="hero-video" id="hero-video" muted loop playsinline preload="none" aria-hidden="true">
-    <source src="media/hero-loop.mp4?v=2" type="video/mp4">
-    <source src="media/hero-loop.webm?v=2" type="video/webm">
+  <!-- poster first (it is the LCP and the whole hero on phones); the reel fades in over it on desktop -->
+  <img class="hero-bg" src="media/hero-poster.webp" srcset="media/hero-poster-800.webp 800w, media/hero-poster.webp 1280w" sizes="100vw" width="1280" height="720" alt="" fetchpriority="high">
+  <video class="hero-video" id="hero-video" muted loop playsinline preload="none" aria-hidden="true" poster="media/hero-poster.webp">
+    <source src="media/hero-reel.webm?v=1" type="video/webm">
+    <source src="media/hero-reel.mp4?v=1" type="video/mp4">
   </video>
-  <div class="wrap">
-    <div class="kicker">Free 3D action RPG</div>
-    <h1>The Dragon<span>Legend</span></h1>
-    <p class="lead">Fly across whole planets, unlock legendary transformations, master your Ki, and take on the story alone or with up to seven friends.</p>
-    <div class="cta">
-      <a class="btn primary" id="hero-dl" href="#download">Download free</a>
-      <button class="btn ghost" id="watch" type="button">▶ Watch the trailer</button>
+  <canvas class="embers" id="embers" aria-hidden="true"></canvas>
+  <div class="hero-in">
+    <div class="headline">
+      <h1 id="hero-h1"><span id="hero-title">The Dragon Legend</span></h1>
+      <button class="play" id="watch" type="button" aria-label="Watch the trailer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg></button>
     </div>
-    <div class="meta" id="hero-meta">Version <b>0.0.8</b> · Windows · Mac · Android · Linux</div>
-    <p class="next-line">Coming next: a Winter Festival, the Adventurers' Guild and a Rift Patrol story. <a href="#next">See what's coming</a></p>
+    <p class="sub">Free 3D action RPG</p>
+    <a class="btn primary big" id="hero-dl" href="#download">Download free</a>
+    <ul class="platforms" aria-label="Available for">
+      <li><a href="#download" data-p="windows"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5.2 10.4 4v7.3H3zm8.4-1.4L21 2.5v8.8h-9.6zM3 12.7h7.4V20L3 18.8zm8.4 0H21v8.8l-9.6-1.3z"/></svg>Windows</a></li>
+      <li><a href="#download" data-p="mac"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15.6 2.5c.1 1.2-.4 2.3-1.1 3.1-.8.8-1.8 1.3-2.8 1.2-.1-1.1.4-2.3 1.1-3 .7-.8 1.9-1.3 2.8-1.3zM19.5 17c-.5 1.1-.8 1.6-1.4 2.6-.9 1.4-2.2 3-3.7 3-1.4 0-1.7-.9-3.6-.9s-2.3.9-3.6.9c-1.6 0-2.7-1.5-3.6-2.9-2.5-3.9-2.8-8.4-1.2-10.8 1.1-1.7 2.8-2.7 4.5-2.7s2.7.9 4.1.9c1.3 0 2.1-.9 4.1-.9 1.5 0 3.1.8 4.2 2.2-3.7 2-3.1 7.3.2 8.6z"/></svg>macOS</a></li>
+      <li><a href="#download" data-p="android"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7.2 4.1 5.9 2.3l.8-.5 1.3 1.9A8 8 0 0 1 12 2.8c1.4 0 2.8.3 4 .9l1.3-1.9.8.5-1.3 1.8A7 7 0 0 1 20 9.5H4a7 7 0 0 1 3.2-5.4zM8.5 7.2a.9.9 0 1 0 0-1.8.9.9 0 0 0 0 1.8zm7 0a.9.9 0 1 0 0-1.8.9.9 0 0 0 0 1.8zM4 11h16v7a2 2 0 0 1-2 2h-1v2.2a1.3 1.3 0 0 1-2.6 0V20h-2.8v2.2a1.3 1.3 0 0 1-2.6 0V20H8a2 2 0 0 1-2-2z"/></svg>Android</a></li>
+      <li><a href="#download" data-p="linux"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1.8c-2.6 0-4 2.1-4 4.8 0 1.6-.6 2.7-1.6 4.2-1.2 1.8-2.4 3.9-2.4 6.2 0 .6.1 1.2.3 1.7l-1.4.9c-.6.4-.4 1.3.3 1.4l3.5.6c.5.1 1-.1 1.2-.5a8 8 0 0 0 8.2 0c.2.4.7.6 1.2.5l3.5-.6c.7-.1.9-1 .3-1.4l-1.4-.9c.2-.5.3-1.1.3-1.7 0-2.3-1.2-4.4-2.4-6.2-1-1.5-1.6-2.6-1.6-4.2 0-2.7-1.4-4.8-4-4.8zm-1.6 4a.9.9 0 1 1 0 1.8.9.9 0 0 1 0-1.8zm3.2 0a.9.9 0 1 1 0 1.8.9.9 0 0 1 0-1.8zM12 8.6l1.8 1-1.8 1.1-1.8-1.1zm0 3.4c2 0 3.4 2 3.4 4.8S14 21 12 21s-3.4-1.4-3.4-4.2S10 12 12 12z"/></svg>Linux</a></li>
+    </ul>
+    <p class="meta" id="hero-meta">Version 0.0.8. The Winter Festival comes with the next update. <a href="#next">What's next</a></p>
   </div>
-  <div class="scroll-hint">Scroll</div>
 </header>
 
 <main id="main">
@@ -538,6 +558,7 @@ function detect() {
   return null;
 }
 const mine = detect();
+document.querySelectorAll(".platforms a").forEach((a) => { a.href = BASE + FILES[a.dataset.p][1]; });
 document.querySelectorAll(".dl").forEach((card) => {
   const p = card.dataset.p;
   card.querySelector("a").href = BASE + FILES[p][1];
@@ -546,19 +567,54 @@ document.querySelectorAll(".dl").forEach((card) => {
 if (FILES[mine]) {
   const [name, file] = FILES[mine];
   for (const id of ["hero-dl", "final-dl"]) { const b = document.getElementById(id); b.textContent = "Download for " + name; b.href = BASE + file; }
+  document.querySelector('.platforms a[data-p="' + mine + '"]').classList.add("mine");
   document.getElementById("dl-detected").textContent = "We picked " + name + " for you. The game updates itself after you install it.";
 } else if (mine === "ios") {
-  document.getElementById("hero-meta").innerHTML = "Available on <b>Windows · Mac · Android · Linux</b>. Not on iPhone or iPad.";
+  document.getElementById("hero-meta").textContent = "Not available on iPhone or iPad yet.";
 }
 
-// hero: a silent gameplay loop over the slideshow (kept as the fallback: reduced motion, data saver, no autoplay)
+// hero headline follows the Winter Festival dates (local time), then falls back to the game's name
+const FEST = [new Date(2026, 11, 15), new Date(2027, 0, 7)], now = new Date();   // Dec 15 - Jan 6, as in events.json
+if (now < FEST[1]) {
+  document.getElementById("hero-title").innerHTML = '<span class="ln">Winter Festival</span><span class="sep"> · </span><span class="ln">' + (now < FEST[0] ? "Dec 15" : "until Jan 6") + "</span>";
+  document.getElementById("hero-h1").insertAdjacentHTML("afterbegin", '<span class="sr-only">The Dragon Legend: </span>');
+}
+
+// hero reel: desktop only, never with reduced motion or data saver; it waits for the page to finish loading
 const hv = document.getElementById("hero-video");
 const saveData = navigator.connection && navigator.connection.saveData;
 const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
-if (!calm && !saveData && matchMedia("(min-width: 700px)").matches) {   // phones keep the slideshow and skip the 1.4 MB loop
+if (!calm && !saveData && matchMedia("(min-width: 700px)").matches) {   // phones keep the poster
   hv.addEventListener("playing", () => hv.classList.add("on"), { once: true });   // only shown once it really plays
-  hv.play().catch(() => {});
+  const go = () => { hv.preload = "auto"; hv.play().catch(() => {}); };
+  if (document.readyState === "complete") go(); else addEventListener("load", go, { once: true });
 }
+// embers: a few sparks drifting up through the hero; desktop only, stops when the hero is off-screen or the tab is hidden
+const cv = document.getElementById("embers");
+if (!calm && matchMedia("(min-width: 700px)").matches) {
+  const cx = cv.getContext("2d"), dots = [];
+  let w = 0, h = 0, run = false, raf = 0;
+  const size = () => { w = cv.width = cv.offsetWidth; h = cv.height = cv.offsetHeight; };
+  const spawn = (d = {}) => Object.assign(d, { x: Math.random() * w, y: h + Math.random() * h * 0.6, r: 0.6 + Math.random() * 1.8, v: 0.25 + Math.random() * 0.7, s: Math.random() * 6, a: 0.25 + Math.random() * 0.55 });
+  const tick = () => {
+    cx.clearRect(0, 0, w, h);
+    for (const d of dots) {
+      d.y -= d.v; d.s += 0.02; d.x += Math.sin(d.s) * 0.35;
+      if (d.y < -10) spawn(d);
+      cx.globalAlpha = d.a * Math.min(1, d.y / (h * 0.35));
+      cx.fillStyle = d.r > 1.6 ? "#ffc23d" : "#ff7a2f";
+      cx.beginPath(); cx.arc(d.x, d.y, d.r, 0, 6.283); cx.fill();
+    }
+    raf = run ? requestAnimationFrame(tick) : 0;
+  };
+  const toggle = (on) => { run = on && !document.hidden; if (run && !raf) raf = requestAnimationFrame(tick); };
+  size(); for (let i = 0; i < 46; i++) { const d = spawn(); d.y = Math.random() * h; dots.push(d); }
+  addEventListener("resize", size, { passive: true });
+  let seen = true;
+  new IntersectionObserver(([e]) => toggle(seen = e.isIntersecting)).observe(cv);
+  document.addEventListener("visibilitychange", () => toggle(seen));
+}
+
 // trailer player
 const player = document.getElementById("player"), pv = document.getElementById("player-video");
 // if a browser can't play the trailer, say so and offer the file instead of showing a dead player
@@ -588,20 +644,14 @@ document.getElementById("player-close").addEventListener("click", closePlayer);
 player.addEventListener("click", (e) => { if (e.target === player) closePlayer(); });
 addEventListener("keydown", (e) => { if (e.key === "Escape") closePlayer(); });
 
-// hero slideshow
-const slides = [...document.querySelectorAll("#slides div")];
-let s = 0;
-slides[0].classList.add("on");
-// the other slides load after the page, so they don't compete with the first paint
-addEventListener("load", () => slides.forEach((d) => { if (d.dataset.bg) d.style.backgroundImage = "url(" + d.dataset.bg + ")"; }));
-if (!calm) setInterval(() => { slides[s].classList.remove("on"); s = (s + 1) % slides.length; slides[s].classList.add("on"); }, 6000);
-
 // nav background once you scroll
 const nav = document.getElementById("nav");
 addEventListener("scroll", () => nav.classList.toggle("solid", scrollY > 40), { passive: true });
 const links = document.getElementById("nav-links"), toggle = document.getElementById("menu-toggle");
 toggle.addEventListener("click", () => toggle.setAttribute("aria-expanded", links.classList.toggle("open")));
-links.querySelectorAll("a").forEach((a) => a.addEventListener("click", () => { links.classList.remove("open"); toggle.setAttribute("aria-expanded", "false"); }));
+const closeMenu = () => { links.classList.remove("open"); toggle.setAttribute("aria-expanded", "false"); };
+links.querySelectorAll("a").forEach((a) => a.addEventListener("click", closeMenu));
+addEventListener("keydown", (e) => { if (e.key === "Escape" && links.classList.contains("open")) { closeMenu(); toggle.focus(); } });
 
 // reveal on scroll
 const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); } }), { threshold: 0.12 });
