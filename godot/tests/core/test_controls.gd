@@ -7,7 +7,7 @@ func test_actions_and_default_keys() -> void:
 	var expect := {"move_forward": KEY_W, "move_back": KEY_S, "move_left": KEY_A, "move_right": KEY_D, "jump": KEY_SPACE,
 		"dash": KEY_Q, "flight": KEY_F, "ascend": KEY_SPACE, "descend": KEY_CTRL, "charge": KEY_C, "ki_blast": KEY_E,
 		"beam": KEY_R, "transform": KEY_T, "lock_on": KEY_TAB, "interact": KEY_G, "menu": KEY_M, "radar": KEY_V,
-		"base": KEY_B, "kaioken": KEY_K, "pause": KEY_ESCAPE}
+		"base": KEY_B, "kaioken": KEY_K, "pause": KEY_ESCAPE, "instant_transfer": KEY_I}
 	for action in expect:
 		ok(InputMap.has_action(action), "action %s exists" % action)
 		var keys: Array = []

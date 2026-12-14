@@ -62,6 +62,8 @@ function narrativeTables(){
  }
  return out;
 }
+// Godot only: Instant Transfer (the I key, once learned) is mentioned next to the travel pilots.
+function godotTutorial(id,text){return id==='menu'?text.replace('a pilot ✈ flies you onward.','a pilot ✈ flies you onward. Later you can learn Instant Transfer ({instantTransfer}).'):text;}
 export function collectTables(){return {
  narrative:narrativeTables(),
  quests:story.QUESTS,npcs:story.NPCS,characters:story.CHARACTERS,links:story.LINKS,start_zones:story.START_ZONES,
@@ -71,7 +73,7 @@ export function collectTables(){return {
  stats:constants(stats),combat:COMBAT,movement:MOVEMENT,camera:CAMERA,cutscenes:BOSS_SCENES,form_looks:FORM_LOOKS,
  dragon_hunts:DRAGON_HUNTS,dragon_looks:DRAGON_LOOKS,orb_looks:ORB_LOOKS,kaioken:KAIOKEN,avatar:INSTINCT_AVATAR,
  rpg:constants(rpg),appearance:constants(appearance),names:constants(names),character:constants(character),music:constants(music),
- tutorial_steps:TUTORIAL_STEPS.map(s=>({id:s.id,text:s.text(Object.fromEntries(['jump','dash','flight','ascend','descend','melee','kiBlast','beam','charge','block','lockOn','interact','pause','transform','base'].map(k=>[k,'{'+k+'}'])))})),
+ tutorial_steps:TUTORIAL_STEPS.map(s=>({id:s.id,text:godotTutorial(s.id,s.text(Object.fromEntries(['jump','dash','flight','ascend','descend','melee','kiBlast','beam','charge','block','lockOn','interact','pause','transform','base'].map(k=>[k,'{'+k+'}']))))})),
  schema:{version:SCHEMA_VERSION,save_code_prefix:'DL1:',slots:stats.SLOT_COUNT,combat_available:story.COMBAT_AVAILABLE},
 };}
 export function parityFixtures(){

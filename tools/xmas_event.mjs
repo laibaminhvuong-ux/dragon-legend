@@ -157,7 +157,11 @@ export function applyXmasEvent(tables) {
   // guide: what the guild's Event Map (godot/ui/event_map.gd) shows and where its Go button points (Grandpa's spot)
   const guide = {zone: ZONE, x: -6, z: -11.6, npc: 'grandpa_frost', start: 'Talk to Grandpa Yule by the big tree in Snowpeak Village',
     description: "A storm has scattered Grandpa Yule's gifts across Earth and blown the lights out in Snowpeak. Help the village get its festival back, then stop the Rime King on the north ridge.",
-    rewards: ['Five winter outfits', 'A rare prize from the Rime King', 'Zeni and XP for every chapter']};
+    rewards: ['Five winter outfits', 'A rare prize from the Rime King', 'Zeni and XP for every chapter'],
+    // route + news: the title screen's Events panel (godot/ui/event_map.gd EventMap.info)
+    route: "Snowpeak Village is in Earth's snowy north. Fly there from Amber City, ask a travel pilot, or use Instant Transfer once you've been there.",
+    news: ['The festival runs from Dec 15 to Jan 6.', 'Five winter outfits to earn, plus a rare prize from the Rime King.',
+      'The Rime King waits on the north ridge for the last fight.', "The festival is pinned on the Adventurers' Guild map in Amber City."]};
   out.events = {[EVENT]: {name: 'Winter Festival', from: [12, 15], to: [1, 6], landmarks: landmarks(), flags: XMAS_FLAGS, guide}};
   return out;
 }

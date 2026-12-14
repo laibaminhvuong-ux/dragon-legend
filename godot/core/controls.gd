@@ -7,6 +7,7 @@ const KEYS := {
 	"jump": [KEY_SPACE], "dash": [KEY_Q], "flight": [KEY_F], "ascend": [KEY_SPACE], "descend": [KEY_CTRL],
 	"charge": [KEY_C], "ki_blast": [KEY_E], "beam": [KEY_R], "transform": [KEY_T], "lock_on": [KEY_TAB],
 	"interact": [KEY_G], "menu": [KEY_M], "radar": [KEY_V], "base": [KEY_B], "kaioken": [KEY_K], "pause": [KEY_ESCAPE], "map": [KEY_N], "sprint": [KEY_SHIFT], "style": [KEY_Y],
+	"instant_transfer": [KEY_I],
 }
 const MOUSE := {"melee": MOUSE_BUTTON_LEFT, "block": MOUSE_BUTTON_RIGHT}
 # Gamepad: the JS standard-mapping buttons (Pad0..Pad15) in Godot's numbering; the triggers are axes.

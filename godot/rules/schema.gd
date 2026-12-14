@@ -189,6 +189,14 @@ func normalize(input: Dictionary) -> Dictionary:
 		loadout.erase("favoriteForms")
 	else:
 		loadout.favoriteForms = favs
+	var pins: Array = []   # Instant Transfer favourites (RuleStory.transfer_options keys)
+	for key: Variant in (loadout.get("transferFavs") if loadout.get("transferFavs") is Array else []):
+		if key is String and key.length() <= 80 and key not in pins and pins.size() < 24:
+			pins.append(key)
+	if pins.is_empty():
+		loadout.erase("transferFavs")
+	else:
+		loadout.transferFavs = pins
 	if not s.get("formMastery") is Dictionary:
 		s.formMastery = {}
 	for key: String in s.formMastery:

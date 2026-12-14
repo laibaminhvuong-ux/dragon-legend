@@ -29,6 +29,9 @@ export function applyGuildHall(tables) {
     start: 'Talk to Archivist Tem, who waits beside every travel pilot',
     description: 'Cracks in time are letting old enemies back into the world. Archivist Tem gathers fighters at the Time Nexus for fifteen missions over four arcs.',
     rewards: ['A Hero Card for each first clear', 'Prismatic cards for three-star clears', 'Big XP and zeni'],
-    locked: 'Opens once you finish the main story.'}};
+    locked: 'Opens once you finish the main story.',
+    route: 'Finish the main story first. Then talk to Archivist Tem beside any travel pilot, or enter the Time Nexus from the Event Map.',
+    news: ['The fifteen missions now tell one story, The Unwound Hours.', 'After a clear, Continue story starts the next chapter wherever you are.',
+      'Story scenes open each mission and each boss fight. You can skip them.']}};
   return out;
 }

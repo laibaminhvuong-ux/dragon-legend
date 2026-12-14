@@ -48,10 +48,10 @@
     "tools/rift_patrol.mjs": "b0e3323d71ab4d1019f1d9c16821a0f9abb8330b4e3f27ded03ece48475cc998",
     "tools/origins.mjs": "97858b7fdf33c5a81fa201c40e16bd6bc96606f26584eee3347806f7260a6a8e",
     "tools/godot_additions.mjs": "2a789f5e48387ae95e7c9a89b36b115ce1cbccea75c52c4267fda7de1f340b6d",
-    "tools/xmas_event.mjs": "295c886cd6c53f5685cd0ff66a8bce900e7019ad1d6f0cd9a6a806626a09aecc",
+    "tools/xmas_event.mjs": "e73eef1760b85cff66e3b899caa2587ed5b6362b315ecffaf776e885e062dbde",
     "tools/xmas_looks.mjs": "ec97d8377d0e27298f8349db51b51c6f048ad7c7ef11efb6d1f6978b122d6d82",
     "tools/story_scenes.mjs": "b7e02a580749d66043d10750e315f3420fcb32411d140accabf094e4e979a828",
-    "tools/guild_hall.mjs": "60283c0e3ac5b1dcf28c0fb95d37e47a7a80f39c31c059c5692423a6763b387b",
+    "tools/guild_hall.mjs": "016bf388962e455407e9ddc2dcc12539cde5c5a328a9b2da8d74662a41d607d4",
     "web/src/core/save.js": "335c3ac043e6cdfdbb75d93cd7b31fbc3f13fa41461dd1cad9b8f3a9028a3336"
   },
   "files": {
@@ -260,8 +260,8 @@
       "entries": 3
     },
     "tutorial_steps.json": {
-      "sha256": "c658098e0192644e65ab2a9ca894c69537ab16faa6617592a20aea1d589a5728",
-      "bytes": 1557,
+      "sha256": "58a899e90a1e06ddfca70a492fd2ec2708b4cd911478a1c2f01870f085fc1c96",
+      "bytes": 1615,
       "kind": "array",
       "entries": 14
     },
@@ -314,8 +314,8 @@
       "entries": 3
     },
     "events.json": {
-      "sha256": "3155d469906163e9d228fd4a6143a7a4ab636c4b175928fbfb180c4fdd2b21f5",
-      "bytes": 3490,
+      "sha256": "9b00fd83138098a6c0b661628971bf694b4647569f0120242f834382619d83a9",
+      "bytes": 4352,
       "kind": "object",
       "entries": 2
     },

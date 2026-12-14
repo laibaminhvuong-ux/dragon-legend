@@ -31,6 +31,7 @@ func _init(m: Node) -> void:
 	_root.add_theme_constant_override("separation", 18)
 	center.add_child(_root)
 	draw()
+	_events_button()
 	Updater.status.connect(_on_update)
 	Updater.offer.connect(_on_offer)
 	Updater.check()
@@ -141,6 +142,72 @@ func _card(slot: Variant, i: int) -> PanelContainer:
 		actions.add_child(UiKit.button("Play", func() -> void: main.call("start_game", i), true))
 		actions.add_child(UiKit.button("Delete", func() -> void: _confirming = i; draw()))
 	return p
+
+## Top-right "Events" button (a dot when an event is live or starts within 7 days): every event, its dates, how to
+## get there and what's new (EventMap rows/cards; works with no save loaded, so no Go/Travel here).
+var events_panel: Control
+func _events_button() -> void:
+	var b := UiKit.button("Events", open_events, true)
+	b.name = "EventsButton"
+	b.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
+	b.offset_left = -150; b.offset_right = -24; b.offset_top = 20; b.offset_bottom = 64
+	add_child(b)
+	if EventMap.any_soon():
+		var dot := UiKit.label("●")
+		dot.name = "Badge"
+		dot.add_theme_color_override("font_color", EventMap.PIN_LIVE)
+		dot.add_theme_font_size_override("font_size", 26)
+		dot.add_theme_constant_override("outline_size", 6)
+		dot.add_theme_color_override("font_outline_color", Color.WHITE)
+		dot.position = Vector2(104, -20)
+		b.add_child(dot)
+		b.tooltip_text = "An event is on now or starting soon"
+
+func open_events() -> void:
+	if is_instance_valid(events_panel):
+		events_panel.queue_free()
+	var shade := ColorRect.new()
+	shade.color = Color(0.0, 0.0, 0.03, 0.6)
+	shade.set_anchors_preset(Control.PRESET_FULL_RECT)
+	events_panel = shade
+	add_child(shade)
+	var panel := PanelContainer.new()
+	panel.add_theme_stylebox_override("panel", UiKit.panel_box(Color(0.07, 0.06, 0.05, 0.96), 14))
+	panel.anchor_left = 0.5; panel.anchor_right = 0.5; panel.anchor_top = 0.06; panel.anchor_bottom = 0.94
+	panel.offset_left = -440; panel.offset_right = 440
+	shade.add_child(panel)
+	var v := VBoxContainer.new()
+	v.add_theme_constant_override("separation", 10)
+	panel.add_child(v)
+	var top := HBoxContainer.new()
+	var title := UiKit.label("Events", "HeaderLarge")
+	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	top.add_child(title)
+	var close := UiKit.button("Close", func() -> void: shade.queue_free())
+	top.add_child(close)
+	v.add_child(top)
+	v.add_child(UiKit.label("Every event in the game: when it runs, where it starts and what's new. Load a fighter to set a waypoint from the Adventurers' Guild map.", "Muted", true))
+	var scroll := ScrollContainer.new()
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	v.add_child(scroll)
+	var list := VBoxContainer.new()
+	list.name = "List"
+	list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	list.add_theme_constant_override("separation", 10)
+	scroll.add_child(list)
+	var rs := EventMap.rows(null)
+	if rs.is_empty():
+		list.add_child(UiKit.label("No events right now. Check back soon.", "Muted", true))
+	for r: Dictionary in rs:
+		list.add_child(EventMap.card(r, true))
+	if is_inside_tree():
+		close.grab_focus.call_deferred()
+
+func _unhandled_input(e: InputEvent) -> void:
+	if is_instance_valid(events_panel) and e.is_action_pressed("ui_cancel"):
+		events_panel.queue_free()
+		get_viewport().set_input_as_handled()
 
 static func _duration(seconds: float) -> String:
 	var m := int(seconds / 60.0)

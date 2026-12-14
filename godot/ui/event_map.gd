@@ -86,11 +86,17 @@ func close() -> void:
 	_panel.visible = false
 	closed.emit()
 
-## One row per event (data order): id, name, live, locked, when (dates / unlock text), where, start, description,
-## rewards, guiding (the waypoint points at it now).
+## One row per event (data order): id, name, live, locked, when (dates / unlock text), where (planet · area · NPC),
+## start, description, rewards, route (how to get there), news, guiding (the waypoint points at it now). story may be
+## null (the title screen's Events panel, no save loaded): the Rift Patrol then shows its unlock text.
 static func rows(story: RuleStory, date: Dictionary = {}) -> Array:
 	var today: Dictionary = date if not date.is_empty() else Time.get_date_dict_from_system()
 	var events: Variant = RuleTables.table("events")
+	var npcs := {}
+	for n: Dictionary in RuleTables.table("npcs"):
+		npcs[str(n.id)] = n
+	var characters: Dictionary = RuleTables.table("characters")
+	var zones: Dictionary = RuleTables.table("zones")
 	var out: Array = []
 	for id: String in (events as Dictionary if events is Dictionary else {}):
 		var ev: Dictionary = events[id]
@@ -101,7 +107,7 @@ static func rows(story: RuleStory, date: Dictionary = {}) -> Array:
 		var locked := false
 		var when := ""
 		if str(ev.get("unlock", "")) == "rift":
-			var rift: RuleRiftPatrol = story.game().rift
+			var rift: RuleRiftPatrol = story.game().rift if story != null else null
 			live = rift != null and rift.available()
 			locked = not live
 			when = "Open any time · story event" if live else str(gd.get("locked", "Not open yet."))
@@ -113,17 +119,53 @@ static func rows(story: RuleStory, date: Dictionary = {}) -> Array:
 			when = "Open now"
 		var zone_id := str(gd.get("zone", ""))
 		var who := ""
-		var n: Variant = story.npc.get(str(gd.get("npc", "")))
+		var n: Variant = npcs.get(str(gd.get("npc", "")))
 		if n is Dictionary:
-			who = str(story.characters.get(str(n.who), {}).get("name", ""))
+			who = str(characters.get(str(n.who), {}).get("name", ""))
 		elif str(gd.get("npc", "")) == "rift_recruiter":
-			who = str(story.characters.get("archivist_tem", {}).get("name", ""))
-		var where := str(story.worlds.get(zone_id, {}).get("name", zone_id))
+			who = str(characters.get("archivist_tem", {}).get("name", ""))
+		var z: Dictionary = zones.get(zone_id, {})
+		var area := str(z.get("name", zone_id))
+		var where := (str(z.planet) + " · " if str(z.get("planet", "")) not in ["", area] else "") + area
 		out.append({"id": id, "name": str(ev.get("name", id)), "story": str(ev.get("kind", "")) == "story", "live": live, "locked": locked,
 			"when": when, "where": where + (" · " + who if who != "" else ""), "zone": zone_id, "start": str(gd.get("start", "")),
-			"description": str(gd.get("description", "")), "rewards": gd.get("rewards", []),
-			"guiding": str(story.state.flags.get("eventGuide", "")) == id})
+			"description": str(gd.get("description", "")), "rewards": gd.get("rewards", []), "route": str(gd.get("route", "")),
+			"news": gd.get("news", []), "soon": not live and ev.has("from") and days_until(ev.from, today) <= 7,
+			"guiding": story != null and str(story.state.flags.get("eventGuide", "")) == id})
 	return out
+
+## Live or starting within 7 days (the title screen's Events badge).
+static func any_soon(date: Dictionary = {}) -> bool:
+	return rows(null, date).any(func(r: Dictionary) -> bool: return (r.live and not r.story) or r.soon)
+
+## One event's card: dates, where, description, rewards, how to start; full adds the route and the news (title screen).
+static func card(r: Dictionary, full := false) -> PanelContainer:
+	var c := PanelContainer.new()
+	c.add_theme_stylebox_override("panel", UiKit.panel_box(Color(0.13, 0.11, 0.09, 0.95) if r.live else Color(0.1, 0.1, 0.11, 0.9), 10))
+	var v := VBoxContainer.new()
+	v.add_theme_constant_override("separation", 4)
+	c.add_child(v)
+	var head := HBoxContainer.new()
+	var t := UiKit.label(str(r.name), "HeaderMedium")
+	t.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	head.add_child(t)
+	var w := UiKit.label(str(r.when))
+	w.add_theme_color_override("font_color", Color(0.55, 1.0, 0.6) if r.live else Color(0.8, 0.82, 0.88))
+	head.add_child(w)
+	v.add_child(head)
+	v.add_child(UiKit.label("Where: " + str(r.where), "Muted"))
+	v.add_child(UiKit.label(str(r.description), "", true))
+	if not (r.rewards as Array).is_empty():
+		v.add_child(UiKit.label("Rewards: " + " · ".join(PackedStringArray(r.rewards)), "Muted", true))
+	if str(r.start) != "":
+		v.add_child(UiKit.label("Start: " + str(r.start), "Muted", true))
+	if full and str(r.route) != "":
+		v.add_child(UiKit.label("How to get there: " + str(r.route), "Muted", true))
+	if full and not (r.news as Array).is_empty():
+		v.add_child(UiKit.label("What's new", "HeaderSmall"))
+		for line: Variant in r.news:
+			v.add_child(UiKit.label("• " + str(line), "", true))
+	return c
 
 static func day_text(md: Array) -> String:
 	return "%s %d" % [MONTHS[clampi(int(md[0]) - 1, 0, 11)], int(md[1])]
@@ -165,25 +207,8 @@ func _build() -> void:
 	if rs.is_empty():
 		_list.add_child(UiKit.label("No events on the map right now. Check back soon.", "Muted", true))
 	for r: Dictionary in rs:
-		var card := PanelContainer.new()
-		card.add_theme_stylebox_override("panel", UiKit.panel_box(Color(0.13, 0.11, 0.09, 0.95) if r.live else Color(0.1, 0.1, 0.11, 0.9), 10))
-		var v := VBoxContainer.new()
-		v.add_theme_constant_override("separation", 4)
-		card.add_child(v)
-		var head := HBoxContainer.new()
-		var t := UiKit.label(str(r.name), "HeaderMedium")
-		t.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		head.add_child(t)
-		var w := UiKit.label(str(r.when))
-		w.add_theme_color_override("font_color", Color(0.55, 1.0, 0.6) if r.live else Color(0.8, 0.82, 0.88))
-		head.add_child(w)
-		v.add_child(head)
-		v.add_child(UiKit.label("Where: " + str(r.where), "Muted"))
-		v.add_child(UiKit.label(str(r.description), "", true))
-		if not (r.rewards as Array).is_empty():
-			v.add_child(UiKit.label("Rewards: " + " · ".join(PackedStringArray(r.rewards)), "Muted", true))
-		if str(r.start) != "":
-			v.add_child(UiKit.label("Start: " + str(r.start), "Muted", true))
+		var c := card(r)
+		var v: VBoxContainer = c.get_child(0)
 		var actions := HBoxContainer.new()
 		if r.guiding:
 			actions.add_child(UiKit.label("Waypoint set ✓  "))
@@ -196,7 +221,7 @@ func _build() -> void:
 		tr.disabled = not r.live
 		actions.add_child(tr)
 		v.add_child(actions)
-		_list.add_child(card)
+		_list.add_child(c)
 	_overlay.queue_redraw()
 
 ## The loaded map's picture (planet maps only: single areas show the list alone).

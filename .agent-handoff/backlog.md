@@ -12,3 +12,4 @@ Waiting for the user's approval:
 - Release 0.0.9 (video, notes, website, GitHub).
 - X1 hooks for X2: characters grandpa_frost, frost_king (shown as "The Rime King"), xmas_tamsin/xmas_bram/xmas_pell, xmas_frostfawn (tools/xmas_event.mjs, placeholder looks); placeholder form_looks FrostKingStorm/FrostKingCrystal set with ??= (define your own earlier to override); outfit unlock flags in data events.json xmas.flags (slot.story.flags).
 - TASK C follow-ups (not started): GPU check of the Rift and Winter Festival scenes in their own maps; per-scene hand-authored `steps` for the big moments (rift_ending, done:m34_super_hero) beyond the templates; staged scenes in co-op (needs a shared, host-driven timeline).
+- TASK T leftovers: Instant Transfer has no gamepad button (all standard buttons taken; needs a pad chord or a radial menu); a co-op network test for the `transfer` command; maybe hide the tutorial panel while the picker is open.

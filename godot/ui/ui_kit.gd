@@ -121,7 +121,7 @@ static func key_labels() -> Dictionary:
 	var out := {}
 	for pair: Array in [["jump", "jump"], ["melee", "melee"], ["block", "block"], ["dash", "dash"], ["flight", "flight"], ["ascend", "ascend"],
 			["descend", "descend"], ["charge", "charge"], ["kiBlast", "ki_blast"], ["beam", "beam"], ["transform", "transform"], ["kaioken", "kaioken"],
-			["lockOn", "lock_on"], ["interact", "interact"], ["menu", "menu"], ["radar", "radar"], ["base", "base"], ["pause", "pause"]]:
+			["lockOn", "lock_on"], ["interact", "interact"], ["menu", "menu"], ["radar", "radar"], ["base", "base"], ["pause", "pause"], ["instantTransfer", "instant_transfer"]]:
 		out[pair[0]] = key_name(pair[1])
 	out["move"] = "%s%s%s%s" % [key_name("move_forward"), key_name("move_left"), key_name("move_back"), key_name("move_right")]
 	return out

@@ -183,7 +183,7 @@ func command(identity: String,name: String,args: Array) -> Variant:
 	var story: RuleStory = m.story
 	if args.size()>2: return "Invalid command."
 	var value: Variant = args[0] if not args.is_empty() else ""
-	if rift_run!=null and rift_run.active() and name in ["travel","talk","accept"]:return "Finish or abandon the room Rift mission first."
+	if rift_run!=null and rift_run.active() and name in ["travel","talk","accept","transfer"]:return "Finish or abandon the room Rift mission first."
 	match name:
 		"enter": m.active = true; return null
 		"rift_start":return start_rift(identity,value) if value is String and args.size()==1 else "Invalid Rift mission."
@@ -225,6 +225,10 @@ func command(identity: String,name: String,args: Array) -> Variant:
 		"track": return null if story.track_quest(str(value)) else "Quest is not active."
 		"talk": story.interact(true); return null
 		"travel": return null if story.travel_to(str(value)) else "Visit the travel pilot first."
+		"transfer": return story.instant_transfer(value) if value is String else "Invalid destination."
+		"transfer_fav":
+			if value is String and value.length()<=80: story.toggle_transfer_favorite(value)
+			return null
 		"buy": return story.buy(str(value))
 		"item": return null if story.use_item(str(value)) else "Item cannot be used right now."
 	return "Unknown command."

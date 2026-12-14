@@ -94,6 +94,29 @@ func _ready() -> void:
 		"events":   # dev: the guild's Event Map screen
 			await get_tree().create_timer(2.0).timeout
 			if play != null: play_ui.events.open()
+		"slotevents":   # dev: the title screen's Events panel
+			await get_tree().create_timer(1.0).timeout
+			var sel := ui.find_children("*", "SlotSelect", true, false)
+			if not sel.is_empty(): sel[0].open_events()
+		"transfer":   # dev: Instant Transfer picker; --tshots=<png base> also jumps to --to=<row name> and snaps _fx / _land
+			await get_tree().create_timer(2.5).timeout
+			if play != null:
+				if "InstantTransmission" not in play.game.slot.moves: play.game.slot.moves.append("InstantTransmission")
+				play_ui.transfer.open()
+				if _args.has("tshots"):
+					await get_tree().create_timer(0.6).timeout
+					await _dev_snap(str(_args.tshots) + "_picker.png")
+					var key := "objective"
+					for r: Dictionary in play_ui.transfer.rows():
+						if str(r.name) == str(_args.get("to", "")): key = str(r.key)
+					play_ui.transfer.pick(key)
+					await get_tree().create_timer(0.15).timeout
+					await _dev_snap(str(_args.tshots) + "_fx.png")
+					await get_tree().create_timer(0.45).timeout
+					await _dev_snap(str(_args.tshots) + "_arrive.png")
+					await get_tree().create_timer(1.6).timeout
+					await _dev_snap(str(_args.tshots) + "_land.png")
+					get_tree().quit(0)
 		"pause", "menu", "dialogue":
 			await get_tree().create_timer(2.0).timeout
 			if play != null:

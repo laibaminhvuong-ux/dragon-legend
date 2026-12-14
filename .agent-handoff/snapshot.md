@@ -23,3 +23,4 @@ All feature work done and tests green (469/469), but a severe fps regression blo
 - TASK C (story cutscenes + staged boss scenes) DONE: see work-log; notes in COLLABORATION.md.
 
 - TASK G (guild hall + Event Map): DONE (see work-log); suite 494/494 at its run.
+- TASK T (Instant Transfer on I, learned from the Yardrat quest; title-screen Events button + panel): DONE (see work-log); uncommitted.

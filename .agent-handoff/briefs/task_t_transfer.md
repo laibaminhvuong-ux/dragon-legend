@@ -46,3 +46,11 @@ Original text only, no canon names (names table check). No network/telemetry. Do
 `flock /tmp/dl_test.lock tools/godot_test.sh --check-data` at the end. GPU screenshots (Windows Godot, see preface) to
 C:/Users/Public/transfer/: picker open, the jump fx, landing, slot screen with Events button, the Events panel.
 Log in .agent-handoff/ (work-log, validation, snapshot, backlog) when done or if you run low on tokens.
+
+## Changes from the user (2026-12-13, override the text above)
+1. `transform` stays on **T** exactly as before (no move to X). Instant Transfer is a new action `instant_transfer` on
+   the **I** key (KEY_I); hints, tutorial and the bindings list name I.
+2. Instant Transfer follows the story: usable only once learned (the Yardrat quest reward: move `InstantTransmission`
+   in slot.moves, or item `instantTransmission` in slot.story.items; old saves and co-op that finished it work).
+   Before that, pressing I shows a short toast ("You haven't learned Instant Transfer yet.", no spoiler of where) and
+   travel stays with the pilots. Tests cover locked/unlocked.

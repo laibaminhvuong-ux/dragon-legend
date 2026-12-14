@@ -11,6 +11,7 @@ var forms: FormPicker
 var styles: StylePicker
 var rift: RiftBoard
 var events: EventMap
+var transfer: TransferPicker
 var map: WorldMap
 var radar: DragonRadar
 var tutorial: TutorialPanel
@@ -68,6 +69,14 @@ func _init(p: PlaySession, gi: GameInput) -> void:
 	events.closed.connect(func() -> void:
 		play.freeze("events", false)
 		input.capture = not play.paused)
+	transfer = TransferPicker.new(p)
+	add_child(transfer)
+	transfer.opened.connect(func() -> void:
+		play.freeze("transfer", true)
+		input.capture = false)
+	transfer.closed.connect(func() -> void:
+		play.freeze("transfer", false)
+		input.capture = not play.paused)
 	map = WorldMap.new(p)
 	add_child(map)
 	map.open_events = func() -> void:
@@ -90,6 +99,25 @@ func _init(p: PlaySession, gi: GameInput) -> void:
 		play.freeze("dialogue", false)
 		input.capture = not play.paused)
 	p.tutorial_step_done.connect(tutorial.flash)
+	Events.attack.connect(_transfer_flash)
+
+## Instant Transfer's short white flash as you vanish and reappear (the columns + sound come from the SkillDirector).
+func _transfer_flash(d: Dictionary) -> void:
+	if not d.get("transfer", false) or str(d.get("id", "")) != "player" or not is_inside_tree():
+		return
+	var f := ColorRect.new()
+	f.color = Color(0.85, 0.95, 1.0, 0.0)
+	f.set_anchors_preset(Control.PRESET_FULL_RECT)
+	f.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(f)
+	var impact := str(d.get("phase", "")) == "impact"
+	var t := create_tween()
+	t.tween_property(f, "color:a", 0.0 if impact else 0.75, 0.0 if impact else 0.4)
+	if impact:
+		f.color.a = 0.8
+		play.follow.set_yaw(float(play.game.player.yaw))   # the camera turns with you to face the destination
+	t.tween_property(f, "color:a", 0.0, 0.35)
+	t.tween_callback(f.queue_free)
 
 ## Results after a Rift mission (with "Continue story"), shown once any story cutscene for the clear has finished.
 func _rift_result(d: Dictionary, cleared: bool) -> void:
@@ -115,6 +143,7 @@ func _next_scene() -> void:
 	forms.close()
 	map.close()
 	events.close()
+	transfer.close()
 	play.face_for_scene(sc)
 	play.freeze("cutscene", true)
 	hud.visible = false
@@ -148,6 +177,12 @@ func handle_input() -> bool:
 		elif input.pressed("interact") or (input.last_device == "gamepad" and input.pressed("jump")):
 			forms.activate()
 		return true
+	if transfer.is_open:
+		if input.pressed("pause") or input.pressed("menu") or (input.last_device == "gamepad" and input.pressed("dash")):
+			transfer.close()
+		elif input.pressed("instant_transfer") or input.pressed("interact") or (input.last_device == "gamepad" and input.pressed("jump")):
+			transfer.activate()
+		return true
 	if events.is_open:
 		if input.pressed("pause") or input.pressed("menu") or (input.last_device == "gamepad" and input.pressed("dash")):
 			events.close()
@@ -177,6 +212,9 @@ func handle_input() -> bool:
 		return true
 	if input.pressed("map"):
 		map.open()
+		return true
+	if input.pressed("instant_transfer"):
+		transfer.open()
 		return true
 	if input.pressed("interact") and near_board():
 		rift.open()

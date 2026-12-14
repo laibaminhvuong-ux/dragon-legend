@@ -206,6 +206,8 @@ func _slow_update() -> void:
 		UiKit.key_name("melee"), UiKit.key_name("ki_blast"), UiKit.key_name("beam"), str(c.get("techniqueName", "Energy Wave")), UiKit.key_name("block"),
 		UiKit.key_name("charge"), UiKit.key_name("lock_on"), UiKit.key_name("flight"), UiKit.key_name("sprint"), "ON" if play.fast_mode else "off", UiKit.key_name("dash"), UiKit.key_name("kaioken"), UiKit.key_name("base"),
 		UiKit.key_name("style"), FightStyles.NAMES.get(str(p.get("style", "turtle")), "Turtle School"), UiKit.key_name("menu")]
+	if play.story.has_method("transfer_learned") and play.story.transfer_learned():
+		_actions.text += " · %s Instant Transfer" % UiKit.key_name("instant_transfer")
 	var tgt: Variant = c.get("target")
 	_target.visible = tgt is Dictionary
 	if tgt is Dictionary:

@@ -180,9 +180,10 @@ func story_quests() -> Array:
 	return quests.filter(func(q: Dictionary) -> bool: return is_main(q) and not q.get("legacy",false) and not q.get("automatic",false) and (is_active(q.id) or can_accept(q)))
 func tasks_here() -> Array:
 	return story_quests().filter(func(q: Dictionary) -> bool: return quest_place(q)==here()).map(func(q: Dictionary) -> String: return q.title)
-func travel_options() -> Array:
+## The pilot's destinations; any=true (Instant Transfer) skips the pilot's "finish the local story first" rule.
+func travel_options(any: bool = false) -> Array:
 	if game().rift!=null and game().rift.active():return []
-	if not tasks_here().is_empty():
+	if not any and not tasks_here().is_empty():
 		return []
 	var next: Array = []
 	for q: Dictionary in story_quests():
@@ -365,6 +366,171 @@ func event_travel(id: String) -> Variant:
 	if z!=here():
 		_go(z,where)
 	return null
+# ---- Instant Transfer (the I key, ui/transfer_picker.gd): jump to the next objective, an unlocked area or a named spot ----
+const TRANSFER_COOLDOWN := 3.0
+const TRANSFER_DELAY := 0.45   # the forehead pose + departure columns play before you vanish
+const TRANSFER_FAVS_MAX := 24
+var transfer_pending: Dictionary = {}
+var transfer_ready := 0.0
+## Learned from the Yardrat Elder's quest (move InstantTransmission, or its reward item on older saves).
+func transfer_learned() -> bool:
+	return "InstantTransmission" in slot.get("moves",[]) or int(state.items.get("instantTransmission",0))>0
+## Why Instant Transfer can't be used right now, or null.
+func transfer_blocked() -> Variant:
+	if not transfer_learned():
+		return "You haven't learned Instant Transfer yet."
+	if game().rift!=null and game().rift.active():
+		return "Not during a Rift mission."
+	if str(zone.def.get("kind",""))=="interior":
+		return "Step outside first."
+	if player.health<=0 or player.stun>0:
+		return "Get back on your feet first."
+	for e: Dictionary in game().combat.enemies:
+		if e.get("boss",false) and e.health>0 and e.get("aggro",false):
+			return "Not in the middle of a boss fight."
+	if not transfer_pending.is_empty():
+		return "Already on your way."
+	if game().time<transfer_ready:
+		return "Instant Transfer is recharging (%d s)." % ceili(transfer_ready-game().time)
+	return null
+## Picker rows, objective first: {key, group objective|place|spot, name, sub, zone, x?, z?, rift?, locked, level, fav}.
+## Places reuse the pilot's list (same unlock and level rules); spots are named landmarks and quest NPCs in this area.
+func transfer_options() -> Array:
+	var out: Array = []
+	var obj: Variant = _transfer_objective()
+	if obj!=null:
+		out.append(obj)
+	for o: Dictionary in travel_options(true):
+		if str(worlds[o.zone].get("kind",""))=="interior":   # rooms are entered through their doors
+			continue
+		out.append({"key":"zone:"+str(o.zone),"group":"place","name":str(o.name),"sub":str(o.planet)+(" · Lv. %d" % int(o.level) if int(o.level)>0 else ""),
+			"zone":str(o.zone),"locked":bool(o.locked),"level":int(o.level)})
+	var area: String = here()
+	for l: Dictionary in zone.landmarks:
+		var lr: String = str(l.get("region","")) if l.get("region")!=null else zone.region_at(float(l.x),float(l.z))
+		if not l.has("name") or lr!=area:
+			continue
+		var spot: Dictionary = {"x":float(l.x),"z":float(l.z)}
+		if str(l.get("type",""))!="town":   # in front of it (its door side), not on top of it; towns keep their plaza
+			var front: float = float(l.get("collide",4.0))*float(l.get("scale",1.0))+3.0
+			spot = {"x":float(l.x)+sin(float(l.rot))*front,"z":float(l.z)+cos(float(l.rot))*front,"lx":float(l.x),"lz":float(l.z)}
+		for d: Dictionary in zone.doors():   # a building's door is a safe place to land; its centre is the roof
+			if str(d.name)==str(l.name) and not d.get("exit",false):
+				spot = {"x":float(d.x),"z":float(d.z)}
+		out.append({"key":"spot:"+str(l.name),"group":"spot","name":str(l.name),"sub":str(worlds.get(area,{}).get("name",area)),"zone":area,"x":spot.x,"z":spot.z,
+			"lookX":spot.get("lx",float(l.x)),"lookZ":spot.get("lz",float(l.z)),"locked":false,"level":0})
+	for n: Dictionary in npcs():
+		if n.get("marker")==null or n.get("guide",false) or n.get("rift",false) or n.boss or zone.region_at(float(n.x),float(n.z))!=area:
+			continue
+		out.append({"key":"npc:"+str(n.id),"group":"spot","name":str(n.name),"sub":"Quest","zone":area,"x":float(n.x),"z":float(n.z),"locked":false,"level":0})
+	var favs: Array = slot.loadout.get("transferFavs",[])
+	for r: Dictionary in out:
+		r.fav = str(r.key) in favs
+	var objective: Array = out.filter(func(r: Dictionary) -> bool: return r.group=="objective")
+	var rest: Array = out.filter(func(r: Dictionary) -> bool: return r.group!="objective")
+	return objective+rest.filter(func(r: Dictionary) -> bool: return r.fav)+rest.filter(func(r: Dictionary) -> bool: return not r.fav)
+## The HUD arrow's target (navigation(): tracked / main quest, event waypoint), else the next main quest's giver, else
+## the Rift story's next chapter.
+func _transfer_objective() -> Variant:
+	var route: Variant = navigation()
+	if route==null:
+		for q: Dictionary in quests:
+			if is_main(q) and can_accept(q):
+				var t: Variant = step_target({"type":"talk","npc":q.giver})
+				if t!=null:
+					route = {"title":q.title,"text":"Talk to "+str(characters[npc[q.giver].who].name),"zone":t.zone,"kind":"offer"}
+					if zone.has_region(str(t.zone)):
+						route.merge(t)
+				break
+	if route==null:
+		var rs: Dictionary = game().rift_story()
+		if not rs.is_empty() and not rs.get("done",false):
+			return {"key":"objective","group":"objective","name":"Rift story · Chapter %d" % int(rs.chapter),"sub":str(rs.name),"zone":str(rs.zone),"rift":true,"locked":false,"level":0}
+		return null
+	var z: String = str(route.get("zone",here()))
+	var row: Dictionary = {"key":"objective","group":"objective","name":str(route.get("title","Objective")),"sub":str(route.get("text","")),"zone":z,"locked":false,"level":0}
+	if zone.has_region(z):
+		if route.has("x") and str(route.get("kind","")) not in ["travel","blocked"]:
+			row.merge({"x":float(route.x),"z":float(route.z)})
+		else:
+			var sp: Dictionary = zone.region_spawn(z) if zone is RulePlanet else zone.spawn
+			row.merge({"x":float(sp.x),"z":float(sp.z)})
+	elif not worlds.has(z) or z=="test":
+		return null
+	else:
+		row.level = travel_level(z)
+		row.locked = int(slot.level)<row.level
+	return row
+func toggle_transfer_favorite(key: String) -> void:
+	var favs: Array = slot.loadout.get("transferFavs",[]).duplicate()
+	if key in favs:
+		favs.erase(key)
+	elif favs.size()<TRANSFER_FAVS_MAX:
+		favs.append(key)
+	if favs.is_empty():
+		slot.loadout.erase("transferFavs")
+	else:
+		slot.loadout.transferFavs = favs
+## Starts a jump to the row with this key: null when on the way, else why not. The landing happens TRANSFER_DELAY later.
+func instant_transfer(key: String) -> Variant:
+	var why: Variant = transfer_blocked()
+	if why!=null:
+		return why
+	var row: Dictionary = {}
+	for r: Dictionary in transfer_options():
+		if r.key==key:
+			row = r
+	if row.is_empty():
+		return "You can't sense that place from here."
+	if row.locked:
+		return "Reach Lv. %d to travel to %s." % [int(row.level),row.name]
+	var c: RuleCombat = game().combat
+	player.attackSerial += 1
+	player.vel = Vector3.ZERO
+	emit("attack",c.skill_packet(_transfer_context(),"release",{"id":player.id,"kind":"cross","pose":"forehead_transfer","pos":player.pos,"transfer":true}))
+	transfer_pending = {"row":row,"at":game().time+TRANSFER_DELAY}
+	transfer_ready = game().time+TRANSFER_DELAY+TRANSFER_COOLDOWN
+	return null
+func _transfer_context() -> Dictionary:
+	return {"presentation_version":1,"move_id":"InstantTransmission","actor_id":player.id,"action_sequence":int(player.attackSerial),
+		"seed":int(player.attackSerial),"color":RuleRuntime.ki_color(slot.appearance)}
+func _transfer_land(row: Dictionary) -> void:
+	transfer_pending = {}
+	if row.get("rift",false):
+		var err: Variant = game().continue_rift_story()
+		if err is String: emit("notify",{"text":err})
+		return
+	if not row.has("x"):
+		_go(str(row.zone),str(row.name))
+		return
+	var p: Vector3 = transfer_spot(float(row.x),float(row.z))
+	player.pos = p
+	player.vel = Vector3.ZERO
+	player.flying = false
+	player.onGround = true
+	var look := Vector2(float(row.get("lookX",row.x))-p.x,float(row.get("lookZ",row.z))-p.z)
+	if look.length()>0.5:
+		player.yaw = atan2(look.x,look.y)   # face what you came for
+	if zone is RulePlanet:
+		slot.zone = zone.region_at(p.x,p.z) if zone.region_at(p.x,p.z)!="" else str(row.zone)
+	emit("attack",game().combat.skill_packet(_transfer_context(),"impact",{"id":player.id,"pos":p,"destination":p,"transfer":true}))
+	emit("notify",{"text":"Instant Transfer: %s." % row.name})
+## A standing spot near (x, z): outside every collider (free_position), on the floor you would walk on (ground_at
+## with a step's reach, so never under a floor or on a roof), not in water, not inside a building.
+func transfer_spot(x: float,z: float) -> Vector3:
+	zone.ensure_landmark_collision()
+	for r: float in [3.0,6.0,10.0,16.0,26.0]:
+		for i: int in 8:
+			var a: float = i*PI/4.0
+			var p: Vector3 = zone.free_position({"x":x+sin(a)*r,"z":z+cos(a)*r})
+			if zone.surface_at(p.x,p.z)=="water" or not zone.inside_building(p.x,p.z).is_empty():
+				continue
+			p.y = maxf(p.y,zone.ground_at(p.x,p.z,p.y))
+			if zone.ceiling()<INF and p.y>zone.ceiling():
+				continue
+			return p
+	var sp: Dictionary = zone.region_spawn(here())
+	return zone.free_position({"x":float(sp.x),"z":float(sp.z)})
 func distance(p: Dictionary) -> float:
 	return Vector2(p.x-player.pos.x,p.z-player.pos.z).length()
 const DOOR_RANGE := 2.6
@@ -741,7 +907,10 @@ func interact(choose: bool = false) -> Variant:
 func update(dt: float,intents: Dictionary = {}) -> void:
 	if game().rift!=null and game().rift.active():return
 	if player.health<=0 or not is_finite(dt) or dt<=0:
+		transfer_pending = {}
 		return
+	if not transfer_pending.is_empty() and game().time>=float(transfer_pending.at):
+		_transfer_land(transfer_pending.row)
 	if zone is RulePlanet:   # entering an area on the planet map for the first time discovers it
 		var area: String = game().current_region()
 		if area!="" and area not in state.visited:

@@ -17,3 +17,6 @@ Every agent (Claude, Claude subagents, Codex) starts here and keeps it current. 
 2. While working: never undo another agent's in-progress files; small surgical edits.
 3. When you finish a task (or hand over, or run out of tokens): append an entry to `work-log.md` (date, agent/task, files changed, tests, screenshots, what is left), update `snapshot.md` and `backlog.md` if they changed, and record test/fps results in `validation.md`.
 4. Never commit/push unless you are the coordinating Claude session and the user allowed it. Publishing/releasing only when the user says.
+
+## Reports
+After every finished task, write a report (skill `task-report`, ~/.claude/skills/task-report/SKILL.md): done / checked / not done / 3-5 ideas the user could add; save it to `.agent-handoff/reports/<date>-<slug>.md`.

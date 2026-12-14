@@ -126,6 +126,13 @@
         "Five winter outfits",
         "A rare prize from the Rime King",
         "Zeni and XP for every chapter"
+      ],
+      "route": "Snowpeak Village is in Earth's snowy north. Fly there from Amber City, ask a travel pilot, or use Instant Transfer once you've been there.",
+      "news": [
+        "The festival runs from Dec 15 to Jan 6.",
+        "Five winter outfits to earn, plus a rare prize from the Rime King.",
+        "The Rime King waits on the north ridge for the last fight.",
+        "The festival is pinned on the Adventurers' Guild map in Amber City."
       ]
     }
   },
@@ -145,7 +152,13 @@
         "Prismatic cards for three-star clears",
         "Big XP and zeni"
       ],
-      "locked": "Opens once you finish the main story."
+      "locked": "Opens once you finish the main story.",
+      "route": "Finish the main story first. Then talk to Archivist Tem beside any travel pilot, or enter the Time Nexus from the Event Map.",
+      "news": [
+        "The fifteen missions now tell one story, The Unwound Hours.",
+        "After a clear, Continue story starts the next chapter wherever you are.",
+        "Story scenes open each mission and each boss fight. You can skip them."
+      ]
     }
   }
 }
