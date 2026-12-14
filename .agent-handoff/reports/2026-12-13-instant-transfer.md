@@ -13,13 +13,12 @@
 - Chưa kiểm tra: co-op dùng Instant Transfer (chưa có test mạng), chưa chơi tay trên máy bạn.
 
 **Chưa làm / cần biết**
-- Chưa có nút tay cầm (mọi nút đã dùng hết), chỉ bàn phím.
+
 - Bảng hướng dẫn tutorial vẫn hiện mờ phía sau danh sách.
 - Hiệu ứng cột sáng lúc đi hơi nhỏ (hiệu ứng cũ).
 - Chưa đẩy lên GitHub / chưa phát hành.
 
 **Ý tưởng có thể thêm**
-1. Vòng chọn nhanh trên tay cầm: giữ LB + D-pad để mở Instant Transfer (công sức: nhỏ) - lấp chỗ thiếu nút tay cầm.
 2. Dịch chuyển tới đồng đội trong co-op: chọn tên bạn bè để hiện ra cạnh họ (công sức: vừa) - rất hợp với chơi chung.
 3. Làm lại hiệu ứng Instant Transfer cho đẹp hơn: vệt sáng xoáy, âm thanh riêng, bóng mờ để lại (công sức: vừa).
 4. "Dấu ấn khí": cho người chơi tự đặt tối đa 3 điểm ở bất cứ đâu để dịch chuyển về (công sức: vừa) - mở rộng phần Yêu thích.

@@ -8,3 +8,4 @@
 - 2026-12-13: LATER (not now): making the named near-copy characters/races/forms more distinct; publishing/releasing.
 - 2026-12-13: every finished task or agent switch is recorded in AGENT_HANDOFF.md / .agent-handoff/; agents read it and do their part.
 - 2026-12-13: build (1) an Adventurers' Guild hall with an Event Map that guides players to special events, (2) the Rift Patrol / Time Nexus as one continuous story (no return to the Nexus after each mission), (3) skippable cutscenes for the whole storyline (Rift story, missing main-story beats, Winter Festival). Agents briefed in .agent-handoff/briefs/.
+- 2026-12-13 Claude: user has no gamepad: skip pad support in reports/ideas/backlog.
