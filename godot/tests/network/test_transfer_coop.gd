@@ -49,6 +49,33 @@ func test_refused_when_the_teammate_is_indoors_or_on_a_rift_mission() -> void:
 	near(Vector2(r.members.owner.game.player.pos.x - start.x, r.members.owner.game.player.pos.z - start.z).length(), 0.0, 0.5, "did not move")
 	ok(str(r.command("owner", "transfer", ["mate:nobody"])).contains("sense"), "someone not in the room")
 
+func test_call_teammates_sends_an_invite_and_go_lands_beside_the_caller() -> void:
+	var r := room()
+	steps(r, 2)
+	var owner: RuleGame = r.members.owner.game
+	var guest: RuleGame = r.members.guest.game
+	guest.player.pos = Vector3(owner.player.pos.x - 80.0, owner.player.pos.y, owner.player.pos.z + 25.0)
+	r.members.guest.events.clear()
+	eq(r.command("owner", "summon", []), null, "called")
+	var invites: Array = r.members.guest.events.filter(func(e: Dictionary) -> bool: return e.name == "summon")
+	eq(invites.size(), 1, "the teammate gets one invite")
+	eq(str(invites[0].data.from), str(owner.player.id))
+	eq(str(invites[0].data.name), "owner")
+	ok(not r.members.owner.events.any(func(e: Dictionary) -> bool: return e.name == "summon"), "not the caller")
+	ok(str(r.command("owner", "summon", [])).contains("Wait"), "no spamming")
+	eq(r.command("guest", "transfer", ["mate:" + str(invites[0].data.from)]), null, "Go: the usual teammate jump")
+	steps(r, 40)
+	var d := Vector2(owner.player.pos.x - guest.player.pos.x, owner.player.pos.z - guest.player.pos.z).length()
+	ok(d > 1.0 and d < 12.0, "landed beside the caller (%.1f m)" % d)
+
+func test_call_teammates_refused_indoors_and_without_anyone_able_to_come() -> void:
+	var r := room()
+	r.members.guest.game.slot.moves.erase("InstantTransmission")
+	ok(str(r.command("owner", "summon", [])).contains("No teammate"), "nobody who knows Instant Transfer")
+	r.members.guest.game.slot.moves.append("InstantTransmission")
+	r.travel_member("owner", "interior_home")
+	ok(str(r.command("owner", "summon", [])).contains("outside"), "indoors: nowhere to land")
+
 func test_client_mirror_lists_teammates_from_the_snapshot() -> void:
 	var mirror := CoopStoryMirror.new(RuleGame.new(0, fighter(), null), null)
 	var fake := {"latest": {"self": "friend:a", "players": [

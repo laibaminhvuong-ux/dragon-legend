@@ -111,3 +111,76 @@ func test_event_notice_shows_once_and_go_now_sets_off() -> void:
 	ok(not u.notice.is_open, "never twice for the same run")
 	RuleSeason.force = false
 	_done(u)
+
+func test_world_map_ki_mark_pins_ask_then_transfer() -> void:
+	var u := _setup()
+	u.play.game.slot.moves.append("InstantTransmission")
+	eq(u.play.story.place_ki_mark(), null)
+	u.play.story.place_ki_mark()
+	u.play.game.slot.loadout.kiMarks[1].map = "namek"   # a mark on another map: shown on that map's view only
+	var p: Vector3 = u.play.game.player.pos
+	u.play.game.player.pos = Vector3(p.x + 90.0, p.y, p.z + 30.0)
+	u.map.open()
+	var pin: Button = u.map._pins.find_child("MarkPin0", true, false)
+	ok(pin != null, "a pin for the mark on this map")
+	ok(u.map._pins.find_child("MarkPin1", true, false) == null, "none for the other map's mark")
+	eq(pin.tooltip_text, str(u.play.story.ki_marks()[0].name), "its name on hover")
+	pin.pressed.emit()
+	ok(u.map._confirm.visible and u.map._confirm_text.text.begins_with("Transfer to"), "asks first")
+	(u.map._confirm.find_child("ConfirmGo", true, false) as Button).pressed.emit()
+	ok(not u.map.is_open and not u.play.is_frozen(), "the map closes")
+	ok(not u.play.story.transfer_pending.is_empty(), "the jump is on its way")
+	u.play.game.slot.moves.erase("InstantTransmission")
+	u.map.open()
+	eq(u.map._pins.get_child_count(), 0, "no pins before Instant Transfer is learned")
+	u.map.close()
+	_done(u)
+
+class FakeRoom extends RefCounted:
+	var rows: Array = []
+	func teammates(_id: String) -> Array: return rows
+
+func test_call_teammates_row_and_the_summon_card() -> void:
+	var u := _setup()
+	u.play.game.slot.moves.append("InstantTransmission")
+	u.transfer.open()
+	ok(u.transfer._list.find_child("CallMates", true, false) == null, "alone: no Call teammates")
+	u.transfer.close()
+	var r := FakeRoom.new()
+	r.rows = [{"id": "friend:a", "name": "Mira", "map": str(u.play.game.zone.id), "zone": u.play.story.here(), "level": 9, "x": 0.0, "z": 0.0}]
+	u.play.game.combat.party = weakref(r)
+	u.transfer.open()
+	var call: Button = u.transfer._list.find_child("CallMates", true, false)
+	ok(call != null, "co-op: Call teammates under the Teammates heading")
+	u.play.game.combat.party = null
+	u.transfer.close()
+	Events.emit_named("summon", {"from": "friend:a", "name": "Mira", "seconds": 20})
+	ok(u.summon.is_open() and u.summon._line.text == "Mira is calling you", "the card")
+	u.summon.refresh(5.0)
+	ok(u.summon.is_open() and u.summon._hint.text.contains("15 s"), "counts down")
+	u.summon.refresh(16.0)
+	ok(not u.summon.is_open(), "expires after 20 s")
+	Events.emit_named("summon", {"from": "friend:a", "name": "Mira", "seconds": 20})
+	u.input.press("pause")
+	ok(u.handle_input(), "Esc is used by the card")
+	ok(not u.summon.is_open() and not u.play.paused, "Not now, and no pause menu")
+	u.input.end_tick()
+	_done(u)
+
+func test_one_sound_for_an_error_toast_and_hp_text_fits() -> void:
+	var u := _setup()
+	UiKit._error_ms = -100000
+	ok(not UiKit.skip_sound("toast"), "a plain toast sounds")
+	UiKit.sfx(u, "error")
+	ok(UiKit.skip_sound("toast"), "the error's own toast stays quiet")
+	UiKit._error_ms = -100000
+	UiKit.apply_style(3)
+	u.play.game.player.health = 10095.0
+	u.play.game.player.maxHealth = 10095.0
+	u.hud.update_hud(0.016)
+	var font := u.hud._hp_text.get_theme_font("font")
+	var size := u.hud._hp_text.get_theme_font_size("font_size")
+	var w := font.get_string_size(u.hud._hp_text.text, HORIZONTAL_ALIGNMENT_LEFT, -1, size).x
+	ok(w <= u.hud._hp.custom_minimum_size.x * 0.36, "5-digit HP fits (%d px at %d)" % [w, size])
+	UiKit.apply_style(1)
+	_done(u)

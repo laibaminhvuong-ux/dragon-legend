@@ -91,9 +91,27 @@ func _ready() -> void:
 		"forms":
 			await get_tree().create_timer(2.0).timeout
 			if play != null: play_ui.forms.open()
-		"map":
+		"map":   # --pins=1: two Ki Marks on this map, the first one's "Transfer here?" asked
 			await get_tree().create_timer(2.0).timeout
-			if play != null: play_ui.map.open()
+			if play != null:
+				if _args.has("pins"):
+					if "InstantTransmission" not in play.game.slot.moves: play.game.slot.moves.append("InstantTransmission")
+					play.game.slot.loadout.erase("kiMarks")
+					var home: Vector3 = play.game.player.pos
+					play.story.place_ki_mark()
+					play.story.rename_ki_mark(0, "Training rock")
+					play.game.player.pos = home + Vector3(160.0, 0.0, -120.0)
+					play.story.place_ki_mark()
+					play.game.player.pos = home
+				play_ui.map.open()
+				if _args.has("pins"):
+					play_ui.map.ask_mark(0)
+		"summon":   # dev: a teammate's "is calling you" card (solo-staged)
+			await get_tree().create_timer(2.0).timeout
+			if play != null:
+				play.story.dismiss_event_notice("rift")   # co-op never shows the solo event card; keep it out of the shot
+				play_ui.notice.close()
+			Events.emit_named("summon", {"from": "friend:a", "name": "Mira", "seconds": 20})
 		"events":   # dev: the guild's Event Map screen
 			await get_tree().create_timer(2.0).timeout
 			if play != null: play_ui.events.open()
@@ -106,10 +124,16 @@ func _ready() -> void:
 			if play != null:
 				if "InstantTransmission" not in play.game.slot.moves: play.game.slot.moves.append("InstantTransmission")
 				if _args.has("stage"):   # dev: two Ki Marks and two (pretend) co-op teammates in the picker
+					play.story.dismiss_event_notice("rift")   # no Time Nexus card over the picker in the shot
+					play_ui.notice.close()
 					play.game.slot.loadout.erase("kiMarks")
 					play.story.place_ki_mark()
 					play.story.rename_ki_mark(0, "Training rock")
+					var home: Vector3 = play.game.player.pos
+					play.game.player.pos = home + Vector3(0.0, 0.0, -60.0)   # the second mark a short glide away
 					play.story.place_ki_mark()
+					play.story.rename_ki_mark(1, "Ridge path")
+					play.game.player.pos = home
 					_dev_room.rows = [{"id": "friend:a", "name": "Mira", "map": str(play.game.zone.id), "zone": play.story.here(), "level": 42,
 						"x": play.game.player.pos.x + 40.0, "z": play.game.player.pos.z + 20.0},
 						{"id": "friend:b", "name": "Tobi", "map": "interior_home", "zone": "interior_home", "level": 18, "x": 0.0, "z": 0.0, "indoors": true}]
@@ -133,8 +157,11 @@ func _ready() -> void:
 		"notice":   # dev: the event-start notice (events forced on, a fresh notice)
 			await get_tree().create_timer(2.5).timeout
 			if play != null:
-				RuleSeason.force = true
+				RuleSeason.force = not _args.has("nexus")   # --nexus=1: the Time Nexus card instead (main story finished)
 				play.story.state.flags.erase("eventNotices")
+				if _args.has("nexus"):
+					play.game.slot.quests[RuleTables.table("rift_missions").unlock_quest] = {"status": "done", "step": 0, "completions": 1}
+					play.story.state.flags.erase("riftPatrol")
 				play_ui._notice_wait = 0.0
 		"pause", "menu", "dialogue":
 			await get_tree().create_timer(2.0).timeout

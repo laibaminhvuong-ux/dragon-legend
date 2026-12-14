@@ -23,6 +23,13 @@ var bounds := Rect2()
 ## Inside a walk-in building: its frame {x, z, rot, hw, hd} (RuleTown); the camera stays inside its walls.
 var room: Dictionary = {}
 var zoom_target := 1.0
+## Instant Transfer on the same map: the camera glides from where you left to the new spot (glide()).
+const GLIDE := 0.3
+const GLIDE_MARGIN := 1.5   # metres above the tallest ground (roofs, rocks) under the glide path
+var _glide_left := 0.0
+var _glide_from := Vector3.ZERO
+var _glide_look := Vector3.ZERO
+var _look := Vector3.ZERO
 
 func _init(camera: Camera3D, z: RefCounted, cfg: Dictionary) -> void:
 	cam = camera
@@ -41,6 +48,18 @@ func add_zoom(steps: float) -> void:
 func add_look(d: Vector2) -> void:
 	yaw -= d.x if is_finite(d.x) else 0.0
 	pitch = clampf(pitch + (d.y if is_finite(d.y) else 0.0), float(C.minPitch), float(C.maxPitch))
+
+## Starts a GLIDE-second ease from the camera's current spot and aim to wherever update() wants next. No-op before
+## the first update (a freshly loaded map keeps its cut) and inside walk-in buildings / interiors (locked framing).
+func glide() -> void:
+	if _first or not room.is_empty() or bounds.has_area():
+		return
+	_glide_left = GLIDE
+	_glide_from = _pos
+	_glide_look = _look
+
+func gliding() -> bool:
+	return _glide_left > 0.0
 
 func set_yaw(y: float) -> void:
 	if is_finite(y):
@@ -90,7 +109,16 @@ func update(target: Vector3, frame_dt: float, lock_target: Variant = null, scale
 	if bounds.has_area():
 		want.x = clampf(want.x, bounds.position.x, bounds.end.x)
 		want.z = clampf(want.z, bounds.position.y, bounds.end.y)
-	if _first:
+	if _glide_left > 0.0:
+		_glide_left = maxf(0.0, _glide_left - frame_dt)
+		var u := 1.0 - _glide_left / GLIDE
+		u = u * u * (3.0 - 2.0 * u)   # ease in / out
+		_pos = _glide_from.lerp(want, u)
+		look = _glide_look.lerp(look, u)
+		var top: float = zone.ground_at(_pos.x, _pos.z) if zone.has_method("ground_at") else _ground(_pos.x, _pos.z)
+		# over roofs and rocks on the way; the clamp fades out at both ends, where the normal framing already holds
+		_pos.y = maxf(_pos.y, lerpf(_pos.y, top + GLIDE_MARGIN, minf(1.0, sin(u * PI) * 3.0)))
+	elif _first:
 		_pos = want
 		_first = false
 	else:
@@ -98,6 +126,7 @@ func update(target: Vector3, frame_dt: float, lock_target: Variant = null, scale
 	_pos.y = maxf(_pos.y, _ground(_pos.x, _pos.z) + float(C.clearance))
 	# the camera's parent sits at the world origin, so local = world (and this works outside the tree)
 	cam.position = _pos
+	_look = look
 	if not _pos.is_equal_approx(look):
 		cam.transform = cam.transform.looking_at(look, Vector3.UP)
 

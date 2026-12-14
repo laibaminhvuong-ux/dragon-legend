@@ -90,7 +90,7 @@ func _init(p: PlaySession) -> void:
 	_hp_text = UiKit.label("")
 	_hp_text.set_anchors_preset(Control.PRESET_FULL_RECT); _hp_text.offset_right = -16
 	_hp_text.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT; _hp_text.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	_hp_text.add_theme_constant_override("outline_size", 4)
+	_hp_text.add_theme_constant_override("outline_size", 6)
 	_hp.add_child(_hp_text)
 	lv.add_child(_hp)
 	_ki = UiKit.bar("ki", 14.0)
@@ -190,8 +190,20 @@ func _init(p: PlaySession) -> void:
 	Events.rift_boss_phase.connect(on_boss_phase)
 	_on_ui_style()
 
+## The HP numbers shrink until they fit inside 36 % of the bar and its height (5-digit values in Neon Ki's wide font).
+var _hp_fit := -1
+func fit_hp_text() -> void:
+	_hp_fit = _hp_text.text.length()
+	var font := _hp_text.get_theme_font("font")
+	var room := Vector2(_hp.custom_minimum_size.x * 0.36, _hp.custom_minimum_size.y)
+	var size := UiKit.style.size_body
+	while size > 10 and (font.get_string_size(_hp_text.text, HORIZONTAL_ALIGNMENT_LEFT, -1, size).x > room.x or font.get_height(size) > room.y + 2.0):
+		size -= 1
+	_hp_text.add_theme_font_size_override("font_size", size)
+
 ## Style switch (UiKit.restyle): cell count and the key strip follow the new look.
 func _on_ui_style() -> void:
+	_hp_fit = -1
 	_ki.cells = UiKit.style.ki_cells
 	_keys_stamp = ""
 	UiKit.tint(_progress, "font_color", "ghost" if UiKit.style.id == "sky_scroll" else "accent")
@@ -286,6 +298,8 @@ func update_hud(dt: float) -> void:
 		_hp.snap(hp); _ki.snap(ki); _xp.snap(xp)
 	_hp.value = hp; _ki.value = ki; _xp.value = xp
 	_hp_text.text = "%d / %d" % [ceili(float(s.health)), int(s.maxHealth)]
+	if _hp_text.text.length() != _hp_fit:
+		fit_hp_text()
 	_ki_text.text = "Ki %d / %d" % [int(s.ki), int(s.maxKi)]
 	_vignette.visible = _hp.is_low()
 	if _vignette.visible:

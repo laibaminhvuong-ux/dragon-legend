@@ -30,6 +30,7 @@ func teammates() -> Array:
 	if client==null: return []
 	var me: String = str(client.latest.get("self",""))
 	return client.latest.get("players",[]).filter(func(p: Dictionary) -> bool: return str(p.get("id",""))!=me and bool(p.get("active",false)) and p.has("map"))
+func call_teammates() -> Variant: send("summon"); return null
 func use_item(id: String) -> bool: send("item",[id]); return true
 func interact(_choose: bool = false) -> Variant: send("talk"); return "offer"
 func track_quest(id: String) -> bool:

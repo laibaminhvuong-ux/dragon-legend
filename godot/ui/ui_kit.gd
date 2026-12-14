@@ -86,8 +86,17 @@ static func tint(c: Control, prop: String, token: String) -> Control:
 	c.add_theme_color_override(prop, style.c.get(token, style.c.text))
 	return c
 
+## An error's toast stays quiet: the error sound already played (one sound, not two on top of each other).
+static var _error_ms := -100000
+static func skip_sound(event: String) -> bool:
+	var now := Time.get_ticks_msec()
+	if event == "error":
+		_error_ms = now
+	return event == "toast" and now - _error_ms < 250
 ## Style sound for a UI event: hover, click, confirm, back, open, toast, error, crack (assets/audio/ui/<style>/).
 static func sfx(owner: Node, event: String) -> bool:
+	if skip_sound(event):
+		return false
 	return GameSfx.play(owner, "ui/%s/%s" % [style.id, event], -6.0 if event == "hover" else 0.0)
 
 ## A keycap with the player's key for `action` and what it does (key-hint strips).

@@ -366,12 +366,17 @@ func event_travel(id: String) -> Variant:
 	if z!=here():
 		_go(z,where)
 	return null
-## A dated event (events.json `from`/`to`) that is live and not yet announced to this fighter: {id, key, name, start},
-## else null. One notice per event per run of its window (key "<id>:<year it opened>", kept in flags.eventNotices).
+## A dated event (events.json `from`/`to`) that is live and not yet announced to this fighter, or the Time Nexus once Rift
+## Patrol opens (key "rift"): {id, key, name, start[, title]}, else null.
+## One notice per event per run of its window (key "<id>:<year it opened>", kept in flags.eventNotices).
 func event_notice(date: Dictionary = {}) -> Variant:
 	var today: Dictionary = date if not date.is_empty() else Time.get_date_dict_from_system()
 	var seen: Array = state.flags.get("eventNotices",[])
 	var events: Dictionary = RuleTables.table("events")
+	var rift: RuleRiftPatrol = game().rift
+	if events.has("rift") and "rift" not in seen and rift!=null and rift.available() and not state.flags.get("riftPatrol",false):
+		return {"id":"rift","key":"rift","name":str(events.rift.name),"title":"The Time Nexus is open",
+			"start":"Rift Patrol is recruiting. Archivist Tem waits beside every travel pilot."}   # once, when the main story ends
 	for id: String in events:
 		var ev: Dictionary = events[id]
 		if not ev.has("from") or not ev.has("guide") or not (RuleSeason.active(id) if date.is_empty() else RuleSeason.active(id,date)):
@@ -389,6 +394,8 @@ func dismiss_event_notice(key: String) -> void:
 ## The notice's "Go now": an Instant Transfer to the event's start when learned and allowed, else the Event Map's
 ## waypoint. null when on the way, else the toast to show.
 func event_go_now(id: String) -> Variant:
+	if str(RuleTables.table("events").get(id,{}).get("unlock",""))=="rift":
+		return event_travel(id)   # the Event Map's way in: straight through the Time Nexus gate
 	if not guide_event(id):
 		return "No route to that event from here."
 	var why: Variant = transfer_blocked()
@@ -502,6 +509,9 @@ func _land_or_arrive(row: Dictionary,map: String,x: float,z: float) -> void:
 func teammates() -> Array:
 	var party: WeakRef = game().combat.party
 	return party.get_ref().teammates(str(player.id)) if party!=null and party.get_ref()!=null else []
+## "Call teammates": the room asks them over (CoopStoryMirror sends `summon`); playing alone there is no one to call.
+func call_teammates() -> Variant:
+	return "Calling teammates works in co-op."
 ## The HUD arrow's target (navigation(): tracked / main quest, event waypoint), else the next main quest's giver, else
 ## the Rift story's next chapter.
 func _transfer_objective() -> Variant:
@@ -586,8 +596,9 @@ func _transfer_arrive() -> void:
 	var a: Variant = slot.get("transferArrive")
 	slot.erase("transferArrive")
 	if a is Dictionary and str(a.get("map",""))==str(zone.id):
-		_transfer_place(a)
-func _transfer_place(row: Dictionary) -> void:
+		_transfer_place(a,false)
+## glide: the camera glides from where you left (same map); a new map keeps the cut.
+func _transfer_place(row: Dictionary,glide: bool = true) -> void:
 	var p: Vector3 = transfer_spot(float(row.x),float(row.z))
 	player.pos = p
 	player.vel = Vector3.ZERO
@@ -598,7 +609,7 @@ func _transfer_place(row: Dictionary) -> void:
 		player.yaw = atan2(look.x,look.y)   # face what you came for
 	if zone is RulePlanet:
 		slot.zone = zone.region_at(p.x,p.z) if zone.region_at(p.x,p.z)!="" else str(row.get("zone",here()))
-	emit("attack",game().combat.skill_packet(_transfer_context(),"impact",{"id":player.id,"pos":p,"destination":p,"transfer":true}))
+	emit("attack",game().combat.skill_packet(_transfer_context(),"impact",{"id":player.id,"pos":p,"destination":p,"transfer":true,"glide":glide}))
 	emit("notify",{"text":"Instant Transfer: %s." % row.name})
 # ---- Ki Marks: up to 3 spots a fighter marks to come back to by Instant Transfer (slot.loadout.kiMarks) ----
 const KI_MARKS_MAX := 3

@@ -29,3 +29,4 @@ All feature work done and tests green (469/469), but a severe fps regression blo
 - TASK U phase 1 (3 UI style mockups): DONE, waiting for the user's pick (C:/Users/Public/ui_styles/style1-3.png vs current.png); phase 2 plan in backlog.md.
 - TASK I (teammate jump, new Instant Transfer fx, Ki Marks, event-start notice): DONE (see work-log); uncommitted.
 - TASK U2 (3 UI styles selectable in Settings, per-style UI sounds, boss-bar phase break): DONE (see work-log); uncommitted, shares play_ui/main.gd with TASK I.
+- TASK I2 (Ki Mark map pins, 0.3 s transfer camera glide, Call teammates, Time Nexus notice, UI polish): DONE (see work-log); uncommitted. Suite 526/526.

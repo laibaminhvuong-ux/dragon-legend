@@ -13,6 +13,7 @@ var rift: RiftBoard
 var events: EventMap
 var transfer: TransferPicker
 var notice: EventNotice
+var summon: SummonNotice
 var map: WorldMap
 var radar: DragonRadar
 var tutorial: TutorialPanel
@@ -86,6 +87,8 @@ func _init(p: PlaySession, gi: GameInput) -> void:
 	notice.closed.connect(func() -> void:
 		play.freeze("notice", false)
 		input.capture = not play.paused)
+	summon = SummonNotice.new(p)
+	add_child(summon)
 	map = WorldMap.new(p)
 	add_child(map)
 	map.open_events = func() -> void:
@@ -130,6 +133,8 @@ func _transfer_flash(d: Dictionary) -> void:
 	if impact:
 		f.color.a = 0.8
 		play.follow.set_yaw(float(play.game.player.yaw))   # the camera turns with you to face the destination
+		if d.get("glide", false) and not cutscene.active:
+			play.follow.glide()   # same map: a short glide from where you left, so the afterimage and landing show
 	t.tween_property(f, "color:a", 0.0, 0.35)
 	t.tween_callback(f.queue_free)
 
@@ -226,6 +231,13 @@ func handle_input() -> bool:
 		return true
 	if play.paused:
 		return false
+	if summon.is_open():   # a teammate's call: I goes, Esc declines
+		if input.pressed("instant_transfer"):
+			summon.go()
+			return true
+		if input.pressed("pause"):
+			summon.not_now()
+			return true
 	# A visible cursor lets players select HUD quests without firing or moving.
 	var selecting := Input.is_key_pressed(KEY_ALT)
 	input.capture = not selecting and not play.is_frozen()
@@ -265,6 +277,7 @@ func refresh(dt: float) -> void:
 	radar.refresh(play.story, play.game.player.pos, play.follow.yaw, dt, play.is_frozen())
 	tutorial.refresh(dt, rpg.is_open or play.paused or cutscene.active)
 	_check_event_notice(dt)
+	summon.refresh(dt)
 
 ## A live event this fighter has not been told about yet: the Go now / Later card, checked a moment after loading
 ## and every few seconds while playing, never over a menu, cutscene or fight. Solo only (co-op saves live on the host).

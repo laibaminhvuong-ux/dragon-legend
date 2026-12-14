@@ -2,7 +2,8 @@ class_name WorldMap
 extends Control
 # The world map (N): the loaded map drawn from its terrain grid (sea, grass, sand, rock, snow, shaded by height),
 # its areas and towns by name (undiscovered ones as "???"), the quest waypoint and you. The game pauses while it is
-# open. Works for planets and single areas alike.
+# open. Works for planets and single areas alike. Once Instant Transfer is learned, your Ki Marks on this map show as
+# pins (name on hover); clicking one asks "Transfer here?" and jumps through the same rules as the picker.
 
 signal opened
 signal closed
@@ -15,6 +16,10 @@ var _image: TextureRect
 var _overlay: Control
 var _title: Label
 var _tex_for := ""
+var _pins: Control
+var _confirm: PanelContainer
+var _confirm_text: Label
+var _confirm_mark := -1
 var open_events: Callable   # PlayUi: close the map, open the guild's Event Map
 
 func _init(p: PlaySession) -> void:
@@ -48,6 +53,27 @@ func _init(p: PlaySession) -> void:
 	_overlay.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_overlay.draw.connect(_draw_overlay)
 	box.add_child(_overlay)
+	_pins = Control.new()
+	_pins.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_pins.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	box.add_child(_pins)
+	_confirm = PanelContainer.new()
+	UiKit.style_panel(_confirm, "card")
+	_confirm.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
+	_confirm.grow_horizontal = Control.GROW_DIRECTION_BOTH; _confirm.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	_confirm.offset_bottom = -16
+	var cv := HBoxContainer.new()
+	cv.add_theme_constant_override("separation", 10)
+	_confirm.add_child(cv)
+	_confirm_text = UiKit.label("")
+	_confirm_text.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	cv.add_child(_confirm_text)
+	var go := UiKit.button("Go", func() -> void: transfer_to_mark(_confirm_mark), true)
+	go.name = "ConfirmGo"
+	cv.add_child(go)
+	cv.add_child(UiKit.button("Cancel", func() -> void: _confirm.visible = false))
+	_confirm.visible = false
+	box.add_child(_confirm)
 	var foot := HBoxContainer.new()
 	var hint := UiKit.label("N or Esc to close", "Muted")
 	hint.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -70,6 +96,7 @@ func open() -> void:
 		_image.texture = ImageTexture.create_from_image(picture(play.world.get_node("Terrain").get_meta("grid"), play.game.zone))
 		_tex_for = str(play.game.zone.id)
 	_overlay.queue_redraw()
+	_build_pins()
 
 func close() -> void:
 	if not is_open:
@@ -77,6 +104,70 @@ func close() -> void:
 	is_open = false
 	_panel.visible = false
 	closed.emit()
+
+## Ki Mark pins for marks on this map (other maps' marks show when you are on that map). Pins sit on anchors
+## (fractions of the map), so they need no layout pass.
+func _build_pins() -> void:
+	for c in _pins.get_children():
+		_pins.remove_child(c); c.queue_free()
+	_confirm.visible = false
+	if not play.story.transfer_learned():
+		return
+	var marks: Array = play.story.ki_marks()
+	var zone: RuleZone = play.game.zone
+	var half: float = float(zone.size) / 2.0
+	for i: int in marks.size():
+		var m: Dictionary = marks[i]
+		if str(m.get("map", "")) != str(zone.id):
+			continue
+		var pin := Pin.new(str(m.name))
+		pin.name = "MarkPin%d" % i
+		pin.anchor_left = (float(m.x) + half) / (half * 2.0); pin.anchor_right = pin.anchor_left
+		pin.anchor_top = (half - float(m.z)) / (half * 2.0); pin.anchor_bottom = pin.anchor_top
+		pin.offset_left = -11; pin.offset_right = 11; pin.offset_top = -30; pin.offset_bottom = 0   # the tip on the spot
+		pin.pressed.connect(ask_mark.bind(i))
+		_pins.add_child(pin)
+
+## A pin was clicked: "Transfer here?" with Go / Cancel.
+func ask_mark(i: int) -> void:
+	_confirm_mark = i
+	_confirm_text.text = "Transfer to %s?" % str(play.story.ki_marks()[i].name)
+	_confirm.visible = true
+	if is_inside_tree():
+		(_confirm.find_child("ConfirmGo", true, false) as Button).grab_focus.call_deferred()
+
+## Go: the map closes and the jump starts (RuleStory.instant_transfer, same blocks and cooldown as the picker).
+func transfer_to_mark(i: int) -> void:
+	close()
+	var err: Variant = play.story.instant_transfer("mark:%d" % i)
+	if err is String:
+		Events.emit_named("notify", {"text": err})
+
+## A Ki Mark pin: a small teardrop in the style's accent, its name shown while hovered or focused.
+class Pin extends Button:
+	var _tag: Label
+	func _init(mark_name: String) -> void:
+		flat = true
+		focus_mode = Control.FOCUS_ALL
+		tooltip_text = mark_name
+		_tag = UiKit.label(mark_name)
+		_tag.add_theme_constant_override("outline_size", 5)
+		_tag.custom_minimum_size.x = 240
+		_tag.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		_tag.position = Vector2(11 - 120, -28)
+		_tag.visible = false
+		_tag.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		add_child(_tag)
+		mouse_entered.connect(func() -> void: _tag.visible = true; UiKit.sfx(self, "hover"))
+		mouse_exited.connect(func() -> void: _tag.visible = has_focus())
+		focus_entered.connect(func() -> void: _tag.visible = true)
+		focus_exited.connect(func() -> void: _tag.visible = is_hovered())
+	func _draw() -> void:
+		var c := UiKit.ACCENT
+		draw_colored_polygon(PackedVector2Array([Vector2(4, 13), Vector2(18, 13), Vector2(11, 30)]), c)
+		draw_circle(Vector2(11, 10), 9.0, c)
+		draw_circle(Vector2(11, 10), 9.0, Color(0, 0, 0, 0.8), false, 2.0)
+		draw_circle(Vector2(11, 10), 3.5, Color(0.05, 0.05, 0.08))
 
 ## The map picture from a terrain grid: colour by ground type, light from the north-west by slope.
 static func picture(grid: Dictionary, zone: RefCounted) -> Image:

@@ -41,3 +41,40 @@ func test_zoom_eases() -> void:
 	f.update(Vector3.ZERO, 1.0 / 60.0)
 	ok(f.zoom > f.zoom_target + 0.05, "eases toward the target instead of jumping")
 	f.cam.free()
+
+## A flat field with a 20 m block (a roof) between x = 60 and x = 140.
+class Roof extends RefCounted:
+	func height_at(_x: float, _z: float) -> float:
+		return 0.0
+	func ground_at(x: float, _z: float) -> float:
+		return 20.0 if x > 60.0 and x < 140.0 else 0.0
+
+func test_transfer_glide_eases_over_the_ground_and_lands_on_the_framing() -> void:
+	var tmp := _cam()
+	var c := Camera3D.new()
+	var f := FollowCamera.new(c, Roof.new(), tmp.C)
+	tmp.cam.free()
+	f.glide()
+	ok(not f.gliding(), "before the first frame (a new map): no glide, the cut stays")
+	for i in 30:
+		f.update(Vector3.ZERO, 1.0 / 60.0)
+	var start := c.position
+	var goal := Vector3(200, 0, 0)
+	f.glide()
+	ok(f.gliding())
+	var xs: Array = []
+	for i in 9:   # 0.15 s: half way
+		f.update(goal, 1.0 / 60.0)
+		xs.append(c.position.x)
+	ok(c.position.x > start.x + 40.0 and c.position.x < goal.x - 40.0, "mid-glide between the two spots (x %.1f)" % c.position.x)
+	ok(c.position.y >= 21.4, "above the roof under it (y %.1f)" % c.position.y)
+	ok(xs[1] - xs[0] < xs[8] - xs[7], "eases in")
+	for i in 12:
+		f.update(goal, 1.0 / 60.0)
+	ok(not f.gliding(), "0.3 s")
+	var settled := FollowCamera.new(Camera3D.new(), Roof.new(), f.C)
+	settled.set_yaw(f.yaw)
+	settled.update(goal, 1.0 / 60.0)
+	ok(c.position.distance_to(settled.cam.position) < 0.6, "ends on the normal framing")
+	settled.cam.free()
+	c.free()

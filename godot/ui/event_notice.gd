@@ -2,7 +2,8 @@ class_name EventNotice
 extends Control
 # The one-time "an event has started" card (RuleStory.event_notice): its name, where it starts, and two buttons.
 # Go now: Instant Transfer to the start once learned and allowed, else the Event Map's waypoint
-# (RuleStory.event_go_now). Later: just closes. Either way this run of the event is not announced again.
+# (RuleStory.event_go_now). Later: just closes. Either way this run of the event is not announced again. The same card
+# says when the Time Nexus opens (Go now: through its gate, like the Event Map).
 
 signal opened
 signal closed
@@ -44,7 +45,7 @@ func _init(p: PlaySession) -> void:
 
 func show_notice(n: Dictionary) -> void:
 	notice = n
-	_title.text = "%s has started" % n.name
+	_title.text = str(n.get("title", "%s has started" % n.name))
 	_line.text = str(n.start)
 	_panel.visible = true
 	if not is_open:

@@ -147,6 +147,26 @@ func _private_event(identity: String,name: String,payload: Dictionary) -> void:
 	var queue: Array = members[identity].events
 	while queue.size()>=96: queue.pop_front()
 	queue.append({"name":name,"data":CoopCodec.json_value(payload)})
+## "Call teammates" (Instant Transfer picker): each teammate in play who knows Instant Transfer gets a private
+## "summon" invite; their Go is the usual `transfer` to "mate:<caller id>", with the same refusals.
+const SUMMON_SECONDS := 20.0
+const SUMMON_COOLDOWN := 10.0
+func summon(identity: String) -> Variant:
+	var m: Dictionary = members[identity]
+	var g: RuleGame = m.game
+	if g.rift!=null and g.rift.active(): return "Not during a Rift mission."
+	if str(g.zone.def.get("kind",""))=="interior": return "Step outside first, so your teammates have somewhere to land."
+	if time<float(m.get("nextSummonAt",0.0)): return "You just called. Wait %d s." % ceili(float(m.nextSummonAt)-time)
+	var sent := 0
+	for id: String in members:
+		var other: Dictionary = members[id]
+		if id==identity or not other.active or not other.story.transfer_learned(): continue
+		_private_event(id,"summon",{"from":str(g.player.id),"name":str(m.name),"seconds":SUMMON_SECONDS})
+		sent += 1
+	if sent==0: return "No teammate can answer right now (they need Instant Transfer)."
+	m.nextSummonAt = time+SUMMON_COOLDOWN
+	_private_event(identity,"notify",{"text":"Called %d teammate%s." % [sent,"" if sent==1 else "s"]})
+	return null
 func give_zeni(identity: String,target_player_id: String,amount: Variant) -> Variant:
 	if not members.has(identity): return "Join a server to send zeni"
 	var sender: Dictionary = members[identity]
@@ -236,6 +256,7 @@ func command(identity: String,name: String,args: Array) -> Variant:
 		"transfer_fav":
 			if value is String and value.length()<=80: story.toggle_transfer_favorite(value)
 			return null
+		"summon": return summon(identity)
 		"mark_place": return story.place_ki_mark()
 		"mark_rename": return story.rename_ki_mark(int(value),args[1]) if args.size()==2 and (value is int or value is float) and args[1] is String else "Invalid Ki Mark."
 		"mark_delete":

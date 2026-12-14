@@ -192,6 +192,22 @@ func test_event_notice_once_per_run_with_go_now() -> void:
 	ok(fresh.story.transfer_pending.is_empty())
 	RuleSeason.force = false
 
+func test_time_nexus_notice_once_when_rift_patrol_opens() -> void:
+	var s := _learned()
+	eq(s.story.event_notice(), null, "main story not finished: nothing")
+	s.slot.quests[RuleTables.table("rift_missions").unlock_quest] = {"status": "done", "step": 0, "completions": 1}
+	var n: Variant = s.story.event_notice()
+	ok(n is Dictionary and n.key == "rift", "Rift Patrol just opened: %s" % n)
+	eq(str(n.title), "The Time Nexus is open")
+	s.story.dismiss_event_notice("rift")
+	eq(s.story.event_notice(), null, "once")
+	s.slot.story.flags.eventNotices = []
+	s.slot.story.flags.riftPatrol = true
+	eq(s.story.event_notice(), null, "not for fighters who already joined")
+	s.slot.story.flags.erase("riftPatrol")
+	eq(s.story.event_go_now("rift"), null, "Go now: through the Nexus gate")
+	ok(s.bus.log.any(func(e: Dictionary) -> bool: return e.event == "travel" and str(e.value.zone) == "time_nexus"), "travels to the Time Nexus")
+
 class FakeRoom extends RefCounted:
 	var rows: Array = []
 	func teammates(_id: String) -> Array: return rows

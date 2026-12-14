@@ -4,7 +4,8 @@ extends Control
 # then pinned favourites, unlocked areas (the pilot's list and level gates, RuleStory.travel_options) and named spots
 # in this area. The star pins an entry (saved per fighter). The game pauses while it is open; the jump, its checks
 # and cooldown are in the rules (RuleStory.instant_transfer), errors become toasts. Ki Marks (up to 3 spots you mark,
-# rename and delete here) and Teammates (co-op: land beside a friend) sit right under the objective.
+# rename and delete here) and Teammates (co-op: land beside a friend, or call them all to you) sit right under the
+# objective.
 
 signal opened
 signal closed
@@ -91,6 +92,14 @@ func place_mark() -> void:
 		Events.emit_named("notify", {"text": err})
 	_build()
 
+## Co-op: every teammate gets an invite to jump to you (RuleStory.call_teammates).
+func call_mates() -> void:
+	var err: Variant = play.story.call_teammates()
+	if err is String:
+		Events.emit_named("notify", {"text": err})
+		return
+	close()
+
 func delete_mark(i: int) -> void:
 	play.story.delete_ki_mark(i)
 	_build()
@@ -141,6 +150,11 @@ func _build() -> void:
 		if group != head:
 			head = group
 			_list.add_child(UiKit.tint(UiKit.label(HEADS[group], "Muted"), "font_color", "accent"))
+			if group == "mate":
+				var call := UiKit.button("Call teammates to you", call_mates)
+				call.name = "CallMates"
+				call.tooltip_text = "Each teammate gets a 20 s invite to jump to you"
+				_list.add_child(call)
 		var row := HBoxContainer.new()
 		var text := str(r.name) + ("  · " + str(r.sub) if str(r.get("sub", "")) != "" else "")
 		if r.locked:
