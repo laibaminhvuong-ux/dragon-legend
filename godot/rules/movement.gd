@@ -12,6 +12,11 @@ const BOOST_MULT := 2.6
 const BOOST_COOLDOWN := 6.0
 const LAUNCH_TIME := 0.55
 const LAUNCH_SPEED := 24.0
+## On foot you stay on ground that falls away (player report 2026-12-31: downhill looked like one long jump): down the
+## steepest slope you can also walk up (WALKABLE_Y, as in RuleCollision), or down a ledge you can also step up (STEP_DOWN).
+const WALKABLE_Y := 0.62
+const SLOPE_DROP := 1.27   # metres down per metre moved at WALKABLE_Y: sqrt(1 - y*y) / y
+const STEP_DOWN := 0.6
 static func turn_towards(a: float,b: float,step: float) -> float:
 	var delta: float = fposmod(b-a+PI,TAU)-PI
 	return b if absf(delta)<=step else a+signf(delta)*step
@@ -99,6 +104,7 @@ func step(entity: Dictionary,it: Dictionary,dt: float,zone: RefCounted) -> void:
 			entity.vel.y = m.jumpSpeed
 			entity.onGround = false
 		entity.vel.y -= m.gravity*zone.gravity*dt
+	var start: Vector3 = entity.pos
 	var dash_dt: float = minf(dt,entity.dashRemaining)
 	entity.pos.x += float(entity.get("dashX",0))*m.dashSpeed*dash_dt+entity.vel.x*(dt-dash_dt)
 	entity.pos.z += float(entity.get("dashZ",0))*m.dashSpeed*dash_dt+entity.vel.z*(dt-dash_dt)
@@ -117,7 +123,11 @@ func step(entity: Dictionary,it: Dictionary,dt: float,zone: RefCounted) -> void:
 	entity.pos.x = x
 	entity.pos.z = z
 	var floor_y: float = zone.ground_at(x,z,entity.pos.y) if zone.has_method("ground_at") else zone.height_at(x,z)
-	if entity.pos.y<=floor_y:
+	# onGround is still last step's here; a jump, flight or a boost has cleared it already
+	var drop: float = start.y-floor_y
+	var follows: bool = entity.onGround and can_move and not entity.flying and entity.vel.y<=0 and drop>0 \
+		and drop<=maxf(STEP_DOWN,SLOPE_DROP*Vector2(x-start.x,z-start.z).length()) and zone.normal_at(x,z).y>=WALKABLE_Y
+	if entity.pos.y<=floor_y or follows:
 		entity.pos.y = floor_y
 		if entity.vel.y<0:
 			entity.vel.y = 0.0
