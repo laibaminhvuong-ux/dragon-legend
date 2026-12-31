@@ -27,15 +27,15 @@ static func build(type: String, g: Node3D, zone: RefCounted, l: Dictionary) -> v
 
 class G extends LandmarksOrigins.B:
 	func hall() -> void:
-		var stone := mat(0x8c8478, {"stone": true, "rough": 0.9})
-		var plaster := mat(0xe6dcc4, {"rough": 0.85, "wrap": true})
-		var timber := mat(0x6a4a2e, {"rough": 0.8})
-		var dark := mat(0x4a3220, {"rough": 0.8})
-		var roof := mat(0x3c5a7a, {"rough": 0.7})
-		var gold := mat(0xd8a640, {"metal": 0.8, "rough": 0.3})
+		var stone := mat(0x8c8478, {"stone": true, "rough": 0.9, "kind": "stone"})
+		var plaster := mat(0xe6dcc4, {"rough": 0.85, "wrap": true, "kind": "plaster"})
+		var timber := mat(0x6a4a2e, {"rough": 0.8, "kind": "timber"})
+		var dark := mat(0x4a3220, {"rough": 0.8, "kind": "timber"})
+		var roof := mat(0x3c5a7a, {"rough": 0.7, "kind": "tile"})
+		var gold := mat(0xd8a640, {"metal": 0.8, "rough": 0.3, "kind": "gold"})
 		var cloth := roof                                  # banners in the roof's slate blue (fewer merged meshes)
 		var trim := timber                                 # framing, benches, table top: decoration (never solid)
-		var glow := mat(0xffd89a, {"emissive": 0xffc870, "glow": 1.2})
+		var glow := mat(0xffd89a, {"emissive": 0xffc870, "glow": 1.2, "kind": "light"})
 		no_collision.append_array([timber, gold])
 		no_shadow.append(glow)
 		var hw := W * 0.5
@@ -81,6 +81,7 @@ class G extends LandmarksOrigins.B:
 			_star(gold, Vector3(s * (hw - 1.4), 3.2, hd + 0.42), 0.4, false)
 			box(0.35, 0.5, 0.35, glow, s * 4.5, 3.2, hd + 0.75)      # lanterns either side of the arch
 			box(0.12, 0.12, 0.5, dark, s * 4.5, 3.6, hd + 0.5)
+		model("guildhall")
 		lamp(Vector3(0, 3.8, 0.5), 1.6, 13.0)
 		lamp(Vector3(0, 3.2, -3.6), 0.9, 7.0)
 		_table(timber, dark, gold)

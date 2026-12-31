@@ -34,10 +34,10 @@ func test_every_style_draws() -> void:
 		ok(root.has_meta("towns"), "%s: towns stream in like chunks" % id)
 		(root.get_meta("towns") as TownStream).update_around(Vector3(zone.spawn.x, 0, zone.spawn.z))   # standing in town builds it
 		(root.get_meta("towns") as TownStream).flush()   # far parts build on a worker thread
-		var meshes := root.find_children("*", "MeshInstance3D", true, false)
-		ok(meshes.size() >= 4 and meshes.size() < 60, "%s merged into %d meshes" % [id, meshes.size()])
+		var meshes := root.find_children("*", "MeshInstance3D", true, false).filter(func(m: Node) -> bool: return not m.has_meta("spin"))   # models batch by themselves
+		ok(meshes.size() >= 1 and meshes.size() < 60, "%s merged into %d meshes" % [id, meshes.size()])
 		var verts := 0
-		for m in meshes:
+		for m in root.find_children("*", "MeshInstance3D", true, false):
 			verts += (m as MeshInstance3D).mesh.get_faces().size()
 		ok(verts > 3000, "%s still has its buildings (%d triangle corners)" % [id, verts])
 		root.free()

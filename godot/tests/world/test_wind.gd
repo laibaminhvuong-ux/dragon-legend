@@ -99,9 +99,9 @@ func test_props_and_grass_wire_wind() -> void:
 	var zone := _zone("earth_plains")
 	var root: Node3D = load("res://world/props.gd").build(zone, "low")
 	var bushes := 0
-	for c in root.find_children("Scan_*", "MultiMeshInstance3D", true, false):
+	for c in root.find_children("bush_*", "MultiMeshInstance3D", true, false) + root.find_children("Scan_*", "MultiMeshInstance3D", true, false):
 		var o: Material = (c as MultiMeshInstance3D).material_override
-		if o is ShaderMaterial and (o as ShaderMaterial).shader.resource_path.ends_with("foliage_scan.gdshader"):
+		if o is ShaderMaterial and ((o as ShaderMaterial).shader.code.contains("wind_time")):
 			bushes += 1
 	ok(bushes > 0, "bushes use the wind shader (%d tiles)" % bushes)
 	root.free()

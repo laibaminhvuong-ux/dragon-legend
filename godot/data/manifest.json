@@ -47,7 +47,7 @@
     "tools/skill_presentation.mjs": "447b6907ff183affbc451f0cfc6ea987c0e928256f7a3c5f988cc01a5636b322",
     "tools/rift_patrol.mjs": "b0e3323d71ab4d1019f1d9c16821a0f9abb8330b4e3f27ded03ece48475cc998",
     "tools/origins.mjs": "97858b7fdf33c5a81fa201c40e16bd6bc96606f26584eee3347806f7260a6a8e",
-    "tools/godot_additions.mjs": "2a789f5e48387ae95e7c9a89b36b115ce1cbccea75c52c4267fda7de1f340b6d",
+    "tools/godot_additions.mjs": "dbf74ee9c5a5572335e41988dab491bef4371d6ae36a6657a49eb509656d8f12",
     "tools/xmas_event.mjs": "e73eef1760b85cff66e3b899caa2587ed5b6362b315ecffaf776e885e062dbde",
     "tools/xmas_looks.mjs": "ec97d8377d0e27298f8349db51b51c6f048ad7c7ef11efb6d1f6978b122d6d82",
     "tools/story_scenes.mjs": "b7e02a580749d66043d10750e315f3420fcb32411d140accabf094e4e979a828",
@@ -122,8 +122,8 @@
       "entries": 26
     },
     "races.json": {
-      "sha256": "8702fc78a067a66bc4c1f6d364ceeab48b383aa08114caba05d80b57d050ca8c",
-      "bytes": 4150,
+      "sha256": "51908d4ca5fffff29c98f9bbe95e4de29feb0ebb37980f2c63a7ef18094601d0",
+      "bytes": 4240,
       "kind": "object",
       "entries": 6
     },
@@ -134,16 +134,16 @@
       "entries": 6
     },
     "outfits.json": {
-      "sha256": "e69ff32be8095258ec4b396d261275a93e2977726da9c8609178681e2ce349b0",
-      "bytes": 3455,
+      "sha256": "711d7f60fd757af6b7e7ff31e0ff248c9bf4f02b165dfb8d2b6c4b15f9fc6484",
+      "bytes": 3774,
       "kind": "object",
-      "entries": 19
+      "entries": 21
     },
     "outfit_order.json": {
-      "sha256": "2dafc8886fd26fb91b7a345862edff446866ae0e482c5f51b92920166baaa285",
-      "bytes": 305,
+      "sha256": "9a194e58d075d5e02b397e1c8f535284c3d78ca4bdc0e72cae3bb87b67eb6326",
+      "bytes": 336,
       "kind": "array",
-      "entries": 19
+      "entries": 21
     },
     "accessories.json": {
       "sha256": "f165f2e4d7fc2b15deb3966b395cefc583e8278a6fc86d4fe537e12a0fd6456a",
@@ -236,8 +236,8 @@
       "entries": 3
     },
     "appearance.json": {
-      "sha256": "a210cac6d74f19589e4686c2f2faf51ac0998a2f3763826fa304c6409b17aeb9",
-      "bytes": 2115,
+      "sha256": "054615a8dcad367feb7c754c94553b45577c189eccea4590e5a13fb55582c8dd",
+      "bytes": 2238,
       "kind": "object",
       "entries": 8
     },

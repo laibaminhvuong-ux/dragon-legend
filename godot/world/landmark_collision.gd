@@ -466,7 +466,7 @@ static func ensure(zone: RuleZone) -> void:
 			var l: Dictionary = zone.landmarks[i]
 			if str(l.type) == "town" or not WorldLandmarks.has_builder(str(l.type)):
 				continue   # towns: RuleTown walls/floors are rule colliders already
-			var g := WorldLandmarks.build_one(zone, l)
+			var g := WorldLandmarks.build_one(zone, l, false)
 			var res := _result(zone, g, points)
 			g.free()
 			list.append([i, res[0], res[1]])

@@ -1,5 +1,5 @@
 extends TestCase
-# Character audit task 3 (2026-12-13): the creator starts in the original Wayfarer Jacket (not the hero's gi), with
+# Character audit task 3 (2026-12-13) + graphics spec 2026-12-30: the creator starts in the original Ridge School gi, with
 # per-race hair and colours; saves keep their stored look; NPC palette / material / silhouette pass.
 
 func test_default_look_is_original_per_race() -> void:
@@ -8,7 +8,7 @@ func test_default_look_is_original_per_race() -> void:
 	for race: String in RuleTables.table("race_order"):
 		var look := schema.default_look(race)
 		eq(schema.validate_look(look), null, race)
-		eq(look.outfit, "Wayfarer", race + " starts in the Wayfarer Jacket")
+		eq(look.outfit, "RidgeGi", race + " starts in the Ridge School gi")
 		ok(look.hair != "Spiky", race + ": not the spiky default")
 		ok(look.outfitTint != 0, race + ": not the orange tint")
 		seen[look.outfitTint] = true
@@ -24,6 +24,16 @@ func test_saves_keep_their_look() -> void:
 	var n := schema.normalize(slot)
 	eq([n.appearance.outfit, n.appearance.hair, n.appearance.outfitTint], ["TurtleGi", "Spiky", 0], "normalize keeps a stored gi look")
 
+func test_new_looks_are_creator_choices() -> void:
+	UiKit.ensure_data()
+	var schema := RuleSchema.new()
+	for race: String in ["Saiyan", "HalfSaiyan", "Human"]:
+		var look := schema.default_look(race)
+		look.merge({"outfit": "VanguardSuit", "hair": "Comet"}, true)
+		eq(schema.validate_look(look), null, race)
+	for race: String in RuleTables.table("race_order"):
+		ok("VanguardSuit" in Creator._starters(race), race + ": Vanguard offered")
+
 func test_wayfarer_parts() -> void:
 	var p := Outfits.parts("Wayfarer", 0x1e7f7a)
 	var c := BodyRegions.colours(p)
@@ -31,8 +41,8 @@ func test_wayfarer_parts() -> void:
 	eq(c[BodyRegions.BELT], Color.hex(0x4a3020ff), "plain leather belt")
 	ok(not p.has("sash") and not p.has("wrist"), "no gi sash or wristbands")
 	ok(Outfits.parts("Wayfarer", 0x1e1e23).inner != p.inner, "light shirt under a black jacket")
-	var f := Fighter.create(RuleSchema.new().default_look("Human"))
-	ok(Parts._meshes.has("wayfarer_emblem"), "compass emblem built")
+	var f := Fighter.create(RuleSchema.new().default_look("Human").merged({"outfit": "Wayfarer"}, true))
+	ok(not f.garments.is_empty(), "wears the Blender-made jacket (emblem painted on it)")
 	f.free()
 
 func test_npc_palette_pass() -> void:

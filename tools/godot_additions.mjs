@@ -595,8 +595,13 @@ export function applyGodotAdditions(tables) {
   // Original starter look (user request 2026-12-13: not the hero's gi in character creation): the Wayfarer Jacket
   // (characters/outfits.gd) is the first starter for every race; four more outfit colours (append-only, saves keep
   // their tint index). Per-race defaults (hair, colours) live in rules/schema.gd STARTER.
-  const outfits = {Wayfarer: {id: 'Wayfarer', name: 'Wayfarer Jacket', starter: true, races: null, unlock: 'starter', price: 0}, ...structuredClone(tables.outfits)};
-  const outfit_order = ['Wayfarer', ...tables.outfit_order.filter(id => id !== 'Wayfarer')];
+  // 2026-12-30: the Ridge School look (Blender-made training gi + hair), also a starter for everyone.
+  for (const id of ['Ridge']) { if (!appearance.HAIR_STYLES.some(h => h.id === id)) appearance.HAIR_STYLES.push({id, name: 'Ridge Crest'}); for (const r of ['Saiyan', 'HalfSaiyan', 'Human']) if (!races[r].hairStyles.includes(id)) races[r].hairStyles.push(id); }
+  // 2026-12-31: the Orbit Vanguard armour and its Comet hair, selectable the same way.
+  if (!appearance.HAIR_STYLES.some(h => h.id === 'Comet')) appearance.HAIR_STYLES.push({id: 'Comet', name: 'Comet Wave'});
+  for (const r of ['Saiyan', 'HalfSaiyan', 'Human']) if (!races[r].hairStyles.includes('Comet')) races[r].hairStyles.push('Comet');
+  const outfits = {Wayfarer: {id: 'Wayfarer', name: 'Wayfarer Jacket', starter: true, races: null, unlock: 'starter', price: 0}, RidgeGi: {id: 'RidgeGi', name: 'Ridge School Gi', starter: true, races: null, unlock: 'starter', price: 0}, VanguardSuit: {id: 'VanguardSuit', name: 'Orbit Vanguard Armor', starter: true, races: null, unlock: 'starter', price: 0}, ...structuredClone(tables.outfits)};
+  const outfit_order = ['Wayfarer', 'RidgeGi', 'VanguardSuit', ...tables.outfit_order.filter(id => id !== 'Wayfarer')];
   for (const c of [0x1e7f7a, 0x7a2335, 0x5f6b2e, 0x405468]) if (!appearance.TINTS.includes(c)) appearance.TINTS.push(c);   // teal, maroon, olive, slate
   // Origins looks (Claude, 2026-11-05): each childhood character gets its own silhouette, colours and costume.
   // tint: 0 orange 1 blue 2 purple 3 black 4 white 5 red 6 green (7 teal 8 maroon 9 olive 10 slate); hairColor: 0 black 1 brown 2 lilac 3 blond 4 red 5 white

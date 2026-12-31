@@ -46,6 +46,10 @@ static func create(terrain: Node3D, zone: RefCounted, quality := "high") -> Worl
 	g._material = ShaderMaterial.new()
 	g._material.shader = SHADER
 	g._material.set_shader_parameter("fade_end", g._radius)
+	if ResourceLoader.exists(WorldTerrain.GROUND_PAINT):
+		var c := WorldTerrain.ramp(zone, "grass").map(func(q: Color) -> Vector3: return Vector3(q.r, q.g, q.b))
+		g._material.set_shader_parameter("painted", true)
+		g._material.set_shader_parameter("ramp", Basis(c[0], c[1], c[2]))
 	var tints: Dictionary = zone.biome.get("tints", {})
 	var cols: Variant = zone.biome.get("grassColors")
 	if cols is Dictionary and not (cols as Dictionary).is_empty():
@@ -120,7 +124,7 @@ func _build_chunk(k: Vector2i) -> MultiMeshInstance3D:
 		if not bare.is_empty() and _bare_at(bare, x, z):
 			continue
 		var s := WorldTerrain.sample(_grid, x, z)
-		var green: float = s.grass * (1.0 - s.snow)
+		var green: float = smoothstep(0.6, 0.9, s.grass * (1.0 - s.snow)) * smoothstep(0.66, 0.80, s.up)   # like terrain.gdshader: the paint meets along a line, steep ground is rock
 		if rng.randf() > green:
 			continue
 		var b := Basis(Vector3.UP, rng.randf() * TAU).scaled(Vector3.ONE * rng.randf_range(0.7, 1.35))
@@ -142,21 +146,21 @@ func _build_chunk(k: Vector2i) -> MultiMeshInstance3D:
 	mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	return mmi
 
-## One clump: 14 curved, tapered blades (UV.y = 0 at the root, 1 at the tip).
+## One clump: 11 curved, tapered blades (UV.y = 0 at the root, 1 at the tip).
 static func _clump_mesh() -> ArrayMesh:
 	var st := SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 7
-	for b in 14:
+	for b in 11:
 		var a := rng.randf() * TAU
 		var dir := Vector3(cos(a), 0, sin(a))
 		var side := Vector3(-dir.z, 0, dir.x)
 		var root := dir * rng.randf_range(0.0, 0.22)
 		var height := rng.randf_range(0.22, 0.55)
 		var bend := rng.randf_range(0.05, 0.25)
-		var width := rng.randf_range(0.02, 0.035)
-		var segs := 4
+		var width := rng.randf_range(0.026, 0.048)
+		var segs := 3
 		for s in segs:
 			var v0 := float(s) / segs
 			var v1 := float(s + 1) / segs

@@ -183,6 +183,7 @@ class D extends LandmarksOrigins.B:
 			return null
 		var mi := cyl(r1, r0, ln, m, (a.x + b.x) * 0.5, (a.y + b.y) * 0.5, (a.z + b.z) * 0.5, seg, p)
 		mi.basis = basis_y(d / ln)
+		mi.set_meta("limb", true)
 		return mi
 
 	## Square frustum with flat facets: top half-width wt at y0, bottom half-width wb at y1 (y1 < y0 or > y0).
@@ -288,14 +289,27 @@ class D extends LandmarksOrigins.B:
 	## Same footprint, desk/dais heights and soul queue as the old `checkin` (NPC positions unchanged).
 	## Params: "door" (radians from +z: gap in the rear wall towards Serpent Road, default -0.45), "queue" (bool).
 	func checkinhall() -> void:
-		var yellow := mat(0xf8dc58, {"rough": 0.55}); var grout := mat(0xc89a2a, {"rough": 0.7})
-		var green := mat(0x3f8a4e, {"rough": 0.45}); var green_dk := mat(0x2e6a3a, {"rough": 0.5})
-		var wall_m := mat(0xe6eaf6, {"rough": 0.8}); var red := mat(0xd8442c, {"rough": 0.45})
-		var pane := mat(0xf3c8d8, {"rough": 0.2, "emissive": 0x5a3040, "glow": 0.3})
-		var roof_m := mat(0xb83a26, {"rough": 0.5}); var gold := mat(0xd8a733, {"metal": 0.8, "rough": 0.3})
-		var plank := mat(0xf0c860, {"rough": 0.7})
-		var wood := mat(0xc89a64, {"rough": 0.55}); var wood_dk := mat(0x8a6038, {"rough": 0.55})
+		var yellow := mat(0xf8dc58, {"rough": 0.55, "kind": "paving"}); var grout := mat(0xc89a2a, {"rough": 0.7, "kind": "paving"})
+		var green := mat(0x3f8a4e, {"rough": 0.45, "kind": "enamel"}); var green_dk := mat(0x2e6a3a, {"rough": 0.5, "kind": "enamel"})
+		var wall_m := mat(0xe6eaf6, {"rough": 0.8, "kind": "plaster"}); var red := mat(0xd8442c, {"rough": 0.45, "kind": "enamel"})
+		var pane := mat(0xf3c8d8, {"rough": 0.2, "emissive": 0x5a3040, "glow": 0.3, "kind": "glass"})
+		var roof_m := mat(0xb83a26, {"rough": 0.5, "kind": "tile"}); var gold := mat(0xd8a733, {"metal": 0.8, "rough": 0.3, "kind": "gold"})
+		var plank := mat(0xf0c860, {"rough": 0.7, "kind": "plank"})
+		var wood := mat(0xc89a64, {"rough": 0.55, "kind": "plank"}); var wood_dk := mat(0x8a6038, {"rough": 0.55, "kind": "timber"})
 		var door := num("door", -0.45)
+		# yellow plank ceiling under a red two-tier tile roof (first: the model stands in for these pieces only)
+		cyl(46, 46, 0.4, plank, 0, 23.0, 0, 8).rotation.y = PI / 8
+		var roof := cone(47, 9, roof_m, 0, 27.6, 0, 8); roof.rotation.y = PI / 8
+		cyl(47.5, 47.5, 0.6, green, 0, 23.2, 0, 8).rotation.y = PI / 8
+		var upper := cone(25, 8, roof_m, 0, 36, 0, 8); upper.rotation.y = PI / 8
+		cyl(17, 17, 4, wall_m, 0, 31, 0, 8).rotation.y = PI / 8
+		for k in 8:
+			var a := (float(k) + 0.5) / 8.0 * TAU
+			var ww := torus(1.2, 0.18, red, sin(a) * 15.9, 31, cos(a) * 15.9); ww.basis = Basis(Vector3.UP, a) * Basis(Vector3.RIGHT, PI / 2)
+		cyl(25.5, 25.5, 0.5, green, 0, 32.1, 0, 8).rotation.y = PI / 8
+		sphere(1.6, gold, 0, 40.6, 0)
+		cone(0.5, 3, gold, 0, 42.6, 0, 12)
+		model("checkinroof")
 		# floor, tiled, with steps round the rim
 		cyl(53.5, 53.5, 0.3, yellow, 0, -0.13, 0, 64)
 		cyl(54.5, 55.0, 0.5, mat(0xb9ad98, {"stone": true}), 0, -0.45, 0, 64)
@@ -331,18 +345,6 @@ class D extends LandmarksOrigins.B:
 			var gl := cyl(2.4, 2.4, 0.5, pane, 0, 9.3, 0, 20, pv); gl.rotation.x = PI / 2
 			box(0.3, 5.0, 0.8, red, 0, 9.3, 0, 0.0, pv)
 			box(5.0, 0.3, 0.8, red, 0, 9.3, 0, 0.0, pv)
-		# yellow plank ceiling under a red two-tier tile roof
-		cyl(46, 46, 0.4, plank, 0, 23.0, 0, 8).rotation.y = PI / 8
-		var roof := cone(47, 9, roof_m, 0, 27.6, 0, 8); roof.rotation.y = PI / 8
-		cyl(47.5, 47.5, 0.6, green, 0, 23.2, 0, 8).rotation.y = PI / 8
-		var upper := cone(25, 8, roof_m, 0, 36, 0, 8); upper.rotation.y = PI / 8
-		cyl(17, 17, 4, wall_m, 0, 31, 0, 8).rotation.y = PI / 8
-		for k in 8:
-			var a := (float(k) + 0.5) / 8.0 * TAU
-			var ww := torus(1.2, 0.18, red, sin(a) * 15.9, 31, cos(a) * 15.9); ww.basis = Basis(Vector3.UP, a) * Basis(Vector3.RIGHT, PI / 2)
-		cyl(25.5, 25.5, 0.5, green, 0, 32.1, 0, 8).rotation.y = PI / 8
-		sphere(1.6, gold, 0, 40.6, 0)
-		cone(0.5, 3, gold, 0, 42.6, 0, 12)
 		# red balustrade round the rim (gaps: arrivals from the south-east, the carpet, the road door)
 		for i in 96:
 			var a := (float(i) + 0.5) / 96.0 * TAU
@@ -369,7 +371,7 @@ class D extends LandmarksOrigins.B:
 		# the book of souls, a light-blue telephone, a pen cup, a flower pot
 		var book := box(3.2, 0.25, 2.2, mat(0xf3eedf, {"rough": 0.8}), -3.8, TOP + 0.15, 3.0); book.rotation.y = 0.15
 		box(3.4, 0.2, 2.4, mat(0x5a5a68), -3.8, TOP + 0.02, 3.0).rotation.y = 0.15
-		var phone := mat(0x8ad0e8, {"rough": 0.35})
+		var phone := mat(0x8ad0e8, {"rough": 0.35, "kind": "enamel"})
 		box(1.6, 0.5, 1.3, phone, -6.6, TOP + 0.25, 1.8)
 		var hand := box(1.9, 0.35, 0.5, phone, -6.6, TOP + 0.65, 1.8); hand.rotation.z = 0.05
 		cyl(0.4, 0.4, 0.8, mat(0xf6f6f2), 3.0, TOP + 0.4, 2.4, 14)
@@ -386,7 +388,7 @@ class D extends LandmarksOrigins.B:
 		for k in 2:   # side steps up the dais on the right (task 4: its 1.55 m top was a ledge nobody could walk up; King
 			var st_top := 0.5 * (k + 1)   # Yemmo stands at its left edge)
 			box(0.8, st_top, 4.0, mat(0x8a7d68, {"stone": true}), 7.7 + 0.4 + (1 - k) * 0.8, st_top * 0.5, 10.5)
-		var seat := mat(0x6a4aa0, {"rough": 0.6})
+		var seat := mat(0x6a4aa0, {"rough": 0.6, "kind": "cloth"})
 		box(9, 1.8, 5.5, seat, 0, 1.4 + 0.9, 10.2)
 		box(9.4, 0.3, 5.9, gold, 0, 1.4 + 1.85, 10.2)
 		box(9, 10, 1.2, seat, 0, 1.4 + 5.0, 13.2)
@@ -410,9 +412,9 @@ class D extends LandmarksOrigins.B:
 		var s := num("size", 1.0)
 		var root := pivot(num("side", 7.0), 0, 0)
 		root.scale = Vector3.ONE * s
-		var skin := mat(0x8a88b8, {"rough": 0.4}); var belly := mat(0xd8d0b8, {"rough": 0.6})
-		var mouth := mat(0x7a1a2a, {"rough": 0.6}); var tooth := mat(0xf6f2e6, {"rough": 0.3})
-		var horn := mat(0xe6d6a0, {"rough": 0.4}); var eye := mat(0xffd23a, {"emissive": 0xc08000, "glow": 1.2})
+		var skin := mat(0x8a88b8, {"rough": 0.4, "kind": "shell"}); var belly := mat(0xd8d0b8, {"rough": 0.6, "kind": "shell"})
+		var mouth := mat(0x7a1a2a, {"rough": 0.6, "kind": "enamel"}); var tooth := mat(0xf6f2e6, {"rough": 0.3, "kind": "enamel"})
+		var horn := mat(0xe6d6a0, {"rough": 0.4, "kind": "enamel"}); var eye := mat(0xffd23a, {"emissive": 0xc08000, "glow": 1.2, "kind": "light"})
 		var sp := LandmarksDivine.serpent_spike()
 		var skull := sphere(3.4, skin, 0, 4.2, 1.0, 20, root); skull.scale = Vector3(1.0, 0.75, 1.5)
 		var snout := sphere(2.4, skin, 0, 3.6, -3.6, 18, root); snout.scale = Vector3(1.0, 0.6, 1.4)
@@ -466,7 +468,7 @@ class D extends LandmarksOrigins.B:
 	func kaiorb() -> void:
 		g.position.y = num("alt", 110.0)
 		var r := num("radius", 34.0)
-		var lime := mat(0x9cc23a, {"rough": 0.8})
+		var lime := mat(0x9cc23a, {"rough": 0.8, "kind": "lawn"})
 		var planet := sphere(r, lime, 0, 0, 0, 48)
 		planet.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		_band(Vector3.ZERO, r, 0.06, false)   # all round the sphere (there is no planetoid terrain under a floating orb)
@@ -485,7 +487,7 @@ class D extends LandmarksOrigins.B:
 			n.transform = Transform3D(basis_y(up) * Basis(Vector3.UP, ry) * Basis.from_scale(Vector3.ONE * 1.6), up * (r - 0.25))
 			return n
 		var house: Node3D = on_top.call(6.0, 2.0)
-		var plaster := mat(0xe9e0d0, {"rough": 0.95, "wrap": true})   # soft sun terminator (no hard diagonal line, task C)
+		var plaster := mat(0xe9e0d0, {"rough": 0.95, "wrap": true, "kind": "plaster"})   # soft sun terminator (no hard diagonal line, task C)
 		dome(4, plaster, 0, 0, 0, 32, house)
 		torus(4, 0.3, mat(0xc83228), 0, 0.1, 0, house)
 		sphere(0.8, mat(0xc83228), 0, 4, 0, 12, house)
@@ -498,7 +500,7 @@ class D extends LandmarksOrigins.B:
 		cyl(0.35, 0.5, 6, mat(0x6a4a2a), 0, 2.8, 0, 10, tree)
 		sphere(3.2, mat(0x2f8a3a, {"rough": 0.8}), 0, 7.3, 0, 20, tree)
 		if flag("clouds", false):
-			var cloud := mat(0xfff0c0, {"rough": 1.0, "emissive": 0x806030, "glow": 0.4})
+			var cloud := mat(0xfff0c0, {"rough": 1.0, "emissive": 0x806030, "glow": 0.4, "kind": "plaster"})
 			no_shadow.append(cloud)
 			for i in 18:
 				var a := float(i) / 18.0 * TAU + 0.2
@@ -517,7 +519,7 @@ class D extends LandmarksOrigins.B:
 		var off := g.position.y / maxf(g.scale.y, 0.01)
 		var R := r + lift
 		var steps := int(ceil(TAU * R / 0.9))
-		var white := mat(0xe8ecf2, {"rough": 0.6}); var rim := mat(0xb8bcc8, {"rough": 0.5})
+		var white := mat(0xe8ecf2, {"rough": 0.6, "kind": "paving"}); var rim := mat(0xb8bcc8, {"rough": 0.5, "kind": "paving"})
 		for part: Array in [[-w * 0.5, w * 0.5, 0.0, white], [-w * 0.5 - 0.18, -w * 0.5, 0.01, rim], [w * 0.5, w * 0.5 + 0.18, 0.01, rim]]:
 			var st := SurfaceTool.new()
 			st.begin(Mesh.PRIMITIVE_TRIANGLES)
@@ -562,7 +564,7 @@ class D extends LandmarksOrigins.B:
 		if flag("underside"):
 			# only below 50° from the top: a full sphere 0.35 m under the dome came up through every flattened site
 			# (King Kae's house pad cuts the dome ~1 m down on its uphill side: a lime disc showed beside the house)
-			var lime := mat(0x8fb83a, {"rough": 0.85})
+			var lime := mat(0x8fb83a, {"rough": 0.85, "kind": "lawn"})
 			var s := _sphere_below(c, r - 0.35, deg_to_rad(50.0), lime)
 			s.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		if flag("trees"):
@@ -603,11 +605,11 @@ class D extends LandmarksOrigins.B:
 	## WorldLandmarks is not needed; "corners" (bool, default true: collision box over the whole top).
 	func beerusisle() -> void:
 		var h := num("half", 110.0)
-		var purple := mat(0x6a42b0, {"metal": 0.55, "rough": 0.32}); var lilac := mat(0x9a6ad8, {"metal": 0.5, "rough": 0.3})
-		var stripe := mat(0xc890ff, {"emissive": 0x7a3ad0, "glow": 0.6, "rough": 0.3})
-		var dark := mat(0x3a2468, {"metal": 0.6, "rough": 0.35})
-		var lawn := mat(0x4f9a52, {"rough": 0.9})
-		var leaf := mat(0x2aa8a0, {"rough": 0.85}); var leaf2 := mat(0x1f8a86, {"rough": 0.85})
+		var purple := mat(0x6a42b0, {"metal": 0.55, "rough": 0.32, "kind": "panel"}); var lilac := mat(0x9a6ad8, {"metal": 0.5, "rough": 0.3, "kind": "panel"})
+		var stripe := mat(0xc890ff, {"emissive": 0x7a3ad0, "glow": 0.6, "rough": 0.3, "kind": "light"})
+		var dark := mat(0x3a2468, {"metal": 0.6, "rough": 0.35, "kind": "dark"})
+		var lawn := mat(0x4f9a52, {"rough": 0.9, "kind": "lawn"})
+		var leaf := mat(0x2aa8a0, {"rough": 0.85, "kind": "leaf"}); var leaf2 := mat(0x1f8a86, {"rough": 0.85, "kind": "leaf"})
 		box(h * 2.0, 0.3, h * 2.0, lawn, 0, -0.2, 0)
 		# tier 1: thick slab with a bright stripe
 		frustum(h, h * 0.98, -0.35, -7.0, lilac)
@@ -654,7 +656,7 @@ class D extends LandmarksOrigins.B:
 	## and forking bare branches. Params: "height" (default 46), "bark" (hex colour).
 	func godtree() -> void:
 		var H := num("height", 46.0)
-		var bark := mat(int(l.get("bark", 0x6a4a52)), {"rough": 0.95}); var bark2 := mat(0x543842, {"rough": 0.95})
+		var bark := mat(int(l.get("bark", 0x6a4a52)), {"rough": 0.95}); var bark2 := mat(0x543842, {"rough": 0.95, "kind": "timber"})
 		var trunk_h := H * 0.55
 		var r0 := H * 0.075
 		limb(Vector3(0, -1, 0), Vector3(0, trunk_h, 0), r0 * 1.1, r0 * 0.55, bark2, 12)
@@ -698,9 +700,9 @@ class D extends LandmarksOrigins.B:
 	## Beeros's castle (audit 119): a tall purple tower-palace with gold trims and swept teal roofs on every tier, a
 	## stepped plinth and a gold-orb spire (~48 m). Door faces +z.
 	func beeruscastle() -> void:
-		var stone := mat(0xb8a8d0, {"rough": 0.6, "stone": true}); var wall := mat(0x5a3a8a, {"rough": 0.45})
-		var gold := mat(0xd8b048, {"metal": 0.75, "rough": 0.3}); var roof := mat(0x2a9a8a, {"rough": 0.4})
-		var win := mat(0x1e1430, {"rough": 0.3}); var glow := mat(0xffe6a0, {"emissive": 0xc08a20, "glow": 1.0})
+		var stone := mat(0xb8a8d0, {"rough": 0.6, "stone": true, "kind": "stone"}); var wall := mat(0x5a3a8a, {"rough": 0.45, "kind": "stone"})
+		var gold := mat(0xd8b048, {"metal": 0.75, "rough": 0.3, "kind": "gold"}); var roof := mat(0x2a9a8a, {"rough": 0.4, "kind": "tile"})
+		var win := mat(0x1e1430, {"rough": 0.3, "kind": "glass"}); var glow := mat(0xffe6a0, {"emissive": 0xc08a20, "glow": 1.0, "kind": "light"})
 		box(30, 2, 30, stone, 0, 1, 0).set_meta("stand_on", true)   # its 2.0 m top sat right on SURFACE_TOP: a wall or not by float noise
 		box(24, 2, 24, stone, 0, 3, 0).set_meta("stand_on", true)   # the 4 m tier the tower and its door stand on
 		for k in range(1, 5):   # front stairs up to the 2 m terrace: 0.5 m risers (were two 1 m blocks, the upper one
@@ -733,6 +735,7 @@ class D extends LandmarksOrigins.B:
 		sphere(1.6, glow, 0, y + 7.6, 0, 16)
 		no_shadow.append(glow)
 		torus(2.2, 0.15, gold, 0, y + 7.6, 0)
+		model("beeruscastle")
 		light(Color("#ffd27a"), 1.2, 30, Vector3(0, y + 7.6, 0))
 
 	## Tournament of Might stage underside (audit 123/124): an inverted cone with gold/teal zig-zag bands under the
@@ -754,7 +757,7 @@ class D extends LandmarksOrigins.B:
 			var a := float(i) / 90.0 * TAU
 			on_ring(0, 0, R * 0.95, a, -1.2, R * 0.95 * TAU / 90.0 * 0.96, 1.6, 0.6, mat(int(cols[i % 4]), {"rough": 0.5}))
 		# striped stem and tip
-		var stripe_a := mat(0xe8e0b0, {"rough": 0.5}); var stripe_b := mat(0x3a6a5a, {"rough": 0.5})
+		var stripe_a := mat(0xe8e0b0, {"rough": 0.5, "kind": "enamel"}); var stripe_b := mat(0x3a6a5a, {"rough": 0.5, "kind": "enamel"})
 		var y := bot
 		for k in 8:
 			cyl(R * 0.055, R * 0.06, R * 0.04, stripe_a if k % 2 == 0 else stripe_b, 0, y - R * 0.02, 0, 16)
@@ -764,7 +767,7 @@ class D extends LandmarksOrigins.B:
 			_spiral(R)
 
 	func _spiral(R: float) -> void:
-		var m := mat(0x2f5a4e, {"rough": 0.5}); var edge := mat(0xd8d0a0, {"rough": 0.5})
+		var m := mat(0x2f5a4e, {"rough": 0.5, "kind": "panel"}); var edge := mat(0xd8d0a0, {"rough": 0.5, "kind": "gold"})
 		var st := SurfaceTool.new()
 		st.begin(Mesh.PRIMITIVE_TRIANGLES)
 		var w := R * 0.07; var th := R * 0.025
@@ -802,9 +805,9 @@ class D extends LandmarksOrigins.B:
 	## storeys of windows, a wide swept roof with a dark edge and gold horn ornaments, floating standing stones and
 	## dark marble orbs. ~32 m tall. Params: "stones" (bool), "floor" (bool: pale sand disc, default false).
 	func zenopalace() -> void:
-		var white := mat(0xf6f4ee, {"rough": 0.5}); var gold := mat(0xe0b838, {"metal": 0.7, "rough": 0.3})
-		var winm := mat(0x8a5a2a, {"rough": 0.6}); var roofd := mat(0x2a2a48, {"rough": 0.5})
-		var roofw := mat(0xfbfaf6, {"rough": 0.4}); var wood := mat(0xc89a5a, {"rough": 0.6})
+		var white := mat(0xf6f4ee, {"rough": 0.5, "kind": "plaster"}); var gold := mat(0xe0b838, {"metal": 0.7, "rough": 0.3, "kind": "gold"})
+		var winm := mat(0x8a5a2a, {"rough": 0.6, "kind": "glass"}); var roofd := mat(0x2a2a48, {"rough": 0.5, "kind": "tile"})
+		var roofw := mat(0xfbfaf6, {"rough": 0.4, "kind": "tile"}); var wood := mat(0xc89a5a, {"rough": 0.6, "kind": "door"})
 		if flag("floor", false):
 			cyl(60, 60, 0.3, mat(0xf2e8c8, {"rough": 0.9}), 0, -0.1, 0, 48)
 		var storeys := [[40.0, 7.0, 14.0], [28.0, 7.0, 12.0], [20.0, 7.0, 10.0]]
@@ -844,8 +847,9 @@ class D extends LandmarksOrigins.B:
 			var h1 := h0 + Vector3(sx * 0.9, 2.4, 0)
 			limb(h0, h1, 0.45, 0.35, gold, 8, rw)
 			limb(h1, h1 + Vector3(-sx * 0.6, 1.8, 0), 0.35, 0.05, gold, 8, rw)
+		model("zenopalace")
 		if flag("stones"):
-			var rock := mat(0xe6e6ee, {"rough": 0.8}); var orb := mat(0x1a1a4a, {"rough": 0.05, "metal": 0.3, "emissive": 0x2a3a9a, "glow": 0.35})
+			var rock := mat(0xe6e6ee, {"rough": 0.8, "kind": "rock"}); var orb := mat(0x1a1a4a, {"rough": 0.05, "metal": 0.3, "emissive": 0x2a3a9a, "glow": 0.35, "kind": "crystal"})
 			for i in 8:
 				var a := (float(i) + 0.5) / 8.0 * TAU + 0.3
 				var rr := rng.randf_range(34.0, 44.0)
@@ -862,8 +866,8 @@ class D extends LandmarksOrigins.B:
 	## claw feet at the corners. Top at local y 1.0 like `cellarena` (fight spots unchanged). Param "size" (50).
 	func u6arena() -> void:
 		var s := num("size", 50.0)
-		var glass := mat(0xd6eef2, {"rough": 0.08, "metal": 0.15}); var line := mat(0xa8c8dc, {"rough": 0.2})
-		var blue := mat(0x2a6ac8, {"rough": 0.3, "metal": 0.2}); var gold := mat(0xd8b048, {"metal": 0.75, "rough": 0.3})
+		var glass := mat(0xd6eef2, {"rough": 0.08, "metal": 0.15, "kind": "paving"}); var line := mat(0xa8c8dc, {"rough": 0.2, "kind": "paving"})
+		var blue := mat(0x2a6ac8, {"rough": 0.3, "metal": 0.2, "kind": "enamel"}); var gold := mat(0xd8b048, {"metal": 0.75, "rough": 0.3, "kind": "gold"})
 		box(s, 0.12, s, glass, 0, 0.94, 0)
 		box(s + 0.6, 0.85, s + 0.6, blue, 0, 0.45, 0)
 		box(s + 1.6, 0.35, s + 1.6, gold, 0, 0.12, 0)
@@ -886,8 +890,8 @@ class D extends LandmarksOrigins.B:
 	## "top" ("dome" blue cushion dome | "seats"), "radius" (default 6).
 	func cupstand() -> void:
 		var r := num("radius", 6.0); var alt := num("alt", 7.0)
-		var green := mat(0x2f9a6a, {"rough": 0.4}); var gold := mat(0xd8b048, {"metal": 0.75, "rough": 0.3})
-		var blue := mat(0x3aa8e0, {"rough": 0.5}); var cream := mat(0xf2ecd8, {"rough": 0.5})
+		var green := mat(0x2f9a6a, {"rough": 0.4, "kind": "enamel"}); var gold := mat(0xd8b048, {"metal": 0.75, "rough": 0.3, "kind": "gold"})
+		var blue := mat(0x3aa8e0, {"rough": 0.5, "kind": "cloth"}); var cream := mat(0xf2ecd8, {"rough": 0.5, "kind": "enamel"})
 		var bowl := dome(r, green, 0, alt + r * 0.62, 0, 24)
 		bowl.rotation.x = PI
 		bowl.scale = Vector3(1, 0.62, 1)
@@ -915,8 +919,8 @@ class D extends LandmarksOrigins.B:
 	func shieldbox() -> void:
 		var root := pivot(0, 0, 0)
 		root.scale = Vector3.ONE * num("size", 1.0)
-		var blue := mat(0x2a4ab0, {"metal": 0.4, "rough": 0.3}); var gold := mat(0xd8b048, {"metal": 0.75, "rough": 0.3})
-		var dark := mat(0x18204a, {"rough": 0.4})
+		var blue := mat(0x2a4ab0, {"metal": 0.4, "rough": 0.3, "kind": "enamel"}); var gold := mat(0xd8b048, {"metal": 0.75, "rough": 0.3, "kind": "gold"})
+		var dark := mat(0x18204a, {"rough": 0.4, "kind": "enamel"})
 		var face := cyl(1, 1, 0.8, blue, 0, 6.5, 0, 32, root); face.rotation.x = PI / 2; face.scale = Vector3(4.0, 0.8, 5.6)
 		var rim := torus(1.0, 0.07, gold, 0, 6.5, 0.0, root); rim.rotation.x = PI / 2; rim.scale = Vector3(4.05, 1.0, 5.65)
 		var rim2 := torus(1.0, 0.04, gold, 0, 6.5, 0.4, root); rim2.rotation.x = PI / 2; rim2.scale = Vector3(3.4, 1.0, 4.9)
@@ -943,7 +947,7 @@ class D extends LandmarksOrigins.B:
 	## Params: "count" (default 14), "height" (default 30).
 	func needlepeak() -> void:
 		var H := num("height", 30.0)
-		var rock := mat(0x5a3a3a, {"rough": 0.9, "stone": true}); var steel := mat(0xb8b8c8, {"metal": 0.85, "rough": 0.25})
+		var rock := mat(0x5a3a3a, {"rough": 0.9, "stone": true, "kind": "rock"}); var steel := mat(0xb8b8c8, {"metal": 0.85, "rough": 0.25, "kind": "panel"})
 		var mound := sphere(H * 0.35, rock, 0, -H * 0.12, 0, 12); mound.scale = Vector3(1.0, 0.55, 1.0)
 		for i in int(num("count", 14)):
 			var a := rng.randf() * TAU
@@ -956,8 +960,8 @@ class D extends LandmarksOrigins.B:
 	## Blood pool (Hell): a glossy dark-red pool in a rock rim. Params: "radius" (default 14).
 	func bloodpool() -> void:
 		var r := num("radius", 14.0)
-		var red := mat(0x8a0a12, {"rough": 0.05, "metal": 0.2, "emissive": 0x3a0004, "glow": 0.4})
-		var rock := mat(0x4a3030, {"rough": 0.9, "stone": true})
+		var red := mat(0x8a0a12, {"rough": 0.05, "metal": 0.2, "emissive": 0x3a0004, "glow": 0.4, "kind": "water"})
+		var rock := mat(0x4a3030, {"rough": 0.9, "stone": true, "kind": "rock"})
 		cyl(r, r, 0.3, red, 0, 0.05, 0, 40)
 		for i in 22:
 			var a := float(i) / 22.0 * TAU + rng.randf() * 0.1

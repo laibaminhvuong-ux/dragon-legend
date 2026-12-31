@@ -28,3 +28,22 @@ func test_placed_at_rule_positions() -> void:
 			near(g.position.z, float(l.z), 1e-4, "%s %s z" % [id, l.type])
 			ok(g.get_child_count() > 0, "%s %s has geometry" % [id, l.type])
 		root.free()
+
+## Every Blender model is used by a builder, and what ships of the landmark art stays inside its 20 MB budget.
+func test_models_are_used_and_within_budget() -> void:
+	var source := ""
+	for f in DirAccess.get_files_at("res://world"):
+		if f.begins_with("landmarks") and f.ends_with(".gd"):
+			source += FileAccess.get_file_as_string("res://world/" + f)
+	var bytes := 0
+	for f in DirAccess.get_files_at(LandmarkKit.DIR):
+		if not f.ends_with(".import"):
+			continue
+		var id := f.trim_suffix(".import")
+		if id.ends_with(".glb"):
+			ok(source.contains('"%s"' % id.trim_suffix(".glb")), id + " is placed by a builder")
+		var cfg := ConfigFile.new()
+		eq(cfg.load(LandmarkKit.DIR + f), OK, f)
+		var made: String = cfg.get_value("remap", "path", cfg.get_value("remap", "path.s3tc", ""))
+		bytes += FileAccess.get_file_as_bytes(made).size()
+	ok(bytes > 0 and bytes < 20 * 1024 * 1024, "landmark art ships in %.1f MB" % (bytes / 1048576.0))

@@ -55,8 +55,10 @@ func _want(key: Vector2i, p: Vector3) -> int:
 			return int(l[1])
 	return 8
 
-## Brings every chunk to the detail it should have around p. `now` builds on this thread (first frame, tests).
+## Brings every chunk to the detail it should have around p, the nearest first: in map order the ground under
+## you came last after a jump across the planet. `now` builds on this thread (first frame, tests).
 func update_around(p: Vector3, now := false) -> void:
+	var todo: Array = []
 	for j in _count:
 		for i in _count:
 			var key := Vector2i(i, j)
@@ -65,9 +67,11 @@ func update_around(p: Vector3, now := false) -> void:
 				continue
 			if now:
 				_apply(key, want, _arrays(key, want))
-			elif not _jobs.has(key) and _jobs.size() < MAX_JOBS:
-				var id := WorkerThreadPool.add_task(_work.bind(key, want))
-				_jobs[key] = [id, want]
+			elif not _jobs.has(key):
+				todo.append([chunk_of(p).distance_squared_to(key), key, want])
+	todo.sort()
+	for t: Array in todo.slice(0, maxi(0, MAX_JOBS - _jobs.size())):
+		_jobs[t[1]] = [WorkerThreadPool.add_task(_work.bind(t[1], t[2])), t[2]]
 
 func _process(_dt: float) -> void:
 	if target != null and is_instance_valid(target):

@@ -482,13 +482,24 @@ func render(frame_dt: float, alpha: float) -> void:
 		"attackSerial": p.attackSerial, "attackKind": p.attackKind, "hurt": float(p.get("hurtUntil", 0.0)) > float(game.combat.get("clock")) if game.combat.get("clock") != null else false})
 	_t("player", t1); t1 = Time.get_ticks_usec()
 	var target: Variant = null
+	var target_size := 1.0
 	for e: Dictionary in game.combat.enemies:
 		if e.id == p.lockTarget and float(e.health) > 0.0:
 			target = e.pos
+			target_size = combat_view.body_size(e)
 	var scale := float(Data.forms.get(str(p.form), {}).get("size", 1.0)) if str(p.form) != "" else 1.0
 	if bool(game.combat.avatar_state().get("active", false)):
 		scale = maxf(scale, float(Data.avatar.get("cameraScale", 1.0)))
-	follow.update(pos, 0.0 if frozen else frame_dt, target, scale)
+	var giant: Variant = null
+	if target == null:   # no lock: the camera still makes room for the nearest giant ahead
+		var best := FollowCamera.WATCH_RANGE
+		for e: Dictionary in game.combat.enemies:
+			var gap := pos.distance_to(e.pos)
+			if float(e.health) > 0.0 and gap <= best and combat_view.body_size(e) >= FollowCamera.GIANT:
+				best = gap
+				giant = e.pos
+				target_size = combat_view.body_size(e)
+	follow.update(pos, 0.0 if frozen else frame_dt, target, scale, target_size, giant)
 	_music_check += frame_dt
 	if _music_check > 1.0:
 		_music_check = 0.0

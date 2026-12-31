@@ -71,7 +71,7 @@ func test_audio_clips_loop_cache_and_flourish_lifetime() -> void:
 	eq(CombatAudio.clip("charge").loop_mode,AudioStreamWAV.LOOP_FORWARD)
 	var fx := CombatFlourish.create("arc",Color.CYAN)
 	fx.tick(0.1)
-	ok(fx.material.albedo_color.a>0 and fx.material.albedo_color.a<0.8)
+	ok(fx.strength>0 and fx.strength<0.8)
 	fx.free()
 func test_combat_events_drive_visuals_without_changing_damage_or_state() -> void:
 	var slot: Dictionary = RuleSchema.new().new_slot(RuleSchema.new().default_look("Saiyan"))
@@ -102,3 +102,15 @@ func test_combat_events_drive_visuals_without_changing_damage_or_state() -> void
 	# _exit_tree is not called for unattached nodes; disconnect test-only view explicitly.
 	v._exit_tree()
 	root.free()
+
+func test_health_bar_height_follows_the_drawn_body() -> void:
+	UiKit.ensure_data()
+	eq(View.body_size({}), 1.0, "a person")
+	eq(View.body_size({"scale": 1.2, "form": "SSJ"}), 1.2, "ordinary forms do not grow")
+	var f := Fighter.create({"race": "Saiyan"})
+	f.set_form("Oozaru")
+	var mi: MeshInstance3D = f.ape.find_children("*", "MeshInstance3D", true, false)[0]
+	var top := mi.mesh.get_aabb().end.y * GreatApe.VISUAL_SCALE * f.body.scale.y
+	var bar: float = 2.2 * View.body_size({"form": "Oozaru"})
+	ok(bar > top and bar < top * 1.15, "the bar floats just above the ape's head (%.1f m over %.1f m)" % [bar, top])
+	f.free()

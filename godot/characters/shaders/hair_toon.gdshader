@@ -1,26 +1,51 @@
-// Anime hair (preview, user request 2026-11-06): painted in three flat tones from the angle to a fixed key light
-// above and in front (the classic cel trick, readable in any scene), plus a crisp sheen band and rim. The per-
-// instance colour and glow work like hair.gdshader (transformations make it shine).
+// Anime hair, cel lit like the rest of the fighter: flat lit and shadow tones, a jagged highlight painted across each
+// clump and a thin rim. Blender-made hair (COLOR.a < 0.75) brings its own lock coordinates, tones and occlusion; the
+// built meshes (no vertex colours) take the highlight from the view angle. Per-instance colour and glow: a
+// transformation makes the hair shine.
 shader_type spatial;
-render_mode cull_disabled, unshaded;
+render_mode cull_disabled, specular_disabled;
 
 #include "res://characters/shaders/hair_motion.gdshaderinc"   // first instance uniform: hair_sway (secondary motion)
+#include "res://characters/shaders/cel_light.gdshaderinc"
 
 instance uniform vec4 hair_color : source_color = vec4(0.08, 0.07, 0.07, 1.0);
 instance uniform float glow = 0.0;
+uniform vec4 tie_color : source_color = vec4(0.85, 0.6, 0.17, 1.0);
+
+varying vec3 at;   // rest position in head space
 
 void vertex() {
+	at = VERTEX;
 	VERTEX = hair_motion(VERTEX);
 }
 
 void fragment() {
 	vec3 c = hair_color.rgb;
-	vec3 key = normalize((VIEW_MATRIX * vec4(0.35, 0.85, 0.4, 0.0)).xyz);   // world-space key light
-	float k = dot(NORMAL, key);
-	float tone = 0.42 + 0.33 * step(-0.1, k) + 0.33 * step(0.45, k);   // shadow / mid / lit
+	float dark = 1.0 - smoothstep(0.015, 0.07, max(c.r, max(c.g, c.b)));
+	vec3 base = c + vec3(0.012, 0.014, 0.030) * dark;   // black hair is drawn blue-black, never a hole
+	vec3 gloss = mix(min(c * 1.9 + 0.10, vec3(1.0)), vec3(0.13, 0.16, 0.27), dark);
 	float facing = clamp(dot(NORMAL, VIEW), 0.0, 1.0);
-	float sheen = step(0.74, facing) * step(facing, 0.84) * step(0.2, k);
-	float rim = smoothstep(0.8, 0.88, 1.0 - facing) * step(0.0, k);
-	vec3 lit = c * tone * 1.25 + c * sheen * 0.35 + vec3(0.07, 0.08, 0.12) * step(0.45, k) * (1.0 - max(c.r, max(c.g, c.b))) + vec3(1.0, 0.97, 0.9) * rim * 0.06;   // dark hair gets a blue-grey lit side
-	ALBEDO = lit + c * glow * 1.5;
+	float shine;
+	cel_paint = 1.0;
+	if (COLOR.a < 0.75) {
+		// one bright band round the head, saw-toothed by direction only, so it runs on from lock to lock
+		vec3 d = normalize(at - vec3(0.0, 0.045, -0.01));
+		float turn = atan(d.x, d.z) / TAU;
+		float saw = abs(fract(turn * 13.0 + 0.25) - 0.5) * 2.0;
+		float down = acos(clamp(dot(d, vec3(0.0, 0.94, 0.34)), -1.0, 1.0));
+		shine = step(0.66 + 0.16 * saw, down) * step(down, 0.80 + 0.22 * saw) * step(0.30, COLOR.b);
+		base *= 0.86 + 0.24 * COLOR.g;
+		cel_paint = smoothstep(0.24, 0.34, COLOR.b);
+		if (COLOR.a < 0.4) { base = tie_color.rgb; shine = 0.0; cel_paint = 1.0; }
+	} else {
+		shine = step(0.74, facing) * step(facing, 0.84);
+	}
+	ALBEDO = mix(base, gloss, shine * cel_paint * (1.0 - 0.6 * min(glow, 1.0)));
+	EMISSION = c * glow * 1.1;
+	ROUGHNESS = 1.0;
+	SPECULAR = 0.0;
+	AO = CEL_AMBIENT;
+	LIGHT_VERTEX += NORMAL * 0.045;   // no shadow-map speckle on the shape itself
+	cel_head = 0.0;
+	cel_skin = 0.0;
 }

@@ -17,7 +17,9 @@
       "LongSpiky",
       "Ponytail",
       "Long",
-      "Bun"
+      "Bun",
+      "Ridge",
+      "Comet"
     ],
     "tail": true,
     "powerMultiplier": 1.1,
@@ -74,7 +76,9 @@
       "Ponytail",
       "None",
       "Long",
-      "Bun"
+      "Bun",
+      "Ridge",
+      "Comet"
     ],
     "tail": false,
     "powerMultiplier": 1.05,
@@ -134,7 +138,9 @@
       "Ponytail",
       "None",
       "Long",
-      "Bun"
+      "Bun",
+      "Ridge",
+      "Comet"
     ],
     "tail": false,
     "powerMultiplier": 1,

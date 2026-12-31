@@ -70,8 +70,9 @@ static func dressed(mesh: ArrayMesh, base: ArrayMesh, p: Dictionary) -> ArrayMes
 		arr[Mesh.ARRAY_VERTEX] = verts
 		arr[Mesh.ARRAY_NORMAL] = norms
 		arr[Mesh.ARRAY_CUSTOM0] = off[2]
-		out.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr, [], {}, mesh.surface_get_format(s) & ~Mesh.ARRAY_FLAG_COMPRESS_ATTRIBUTES)
+		out.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr, [], BodySculpt.lods(mesh) if s == 0 else {}, mesh.surface_get_format(s) & ~Mesh.ARRAY_FLAG_COMPRESS_ATTRIBUTES)
 		out.surface_set_material(s, mesh.surface_get_material(s))
+	out.set_meta("lods", BodySculpt.lods(mesh))
 	_cache[key] = out
 	return out
 

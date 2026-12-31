@@ -798,7 +798,7 @@ func encounters() -> Array:
 		var n: Dictionary = npc.get(s.enemy,{})
 		var c: Dictionary = characters[n.who] if not n.is_empty() else {}
 		var name: String = c.get("name",s.enemy.replace("_"," ")) if not s.enemy.begins_with("patrol_") else "Hostile Trainee"
-		var look: Variant = c.get("look") if not s.enemy.begins_with("patrol_") else game().schema.default_look("Human").merged({"outfitTint":3},true)
+		var look: Variant = c.get("look") if not s.enemy.begins_with("patrol_") else game().schema.default_look("Human").merged({"outfit":"Wayfarer","outfitTint":3},true)
 		var level: Variant = s.get("enemyLevel",q.get("level",1))
 		if str(level)=="player": level = maxi(1,int(slot.level))   # event bosses fight at the player's level
 		var row := {"key":s.enemy,"style":c.get("style","turtle"),"questId":q.id,"step":slot.quests[q.id].step,"name":name,"look":look,"scale":c.get("scale",1),"level":level}

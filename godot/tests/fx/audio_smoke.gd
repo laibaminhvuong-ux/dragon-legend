@@ -20,4 +20,11 @@ func run() -> void:
 	await get_tree().process_frame
 	await get_tree().process_frame
 	await get_tree().create_timer(.3).timeout
-	print("Audio runtime smoke passed: loops, pause/resume, voice caps and teardown."); get_tree().quit(0)
+	var cases: TestCase = load("res://tests/fx/audio_runtime_cases.gd").new()
+	for method: Dictionary in cases.get_method_list():
+		if not str(method.name).begins_with("test_"): continue
+		var before := cases.failures.size()
+		cases.call(method.name)
+		for failure in cases.failures.slice(before): print("FAIL ",method.name,": ",failure)
+	if cases.failures.is_empty(): print("Audio runtime smoke passed: loops, pause/resume, voice caps, teardown, layers, priority, ducking, player states.")
+	get_tree().quit(0 if cases.failures.is_empty() else 1)

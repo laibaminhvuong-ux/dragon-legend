@@ -11,6 +11,15 @@ const SHADER := preload("res://world/shaders/terrain.gdshader")
 
 ## Bump when the grid format or the splat weights change: old caches/bakes are then ignored.
 const GRID_VERSION := 3   # 3: travel pads keep the town/site flattening they sit in (RuleZone._tp_base)
+const ROCK_PAINT := "res://assets/models/snow/rock_paint.png"
+const GROUND_PAINT := "res://assets/models/nature/ground_paint.png"
+## Painted ground: dark, middle, light. A world's biome tints multiply them; biome.grassColors replaces the grass.
+const RAMPS := {
+	"grass": [Color(0.24, 0.42, 0.22), Color(0.37, 0.56, 0.26), Color(0.55, 0.69, 0.34)],
+	"dirt": [Color(0.50, 0.36, 0.26), Color(0.67, 0.51, 0.36), Color(0.80, 0.67, 0.49)],
+	"sand": [Color(0.77, 0.63, 0.45), Color(0.89, 0.78, 0.58), Color(0.96, 0.89, 0.72)],
+	"forest": [Color(0.17, 0.30, 0.16), Color(0.28, 0.42, 0.19), Color(0.48, 0.52, 0.24)]}
+const LUSH_TINT := 2.4
 const BAKED_DIR := "res://world/baked"
 static var cache_dir := "user://cache/terrain"
 
@@ -95,7 +104,8 @@ static func sample_grid(zone: RefCounted, quality: String) -> Dictionary:
 				extra[k] = w[1]
 	return {"key": cache_key(zone, quality), "n": n, "cell": cell, "half": half, "h": h, "col": col, "extra": extra}
 
-## Height and ground weights at (x, z) from a terrain grid (bilinear): { y, grass, dirt, rock, sand, snow, forest }.
+## Height and ground weights at (x, z) from a terrain grid (bilinear): { y, up, grass, dirt, rock, sand, snow, forest }
+## (up: how level the ground is, 1 flat .. 0 a wall).
 static func sample(grid: Dictionary, x: float, z: float) -> Dictionary:
 	var n: int = grid.n
 	var cell: float = grid.cell
@@ -110,7 +120,8 @@ static func sample(grid: Dictionary, x: float, z: float) -> Dictionary:
 	var y := lerpf(lerpf(hh[k], hh[k + 1], u), lerpf(hh[k + n + 1], hh[k + n + 2], u), v)
 	var c := cc[k].lerp(cc[k + 1], u).lerp(cc[k + n + 1].lerp(cc[k + n + 2], u), v)
 	var e := ee[k].lerp(ee[k + 1], u).lerp(ee[k + n + 1].lerp(ee[k + n + 2], u), v)
-	return {"y": y, "grass": c.r, "dirt": c.g, "rock": c.b, "sand": c.a, "snow": e.x, "forest": e.y}
+	var up := Vector3(hh[k] - hh[k + 1], cell, hh[k] - hh[k + n + 1]).normalized().y
+	return {"y": y, "up": up, "grass": c.r, "dirt": c.g, "rock": c.b, "sand": c.a, "snow": e.x, "forest": e.y}
 
 static func _weights(zone: RefCounted, x: float, z: float) -> Array:
 	var s: String = zone.surface_at(x, z)
@@ -326,18 +337,68 @@ static func _normal(h: PackedFloat32Array, n: int, i: int, j: int, cell: float) 
 	var dn := h[mini(j + 1, n) * (n + 1) + i]
 	return Vector3(l - r, 2.0 * cell, u - dn).normalized()
 
-## The splat material for a world: CC0 textures (or flat colours) tinted by the world's biome.
+## One ground's three paints for a world, as linear colours (the grass blades use the same ones, so they sit in the ground).
+static func ramp(zone: RefCounted, kind: String) -> Array:
+	var cols: Array = RAMPS[kind]
+	var tint := Vector3.ONE
+	var t: Variant = (zone.biome.get("tints", {}) as Dictionary).get("grass" if kind == "forest" else kind)
+	if t is Array and t.size() >= 3:
+		tint = Vector3(float(t[0]), float(t[1]), float(t[2]))
+		if kind in ["grass", "forest"]:   # the tints were made for a photo of grass; flat paint needs them stronger to turn alien
+			tint = Vector3(pow(tint.x, LUSH_TINT), pow(tint.y, LUSH_TINT), pow(tint.z, LUSH_TINT))
+	var g: Variant = zone.biome.get("grassColors")
+	if g is Dictionary and kind in ["grass", "forest"] and g.has("root") and g.has("tip"):
+		var root := Color.hex((int(g.root) << 8) | 0xff); var tip := Color.hex((int(g.tip) << 8) | 0xff)
+		cols = [root.lerp(tip, 0.12), root.lerp(tip, 0.5), root.lerp(tip, 0.92)] if kind == "grass" else [root.darkened(0.25), root, root.lerp(tip, 0.4)]
+		tint = Vector3.ONE
+	return cols.map(func(c: Color) -> Color: return Color(minf(c.r * tint.x, 1.0), minf(c.g * tint.y, 1.0), minf(c.b * tint.z, 1.0)).srgb_to_linear())
+
+## A planet's snowy areas and snow fields (the hills round them) as (x, z, radius), at most four, the widest first.
+static func snow_regions(zone: RefCounted) -> Array:
+	var out: Array = []
+	if zone is RulePlanet:
+		for id: String in (zone as RulePlanet).regions:
+			var r: Dictionary = zone.regions[id]
+			if str(r.zone.ground) == "snow":
+				out.append(Vector4(float(r.x), float(r.z), float(r.radius) + float(r.get("blend", 0.0)), 0.0))   # the cliffs round an area stand in its blend ring
+		for f: Dictionary in (zone as RulePlanet)._base.get("snow", []):   # the shaders let snow run a little past the radius
+			out.append(Vector4(float(f.x), float(f.z), float(f.r) / 1.2, 0.0))
+	elif zone.ground == "snow":
+		out.append(Vector4(0.0, 0.0, float(zone.size), 0.0))
+	out.sort_custom(func(a: Vector4, b: Vector4) -> bool: return a.z > b.z)
+	out.resize(4)
+	return out.map(func(v: Variant) -> Vector4: return v if v is Vector4 else Vector4(0.0, 0.0, -1.0, 0.0))
+
+static func has_snow(regions: Array) -> bool:
+	return regions.any(func(v: Vector4) -> bool: return v.z > 0.0)
+
+## The splat material for a world: painted ground (or CC0 textures, or flat colours) tinted by the world's biome.
 static func material(zone: RefCounted) -> ShaderMaterial:
 	var m := ShaderMaterial.new()
 	m.shader = SHADER
 	var M: GDScript = load("res://world/materials.gd")
 	var kinds := ["grass", "dirt", "rock", "sand", "snow", "forest"]
 	m.set_shader_parameter("has_textures", M.has_textures())
+	var painted := ResourceLoader.exists(ROCK_PAINT) and ResourceLoader.exists(GROUND_PAINT)
 	for kind in kinds:
+		if painted:   # the photo scans are not sampled: do not load them (about 100 MB of video memory with mipmaps)
+			break
 		var g: Dictionary = M.ground(kind)
 		m.set_shader_parameter("%s_albedo" % kind, g.albedo)
-		m.set_shader_parameter("%s_normal" % kind, g.normal)
 		m.set_shader_parameter("%s_color" % kind, g.color)
+	if ResourceLoader.exists(ROCK_PAINT):
+		m.set_shader_parameter("rock_paint", load(ROCK_PAINT))
+		m.set_shader_parameter("has_paint", true)
+	if ResourceLoader.exists(GROUND_PAINT):
+		m.set_shader_parameter("ground_paint", load(GROUND_PAINT))
+		m.set_shader_parameter("has_ground", true)
+		for kind: String in RAMPS:
+			var r := ramp(zone, kind)
+			var cols: Array = r.map(func(c: Color) -> Vector3: return Vector3(c.r, c.g, c.b))
+			m.set_shader_parameter(kind + "_ramp", Basis(cols[0], cols[1], cols[2]))
+	var snowy := snow_regions(zone)
+	m.set_shader_parameter("snow_regions", snowy)
+	m.set_shader_parameter("snow_region_count", 0 if not has_snow(snowy) else 4)
 	# the leafy CC0 lawn scan is autumn-ish: lean it towards a lush green field, then apply the world's own tint
 	var base := {"grass": Color(0.84, 1.02, 0.7), "dirt": Color(1, 1, 1), "rock": Color(1, 1, 1), "sand": Color(1, 1, 1)}
 	var tints: Dictionary = zone.biome.get("tints", {})

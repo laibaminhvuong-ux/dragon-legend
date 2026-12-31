@@ -49,7 +49,8 @@ static func source(kind: String) -> Dictionary:
 		for k: String in data.joints:
 			var v: Array = data.joints[k]
 			joints[k] = Vector3(v[0], v[1], v[2])
-		_src[kind] = {"mesh": load(DIR + kind + ".res"), "joints": joints, "binds": PackedStringArray(data.binds), "eyes": data.get("eyes", [])}
+		var lod_file := DIR + kind + "_lods.res"   # baked by tools_bake_outfits.gd --lods
+		_src[kind] = {"mesh": load(DIR + kind + ".res"), "lods": load(lod_file).get_meta("lods") if ResourceLoader.exists(lod_file) else {}, "joints": joints, "binds": PackedStringArray(data.binds), "eyes": data.get("eyes", [])}
 	return _src[kind]
 
 ## Baker: reads a source glTF (outside the project) and returns {mesh, joints, binds} for saving.
@@ -201,6 +202,16 @@ static func _dress(src: Dictionary, shift: Dictionary, head_to_old: Transform3D)
 			if flat > 0.0:
 				p.z -= flat
 				verts[i] = v - Vector3(0, 0, flat / head_to_old.basis.get_scale().z)   # (packed arrays need a whole-element write)
+			# the cel shadow falls on the face as one clean shape: normals of a simple head form, angular at the jaw
+			var plane := smoothstep(0.0, 0.045, p.z) * smoothstep(1.575, 1.60, p.y) * (1.0 - smoothstep(1.76, 1.80, p.y)) * (1.0 - smoothstep(0.066, 0.080, absf(p.x)))
+			if plane > 0.0 and i < normals.size():
+				normals[i] = normals[i].lerp(Vector3(p.x * 1.9, (p.y - 1.70) * 0.55, maxf(0.02, p.z) * 0.9 + 0.02).normalized(), plane * 0.9).normalized()
+			# the pack's modelled eye sockets and lid folds are filled: eyes are drawn, on one smooth plane
+			var sock := smoothstep(0.010, 0.018, absf(p.x)) * (1.0 - smoothstep(0.062, 0.070, absf(p.x))) * smoothstep(1.668, 1.676, p.y) * (1.0 - smoothstep(1.718, 1.728, p.y)) * smoothstep(0.035, 0.05, p.z)
+			var dz := (0.0925 - 4.3 * p.x * p.x - p.z) * sock
+			if absf(dz) > 0.0:
+				p.z += dz
+				verts[i] += Vector3(0, 0, dz / head_to_old.basis.get_scale().z)
 			if fw > 0.0 and i < normals.size():   # light the pressed area like a smooth face (no nose/lip shading)
 				var smooth := Vector3(p.x * 6.0, 0.15, 1.0).normalized()
 				normals[i] = normals[i].lerp(smooth, fw).normalized()   # fully smooth in the middle: no seam crease
@@ -210,7 +221,8 @@ static func _dress(src: Dictionary, shift: Dictionary, head_to_old: Transform3D)
 		arr[Mesh.ARRAY_NORMAL] = normals
 		var fmt: int = (mesh.surface_get_format(s) & ~Mesh.ARRAY_FLAG_COMPRESS_ATTRIBUTES) | Mesh.ARRAY_FORMAT_CUSTOM0 \
 			| (Mesh.ARRAY_CUSTOM_RGBA_FLOAT << Mesh.ARRAY_FORMAT_CUSTOM0_SHIFT)
-		out.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr, [], {}, fmt)
+		out.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr, [], src.lods if s == 0 else {}, fmt)
+	out.set_meta("lods", src.lods)
 	return out
 
 ## How far (mannequin space, metres) to push a face point back: the nose and lips keep a quarter of how far they stand
@@ -224,4 +236,4 @@ static func _flatten(p: Vector3) -> float:
 	if w <= 0.0:
 		return 0.0
 	var face := 0.098 - 10.0 * ax * ax
-	return maxf(0.0, p.z - face) * 0.85 * w
+	return maxf(0.0, p.z - face) * 0.5 * w   # half of the nose stays: a drawn profile from the side

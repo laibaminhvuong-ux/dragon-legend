@@ -42,10 +42,10 @@ static func normalize_ki_hex(value: Variant) -> Variant:
 		text = text[0] + text[0] + text[1] + text[1] + text[2] + text[2]
 	return "#" + text.to_lower()
 
-## Creator defaults per race (user request 2026-12-13): the original Wayfarer Jacket, not the hero's gi or spiky black
-## hair, and each race its own colours. Only new fighters use these: saves keep their stored look.
+## Creator defaults per race: the original Ridge School gi (graphics spec 2026-12-30; Wayfarer is now an extra), not
+## spiky black hair, and each race its own colours. Only new fighters use these: saves keep their stored look.
 ## outfitTint 7 teal, 8 maroon, 9 olive, 10 slate, 3 black, 4 white; hairColor 0 black, 1 brown, 4 red.
-const STARTER_OUTFIT := "Wayfarer"
+const STARTER_OUTFIT := "RidgeGi"
 const STARTER := {"Saiyan": {"hair": "Ponytail", "hairColor": 4, "outfitTint": 7, "kiColor": 2}, "HalfSaiyan": {"hair": "Short", "hairColor": 0, "outfitTint": 10, "kiColor": 1},
 	"Human": {"hair": "Short", "hairColor": 1, "outfitTint": 8, "kiColor": 0}, "Namekian": {"outfitTint": 4, "kiColor": 6},
 	"FrostDemon": {"outfitTint": 3, "kiColor": 4}, "Majin": {"outfitTint": 9, "kiColor": 7}}

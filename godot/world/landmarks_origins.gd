@@ -50,11 +50,16 @@ class B extends RefCounted:
 	## Merge every static piece into one mesh per material; glow/water/cloud surfaces don't cast shadows.
 	func finish() -> void:
 		g.set_meta("no_collision_mats", no_shadow + no_collision)
+		if g.has_meta("kit"):
+			g.set_meta("no_shadow_mats", no_shadow)
+			return
 		MeshMerge.merge(g)
 		for c in g.get_children():
 			var mi := c as MeshInstance3D
 			if mi != null and mi.material_override in no_shadow:
 				mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+
+	func model(id: String, xf := Transform3D.IDENTITY, accent := Color.WHITE) -> void: LandmarkKit.replace(g, id, xf, accent)
 
 	func flag(key: String, def := true) -> bool:
 		return bool(l.get(key, def))
@@ -71,6 +76,8 @@ class B extends RefCounted:
 		m.albedo_color = Color.hex((color << 8) | 0xff)
 		m.roughness = float(o.get("rough", 0.6))
 		m.metallic = float(o.get("metal", 0.0))
+		if o.has("kind"):   # what it is made of (LandmarkKit)
+			m.set_meta("kind", o.kind)
 		if o.has("emissive"):
 			m.emission_enabled = true
 			m.emission = Color.hex((int(o.emissive) << 8) | 0xff)
@@ -114,7 +121,7 @@ uniform float top_y = 10.0;
 varying float k;
 void vertex() {
 	k = clamp((VERTEX.y - base_y) / max(top_y - base_y, 0.01), 0.0, 1.0);
-	float w = k * k;
+	float w = k * k * (top_y - base_y) / 12.0;   // the sway is set for a 12 m flame: a campfire's stays as small as it is
 	VERTEX.x += sin(TIME * 4.3 + VERTEX.y * 0.55 + VERTEX.z * 0.35) * w * 1.3;
 	VERTEX.z += cos(TIME * 3.7 + VERTEX.y * 0.45 + VERTEX.x * 0.35) * w * 1.3;
 	VERTEX.y += sin(TIME * 6.0 + VERTEX.x * 0.8 + VERTEX.z * 0.6) * w * 0.6;
@@ -250,7 +257,7 @@ void fragment() {
 
 	func palm(x: float, z: float, h: float) -> void:
 		var y := gy(x, z)
-		var trunk := mat(0x8a6a48, {"rough": 0.9}); var leaf := mat(0x3f9a3a, {"rough": 0.85})
+		var trunk := mat(0x8a6a48, {"rough": 0.9, "kind": "timber"}); var leaf := mat(0x3f9a3a, {"rough": 0.85, "kind": "leaf"})
 		var t := cyl(0.22, 0.35, h, trunk, x, y + h * 0.5, z, 8)
 		t.rotation.z = 0.08
 		for k in 6:
@@ -260,7 +267,7 @@ void fragment() {
 
 	## Columnar cypress (the Lookout and Baaba's islands).
 	func cypress(x: float, y: float, z: float, h: float) -> void:
-		var dark := mat(0x2f6a2a, {"rough": 0.9}); var lite := mat(0x5aa03a, {"rough": 0.9})
+		var dark := mat(0x2f6a2a, {"rough": 0.9, "kind": "dark"}); var lite := mat(0x5aa03a, {"rough": 0.9, "kind": "leaf"})
 		cyl(0.18, 0.25, 1.2, mat(0x6a4a2a), x, y + 0.6, z, 6)
 		var c := sphere(h * 0.2, dark, x, y + 0.9 + h * 0.45, z, 12)
 		c.scale = Vector3(1, 2.4, 1)
@@ -278,9 +285,9 @@ void fragment() {
 	## lower hip-roofed side wing with a dormer, porch awning over the green door, shutters, rooster weathervane,
 	## beach chair and table. Footprint ~14 x 11 m (as the old kamehouse slab).
 	func kamecottage() -> void:
-		var pink := mat(0xf3b0c8, {"rough": 0.8}); var board := mat(0xe59ab6, {"rough": 0.85})
-		var red := mat(0xd23028, {"rough": 0.5}); var white := mat(0xf6f0e6, {"rough": 0.7})
-		var glass := mat(0x3a5ab8, {"rough": 0.15, "metal": 0.2}); var green := mat(0x3f8a5a, {"rough": 0.6})
+		var pink := mat(0xf3b0c8, {"rough": 0.8, "kind": "plank"}); var board := mat(0xe59ab6, {"rough": 0.85, "kind": "plank"})
+		var red := mat(0xd23028, {"rough": 0.5, "kind": "tile"}); var white := mat(0xf6f0e6, {"rough": 0.7, "kind": "enamel"})
+		var glass := mat(0x3a5ab8, {"rough": 0.15, "metal": 0.2, "kind": "glass"}); var green := mat(0x3f8a5a, {"rough": 0.6, "kind": "door"})
 		box(15, 0.3, 11, white, -1, 0.15, 0)
 		# main block, front gable faces +z
 		box(7, 4.0, 7, pink, 1, 2.3, 0)
@@ -288,7 +295,7 @@ void fragment() {
 			box(7.05, 0.07, 0.05, board, 1, 0.75 + i * 0.5, 3.52)
 			box(0.05, 0.07, 7.05, board, 4.52, 0.75 + i * 0.5, 0)
 		gable(7.0, 7.0, 3.3, red, pink, 1, 4.3, 0)
-		label("KAMA\nHOUSE", Vector3(1.0, 5.25, 3.62), 0.006, Color("#e0242a"), Color("#fbe3ea"))
+		label("KAMA\nHOUSE", Vector3(1.0, 5.0, 3.72), 0.0046, Color("#e0242a"), Color("#fbe3ea"))
 		# side wing with a hip roof and a dormer
 		box(4.6, 3.2, 6.0, pink, -4.8, 1.9, -0.4)
 		hip(5.6, 7.0, 2.4, red, -4.8, 3.5, -0.4)
@@ -317,6 +324,7 @@ void fragment() {
 		var rooster := sphere(0.32, white, 1, 9.25, -2.2, 10); rooster.scale = Vector3(1.4, 1, 0.5)
 		sphere(0.16, white, 1.38, 9.55, -2.2, 8)
 		cone(0.25, 0.4, white, 0.6, 9.45, -2.2, 6).rotation.z = 0.8
+		model("kamecottage")
 		if flag("trees"):
 			# beach table and lounger beside the house
 			cyl(0.7, 0.7, 0.08, white, -8.5, 1.0, 3.2, 14)
@@ -329,10 +337,10 @@ void fragment() {
 	## Grandpa Gohin's cabin (mt_paozu): rectangular wooden cabin on a stone footing, brown gable roof, round
 	## doorway, red diamond charms, a hanging lantern, chimney, woodpile and stepping stones.
 	func paozucabin() -> void:
-		var wood := mat(0x9a6a3e, {"rough": 0.9}); var plank := mat(0x6e4626, {"rough": 0.9})
-		var roof := mat(0x8a4a2a, {"rough": 0.8}); var stone := mat(0x9a948a, {"rough": 0.9})
-		var red := mat(0xc8282a, {"rough": 0.5}); var gold := mat(0xe0b040, {"metal": 0.5, "rough": 0.35})
-		var dark := mat(0x22180e)
+		var wood := mat(0x9a6a3e, {"rough": 0.9, "kind": "plank"}); var plank := mat(0x6e4626, {"rough": 0.9, "kind": "plank"})
+		var roof := mat(0x8a4a2a, {"rough": 0.8, "kind": "tile"}); var stone := mat(0x9a948a, {"rough": 0.9, "kind": "stone"})
+		var red := mat(0xc8282a, {"rough": 0.5, "kind": "enamel"}); var gold := mat(0xe0b040, {"metal": 0.5, "rough": 0.35, "kind": "gold"})
+		var dark := mat(0x22180e, {"kind": "dark"})
 		box(9.2, 0.6, 7.2, stone, 0, 0.3, 0)
 		box(8.0, 3.2, 6.0, wood, 0, 2.2, 0)
 		for i in 9:   # vertical planks
@@ -354,6 +362,7 @@ void fragment() {
 		cyl(0.02, 0.02, 0.6, dark, 2.6, 3.6, 3.7, 4)
 		var lan := sphere(0.32, mat(0xe8402a, {"emissive": 0xa02010, "glow": 0.6}), 2.6, 3.15, 3.7, 10); lan.scale = Vector3(1, 1.3, 1)
 		box(0.9, 2.4, 0.9, stone, -2.4, 5.6, -1.2)
+		model("paozucabin")
 		if flag("trees"):
 			for i in 6:   # woodpile
 				var lg := cyl(0.22, 0.22, 2.4, plank, 5.4, 0.25 + (i % 3) * 0.42, -1.0 + (i / 3) * 0.5, 8); lg.rotation.x = PI / 2
@@ -363,9 +372,9 @@ void fragment() {
 	## Gokan's later home (optional, mt_paozu): cream capsule dome core with red diamond emblem and a long blue window,
 	## two gabled timber wings on stone footings, chimneys.
 	func paozuhome() -> void:
-		var cream := mat(0xf0deb0, {"rough": 0.6}); var wood := mat(0x9a6a3e, {"rough": 0.9}); var roof := mat(0xa0582e, {"rough": 0.8})
-		var stone := mat(0xb4ab98, {"rough": 0.9}); var red := mat(0xc8282a); var glass := mat(0x5a7ad0, {"rough": 0.15})
-		var steel := mat(0x8a929e, {"metal": 0.6, "rough": 0.4})
+		var cream := mat(0xf0deb0, {"rough": 0.6, "kind": "plaster"}); var wood := mat(0x9a6a3e, {"rough": 0.9, "kind": "plank"}); var roof := mat(0xa0582e, {"rough": 0.8, "kind": "tile"})
+		var stone := mat(0xb4ab98, {"rough": 0.9, "kind": "stone"}); var red := mat(0xc8282a, {"kind": "enamel"}); var glass := mat(0x5a7ad0, {"rough": 0.15, "kind": "glass"})
+		var steel := mat(0x8a929e, {"metal": 0.6, "rough": 0.4, "kind": "panel"})
 		var core := dome(4.6, cream, 0, 0, 0.6); core.scale = Vector3(1, 0.95, 1)
 		box(4.2, 0.9, 0.3, glass, 0, 1.4, 4.85).rotation.x = -0.2
 		var dm := box(1.3, 1.3, 0.1, red, 0, 3.0, 4.05); dm.rotation = Vector3(-0.75, 0, PI / 4)
@@ -384,9 +393,9 @@ void fragment() {
 	## caps, a gatehouse, a pale keep with a hip roof and dormers, a gabled side hall, wrapped in a ring of animated
 	## flame tongues. Footprint 34 x 34 m (request collide 17).
 	func firekeep() -> void:
-		var stone := mat(0xa49a8c, {"rough": 0.9}); var cren := mat(0x8e8478, {"rough": 0.9})
-		var keep_m := mat(0xe6ddc8, {"rough": 0.8}); var slate := mat(0x3a3f56, {"rough": 0.55})
-		var dark := mat(0x1e1a1a); var gold := mat(0xd8a733, {"metal": 0.7, "rough": 0.3})
+		var stone := mat(0xa49a8c, {"rough": 0.9, "kind": "stone"}); var cren := mat(0x8e8478, {"rough": 0.9, "kind": "stone"})
+		var keep_m := mat(0xe6ddc8, {"rough": 0.8, "kind": "plaster"}); var slate := mat(0x3a3f56, {"rough": 0.55, "kind": "tile"})
+		var dark := mat(0x1e1a1a, {"kind": "dark"}); var gold := mat(0xd8a733, {"metal": 0.7, "rough": 0.3, "kind": "gold"})
 		cyl(22.0, 25.0, 1.6, mat(0x6a5e52, {"rough": 0.9}), 0, 0.3, 0, 24)   # scorched rock footing
 		const H := 15.0
 		var c := [Vector2(-H, -H), Vector2(H, -H), Vector2(H, H), Vector2(-H, H)]
@@ -426,6 +435,7 @@ void fragment() {
 		box(7.0, 11.0, 10.0, keep_m, 9.0, 5.5, -0.5)   # gabled side hall
 		gable(7.0, 10.6, 3.2, slate, keep_m, 9.0, 11.0, -0.5)
 		box(1.8, 3.2, 0.2, dark, 9.0, 1.6, 4.55)
+		model("firekeep")
 		# ring of fire round the castle (animated tongues of three stacked cones each)
 		var fl := flame_mat(0.0, 12.0)
 		no_shadow.append(fl)
@@ -444,9 +454,9 @@ void fragment() {
 	## band, the palace block with a big central dome (radar dish on top), four corner domes and six minarets with
 	## onion caps; giant mushroom trees round the site. Base 50 x 42 m, top terrace 17 m up (request collide 23).
 	func pilavpalace() -> void:
-		var sand := mat(0xe2cfa0, {"rough": 0.85}); var wall_m := mat(0xf0e4c4, {"rough": 0.75})
-		var dome_m := mat(0x3f9a86, {"rough": 0.4, "metal": 0.2}); var gold := mat(0xd8a733, {"metal": 0.7, "rough": 0.3})
-		var dark := mat(0x2a2218); var steel := mat(0xb8bcc4, {"metal": 0.7, "rough": 0.35})
+		var sand := mat(0xe2cfa0, {"rough": 0.85, "kind": "stone"}); var wall_m := mat(0xf0e4c4, {"rough": 0.75, "kind": "plaster"})
+		var dome_m := mat(0x3f9a86, {"rough": 0.4, "metal": 0.2, "kind": "tile"}); var gold := mat(0xd8a733, {"metal": 0.7, "rough": 0.3, "kind": "gold"})
+		var dark := mat(0x2a2218, {"kind": "dark"}); var steel := mat(0xb8bcc4, {"metal": 0.7, "rough": 0.35, "kind": "panel"})
 		var tiers := [[50.0, 42.0, 6.0], [42.0, 34.0, 6.0], [34.0, 26.0, 5.0]]
 		var y := 0.0
 		for t: Array in tiers:
@@ -488,8 +498,9 @@ void fragment() {
 			for k in 4:
 				on_ring(p.x, p.y, 1.12, float(k) * PI / 2, t0 + mh - 1.4, 0.35, 1.2, 0.15, dark)
 			onion(1.3, dome_m, gold, p.x, t0 + mh + 0.3, p.y)
+		model("pilavpalace")
 		if flag("trees"):   # giant desert mushroom trees
-			var stem := mat(0xeadfc8, {"rough": 0.8}); var cap := mat(0xd8c49a, {"rough": 0.7}); var gill := mat(0xa8906a)
+			var stem := mat(0xeadfc8, {"rough": 0.8, "kind": "timber"}); var cap := mat(0xd8c49a, {"rough": 0.7, "kind": "plaster"}); var gill := mat(0xa8906a, {"kind": "plaster"})
 			for p in [Vector3(-40, 8, 16.0), Vector3(42, -4, 13.0), Vector3(-34, 34, 10.0), Vector3(36, 30, 15.0), Vector3(-46, -18, 9.0), Vector3(48, -28, 11.0)]:
 				var gy0 := gy(p.x, p.y)
 				var hh: float = p.z
@@ -501,9 +512,9 @@ void fragment() {
 	## Muscle Tower (muscle_tower): tapered brick tower on a wide crenellated skirt drum, slit windows, an overhanging
 	## battlemented top with gun turrets and a radar dish, arched wooden door. ~44 m tall (request collide 13).
 	func musclefort() -> void:
-		var brick := mat(0xb04a32, {"rough": 0.85, "tile": 0.5}); var trim := mat(0x8e3422, {"rough": 0.9})
-		var glass := mat(0x3a62d8, {"rough": 0.15, "metal": 0.2, "emissive": 0x0a1a50, "glow": 0.3})
-		var steel := mat(0x9aa2ac, {"metal": 0.7, "rough": 0.35}); var wood := mat(0x7a5a3a, {"rough": 0.9})
+		var brick := mat(0xb04a32, {"rough": 0.85, "tile": 0.5, "kind": "brick"}); var trim := mat(0x8e3422, {"rough": 0.9, "kind": "brick"})
+		var glass := mat(0x3a62d8, {"rough": 0.15, "metal": 0.2, "emissive": 0x0a1a50, "glow": 0.3, "kind": "glass"})
+		var steel := mat(0x9aa2ac, {"metal": 0.7, "rough": 0.35, "kind": "panel"}); var wood := mat(0x7a5a3a, {"rough": 0.9, "kind": "door"})
 		# skirt drum with battlements and its own turrets
 		cyl(13.0, 13.4, 7.0, brick, 0, 3.5, 0, 32)
 		cyl(13.5, 13.5, 0.5, trim, 0, 7.2, 0, 32)
@@ -532,6 +543,7 @@ void fragment() {
 			on_ring(0, 0, 9.5, float(k) * PI / 2 + 0.4, 39.8, 4.0, 0.8, 0.25, glass)
 		cyl(9.8, 9.8, 0.4, trim, 0, 42.2, 0, 28)
 		ring_merlons(0, 0, 9.3, 42.4, 16, 1.8, 1.1, brick)
+		model("musclefort")
 		for k in 3:   # gun turrets on the battlement and the skirt
 			var a := float(k) * TAU / 3.0 + 0.3
 			var tx := sin(a) * 7.0; var tz := cos(a) * 7.0
@@ -553,8 +565,8 @@ void fragment() {
 	## rising 400 m to a wide saucer house with a windowed rim and round underside; a tepee camp at the foot and an
 	## optional cloud collar half way up. Base plinth r 9 (request collide 7).
 	func korrinspire() -> void:
-		var sand := mat(0xdccca4, {"rough": 0.8, "tile": 0.5}); var carve := mat(0xc4b088, {"rough": 0.85, "tile": 0.5})
-		var cream := mat(0xeee4c8, {"rough": 0.6}); var shade := mat(0xcfc3a3, {"rough": 0.7}); var dark := mat(0x4a4a44)
+		var sand := mat(0xdccca4, {"rough": 0.8, "tile": 0.5, "kind": "stone"}); var carve := mat(0xc4b088, {"rough": 0.85, "tile": 0.5, "kind": "stone"})
+		var cream := mat(0xeee4c8, {"rough": 0.6, "kind": "plaster"}); var shade := mat(0xcfc3a3, {"rough": 0.7, "kind": "plaster"}); var dark := mat(0x4a4a44, {"kind": "dark"})
 		cyl(7.5, 9.0, 4.0, carve, 0, 2.0, 0, 16)
 		cyl(5.0, 6.0, 4.0, sand, 0, 6.0, 0, 16)
 		cyl(2.7, 3.0, 392.0, sand, 0, 8.0 + 196.0, 0, 12)
@@ -579,8 +591,9 @@ void fragment() {
 		var top := sphere(14.0, cream, 0, T + 7.5, 0, 32); top.scale = Vector3(1, 0.22, 1)
 		cyl(3.0, 3.6, 1.6, cream, 0, T + 10.6, 0, 16)
 		cone(0.6, 2.0, cream, 0, T + 12.4, 0, 8)
+		model("korrinspire")
 		if flag("trees"):   # tepee camp at the foot
-			var hide := mat(0xe8dcc0, {"rough": 0.9}); var band := mat(0xb0402a); var pole := mat(0x6a4a2a)
+			var hide := mat(0xe8dcc0, {"rough": 0.9, "kind": "cloth"}); var band := mat(0xb0402a, {"kind": "cloth"}); var pole := mat(0x6a4a2a, {"kind": "timber"})
 			for p in [Vector2(-20, 16), Vector2(-27, 27), Vector2(19, 21), Vector2(28, 31), Vector2(-6, 34)]:
 				var ty := gy(p.x, p.y)
 				cone(2.6, 5.2, hide, p.x, ty + 2.6, p.y, 9)
@@ -600,9 +613,9 @@ void fragment() {
 	## a round hall under a big GOLD dome with a windowed upper drum and gold cupola, a white side cupola tower,
 	## magenta barrel-vault wings with glass fronts, rows of columnar cypress, saucer lamp-posts on thin stalks.
 	func lookoutpalace() -> void:
-		var tile := mat(0xf4f2ec, {"rough": 0.4}); var seam := mat(0xc8d0dc, {"rough": 0.5}); var white := mat(0xf8f6f0, {"rough": 0.55})
-		var gold := mat(0xe8b830, {"metal": 0.55, "rough": 0.3}); var pink := mat(0xd8409a, {"rough": 0.45})
-		var glass := mat(0x5a8ad8, {"rough": 0.1, "metal": 0.2}); var blue := mat(0x3a6ac8, {"rough": 0.4})
+		var tile := mat(0xf4f2ec, {"rough": 0.4, "kind": "paving"}); var seam := mat(0xc8d0dc, {"rough": 0.5, "kind": "paving"}); var white := mat(0xf8f6f0, {"rough": 0.55, "kind": "plaster"})
+		var gold := mat(0xe8b830, {"metal": 0.55, "rough": 0.3, "kind": "gold"}); var pink := mat(0xd8409a, {"rough": 0.45, "kind": "tile"})
+		var glass := mat(0x5a8ad8, {"rough": 0.1, "metal": 0.2, "kind": "glass"}); var blue := mat(0x3a6ac8, {"rough": 0.4, "kind": "tile"})
 		# the tiled disc's top sits 4 cm over the platform terrain (both at y 0 z-fought in grey/white blotches)
 		cyl(40, 40, 1.0, tile, 0, -0.46, 0, 48)
 		var under := dome(40, mat(0xd8d2c4, {"rough": 0.7}), 0, -0.96, 0, 40); under.rotation.x = PI
@@ -641,6 +654,7 @@ void fragment() {
 			for k in 4:   # glass front with white columns
 				box(2.0, 3.4, 0.15, glass, wx - 3.9 + k * 2.6, 2.0, PZ + 3.52)
 				cyl(0.25, 0.25, 4.6, white, wx - 5.2 + k * 2.6, 2.3, PZ + 3.7, 8)
+		model("lookoutpalace")
 		# rows of cypress and the saucer lamp-posts
 		for k in 9:
 			var cx := -24.0 + k * 6.0
@@ -661,10 +675,23 @@ void fragment() {
 	## arena lies out front over the water (centre local z -27, r 26 - spans the fight spots); pyramid islands with
 	## cypress on both sides; an igloo-like dome hut on the shore. Request flatten 56.
 	func baabaisle() -> void:
-		var water := mat(0x3a8ac8, {"rough": 0.08, "metal": 0.2}); var slab := mat(0xd8d0c0, {"rough": 0.8})
-		var tile := mat(0xe8e2d4, {"rough": 0.7}); var seam := mat(0x9a9284); var pink := mat(0xe4a6c0, {"rough": 0.6})
-		var stone := mat(0xb8ae9a, {"rough": 0.9}); var dark := mat(0x2a2028); var gold := mat(0xd8a733, {"metal": 0.6, "rough": 0.3})
+		var water := mat(0x3a8ac8, {"rough": 0.08, "metal": 0.2, "kind": "water"}); var slab := mat(0xd8d0c0, {"rough": 0.8, "kind": "paving"})
+		var tile := mat(0xe8e2d4, {"rough": 0.7, "kind": "paving"}); var seam := mat(0x9a9284, {"kind": "paving"}); var pink := mat(0xe4a6c0, {"rough": 0.6, "kind": "plaster"})
+		var stone := mat(0xb8ae9a, {"rough": 0.9, "kind": "stone"}); var dark := mat(0x2a2028, {"kind": "dark"}); var gold := mat(0xd8a733, {"metal": 0.6, "rough": 0.3, "kind": "gold"})
 		no_shadow.append(water)
+		# the domed palace with a lantern cupola (first, so that the model stands in for these pieces only)
+		cyl(7.0, 7.4, 4.0, pink, 0, 2.6, 2.0, 28)
+		for k in 5:
+			on_ring(0, 2.0, 7.2, -0.9 + float(k) * 0.45, 2.6, 1.6, 0.7, 0.2, dark)
+		box(1.4, 2.4, 0.4, dark, 0, 1.8, 9.2)
+		var dm := dome(7.2, pink, 0, 4.6, 2.0, 28); dm.scale = Vector3(1, 0.75, 1)
+		cyl(2.6, 2.6, 2.6, mat(0xf4f0ea), 0, 11.0, 2.0, 16)
+		for k in 8:
+			on_ring(0, 2.0, 2.62, float(k) / 8.0 * TAU, 11.0, 0.5, 1.4, 0.15, dark)
+		torus(3.0, 0.12, gold, 0, 10.4, 2.0)
+		dome(2.8, pink, 0, 12.3, 2.0, 16)
+		cone(0.25, 3.0, gold, 0, 15.6, 2.0, 8)
+		model("baabapalace")
 		cyl(54.0, 54.0, 0.2, water, 0, 0.06, -6.0, 48)
 		# round arena with a stepped rim and tile grid
 		const AZ := -27.0
@@ -678,19 +705,7 @@ void fragment() {
 		box(3.0, 0.4, 8.0, slab, 0, 0.2, -4.0)
 		box(16.0, 0.4, 3.0, slab, -18.0, 0.2, 2.0); box(16.0, 0.4, 3.0, slab, 18.0, 0.2, 2.0)
 		box(3.0, 0.4, 16.0, slab, 0, 0.2, 18.0)
-		# centre island and the domed palace with a lantern cupola
 		box(16.0, 0.6, 16.0, slab, 0, 0.3, 2.0)
-		cyl(7.0, 7.4, 4.0, pink, 0, 2.6, 2.0, 28)
-		for k in 5:
-			on_ring(0, 2.0, 7.2, -0.9 + float(k) * 0.45, 2.6, 1.6, 0.7, 0.2, dark)
-		box(1.4, 2.4, 0.4, dark, 0, 1.8, 9.2)
-		var dm := dome(7.2, pink, 0, 4.6, 2.0, 28); dm.scale = Vector3(1, 0.75, 1)
-		cyl(2.6, 2.6, 2.6, mat(0xf4f0ea), 0, 11.0, 2.0, 16)
-		for k in 8:
-			on_ring(0, 2.0, 2.62, float(k) / 8.0 * TAU, 11.0, 0.5, 1.4, 0.15, dark)
-		torus(3.0, 0.12, gold, 0, 10.4, 2.0)
-		dome(2.8, pink, 0, 12.3, 2.0, 16)
-		cone(0.25, 3.0, gold, 0, 15.6, 2.0, 8)
 		if flag("trees"):
 			for p in [Vector2(-5.5, 7.5), Vector2(5.5, 7.5), Vector2(-6, -3.5), Vector2(6, -3.5)]:
 				var t := sphere(1.9, mat(0x4a8a3a, {"rough": 0.9}), p.x, 3.4, p.y, 12); t.scale = Vector3(1, 1.3, 1)
@@ -715,9 +730,9 @@ void fragment() {
 	## fountains, a tall tiered tower ringed by radiating spikes, domed side towers, garden trees and lawn.
 	## Dome r 20 (request collide 19).
 	func kingcastle() -> void:
-		var cream := mat(0xf0d6b0, {"rough": 0.7}); var shade := mat(0xd8b88e, {"rough": 0.75})
-		var roof := mat(0x7a8aa8, {"rough": 0.5, "metal": 0.15}); var gold := mat(0xd8a733, {"metal": 0.7, "rough": 0.3})
-		var dark := mat(0x2a2430); var water := mat(0x9ad8ff, {"opacity": 0.75, "rough": 0.05, "emissive": 0x2a6a9a, "glow": 0.4})
+		var cream := mat(0xf0d6b0, {"rough": 0.7, "kind": "plaster"}); var shade := mat(0xd8b88e, {"rough": 0.75, "kind": "plaster"})
+		var roof := mat(0x7a8aa8, {"rough": 0.5, "metal": 0.15, "kind": "tile"}); var gold := mat(0xd8a733, {"metal": 0.7, "rough": 0.3, "kind": "gold"})
+		var dark := mat(0x2a2430, {"kind": "dark"}); var water := mat(0x9ad8ff, {"opacity": 0.75, "rough": 0.05, "emissive": 0x2a6a9a, "glow": 0.4})
 		no_shadow.append(water)
 		if flag("lawn"):
 			cyl(36.0, 36.0, 0.1, mat(0x5aa03e, {"rough": 0.95}), 0, 0.05, 4.0, 40)
@@ -764,6 +779,7 @@ void fragment() {
 			sp.basis = Basis(Vector3.UP, a) * Basis(Vector3.RIGHT, 0.55)
 		cyl(0.15, 0.4, 9.0, gold, 0, 40.0, 0, 8)
 		sphere(0.7, gold, 0, 36.6, 0, 10)
+		model("kingcastle")
 		# domed side towers
 		for p in [Vector3(-25, 6, 4.2), Vector3(25, 6, 4.2), Vector3(-17, -20, 3.6), Vector3(17, -20, 3.6), Vector3(-12, 20, 2.2), Vector3(12, 20, 2.2)]:
 			var r: float = p.z
@@ -777,6 +793,7 @@ void fragment() {
 				on_ring(bx, bz, r * 1.0, float(k) * PI / 2 + 0.4, by + th * 0.7, r * 0.35, r * 0.6, 0.15, dark)
 			cyl(r * 1.15, r * 1.15, 0.4, shade, bx, by + th + 0.2, bz, 18)
 			var cp := dome(r * 1.05, roof, bx, by + th + 0.4, bz, 18); cp.scale = Vector3(1, 1.2, 1)
+			model("kingtower", Transform3D(Basis.from_scale(Vector3.ONE * r), Vector3(bx, by, bz)))
 			cyl(0.06 * r, 0.12 * r, r * 1.6, gold, bx, by + th + r * 1.6, bz, 6)
 		if flag("trees"):
 			for p in [Vector2(-18, 28), Vector2(18, 28), Vector2(-28, 18), Vector2(28, 18), Vector2(-30, -6), Vector2(30, -6), Vector2(-6, 32), Vector2(6, 32)]:
@@ -786,10 +803,10 @@ void fragment() {
 	## long ochre wall with a brick band, the long thatched hall, the gatehouse (thatched porch, crest door, red
 	## pillars) and its tower with a green pagoda roof, the big signboard, a lawn, walkway and beach umbrellas.
 	func budokaihall() -> void:
-		var stone := mat(0xe6e2d8, {"rough": 0.75}); var line := mat(0xa8a296)
-		var ochre := mat(0xe8c070, {"rough": 0.8}); var brick := mat(0xb0503a, {"rough": 0.85}); var white := mat(0xf2ece0, {"rough": 0.7})
-		var thatch := mat(0xa88a4a, {"rough": 1.0}); var green := mat(0x3a7a4a, {"rough": 0.6}); var red := mat(0xb8322a, {"rough": 0.5})
-		var gold := mat(0xd8b04a, {"metal": 0.6, "rough": 0.35}); var dark := mat(0x2a2a30)
+		var stone := mat(0xe6e2d8, {"rough": 0.75, "kind": "paving"}); var line := mat(0xa8a296, {"kind": "paving"})
+		var ochre := mat(0xe8c070, {"rough": 0.8, "kind": "plaster"}); var brick := mat(0xb0503a, {"rough": 0.85, "kind": "brick"}); var white := mat(0xf2ece0, {"rough": 0.7, "kind": "plaster"})
+		var thatch := mat(0xa88a4a, {"rough": 1.0, "kind": "thatch"}); var green := mat(0x3a7a4a, {"rough": 0.6, "kind": "tile"}); var red := mat(0xb8322a, {"rough": 0.5, "kind": "enamel"})
+		var gold := mat(0xd8b04a, {"metal": 0.6, "rough": 0.35, "kind": "gold"}); var dark := mat(0x2a2a30, {"kind": "dark"})
 		box(40, 1.6, 40, stone, 0, 0.8, 0)
 		for i in range(-16, 17, 8):
 			box(40, 0.05, 0.2, line, 0, 1.62, i)
@@ -834,6 +851,7 @@ void fragment() {
 		box(27.0, 4.6, 0.4, mat(0xe07a2a), 0, 10.8, WZ + 1.2)
 		box(25.6, 3.6, 0.5, white, 0, 10.8, WZ + 1.1)
 		label("WORLD TOURNAMENT", Vector3(0, 10.8, WZ + 0.82), 0.016, Color("#2f5a3a"), Color("#f2ece0"), PI)
+		model("budokaihall")
 		if flag("trees"):   # beach umbrellas on the lawn
 			for p in [Vector2(-30, 24), Vector2(30, 24), Vector2(-40, 28), Vector2(40, 28)]:
 				cyl(0.08, 0.08, 3.0, white, p.x, 1.5, p.y, 6)
@@ -845,9 +863,9 @@ void fragment() {
 	## keep tower with a slate cone roof and the army's red banner, a long arcaded wing with dormers, smaller domed
 	## towers, a radar dish. 60 x 44 m (request collide 22). No lettering on the banner.
 	func rrfortress() -> void:
-		var stone := mat(0xa8a49c, {"rough": 0.9}); var cren := mat(0x8e8a82, {"rough": 0.9})
-		var slate := mat(0x3a3e4a, {"rough": 0.5}); var dark := mat(0x1e1e24); var red := mat(0xc82a2a, {"rough": 0.6})
-		var steel := mat(0x9aa0aa, {"metal": 0.7, "rough": 0.35}); var light_m := mat(0xd0ccc2, {"rough": 0.8})
+		var stone := mat(0xa8a49c, {"rough": 0.9, "kind": "stone"}); var cren := mat(0x8e8a82, {"rough": 0.9, "kind": "stone"})
+		var slate := mat(0x3a3e4a, {"rough": 0.5, "kind": "tile"}); var dark := mat(0x1e1e24, {"kind": "dark"}); var red := mat(0xc82a2a, {"rough": 0.6, "kind": "cloth"})
+		var steel := mat(0x9aa0aa, {"metal": 0.7, "rough": 0.35, "kind": "panel"}); var light_m := mat(0xd0ccc2, {"rough": 0.8, "kind": "plaster"})
 		var c := [Vector2(-30, -22), Vector2(30, -22), Vector2(30, 22), Vector2(-30, 22)]
 		for i in 4:
 			var a: Vector2 = c[i]; var b2: Vector2 = c[(i + 1) % 4]
@@ -887,3 +905,4 @@ void fragment() {
 		box(3.0, 1.4, 3.0, steel, -22.0, 12.7, -14.0)   # radar dish
 		var dish := dome(3.4, steel, -22.0, 16.2, -14.0, 16); dish.rotation = Vector3(-2.2, 0.8, 0.0)
 		box(5.0, 1.4, 0.2, red, 0, 9.5, 22.2)   # red stripe over the gate
+		model("rrfortress")

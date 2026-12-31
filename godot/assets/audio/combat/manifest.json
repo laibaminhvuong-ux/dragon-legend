@@ -1,6 +1,6 @@
 {
-  "version": 2,
-  "source": "ElevenLabs Sound Effects (eleven_text_to_sound_v2) generated for this project on the owner's paid plan; one take per family from tools/sfx_prompts.json, variants _2/_3 derived by pitch/speed shift and EQ.",
+  "version": 3,
+  "source": "ElevenLabs Sound Effects (eleven_text_to_sound_v2) generated for this project on the owner's paid plan; one take per family from tools/sfx_prompts.json, variants _2/_3 derived by pitch/speed shift and EQ. Families listed in layered are mixed from those takes and synthesized parts by tools/sfx_layers.py.",
   "license": "ElevenLabs Sound Effects output, paid plan: commercial use permitted per ElevenLabs Terms of Service",
   "generator": "tools/elevenlabs_sfx.py",
   "prompts": "tools/sfx_prompts.json",
@@ -11,6 +11,34 @@
     "one_shot_peak_ceiling": 0.7,
     "loop_peak_ceiling": 0.42
   },
+  "layered": [
+    "aura_calm",
+    "aura_strong",
+    "beam_end",
+    "beam_loop",
+    "blast_impact",
+    "charge_high",
+    "charge_loop",
+    "clash",
+    "clash_loop",
+    "dash",
+    "finisher_boom",
+    "ground_slam",
+    "guard",
+    "guard_break",
+    "hit_crack",
+    "hit_tail",
+    "impact_heavy",
+    "impact_impact",
+    "impact_light",
+    "kick",
+    "landing",
+    "swing",
+    "swing_heavy",
+    "transform_build",
+    "vanish",
+    "wind_loop"
+  ],
   "families": {
     "wave_charge": [
       {
@@ -74,29 +102,29 @@
       {
         "file": "wave_impact_1.wav",
         "loop": false,
-        "frames": 56007,
+        "frames": 50274,
         "rate": 44100,
-        "peak": 0.3142395,
+        "peak": 0.229187,
         "rms": 0.0794328,
-        "sha256": "ed53176434409bf76dc1bbfdbb59982bfc9dec6a3b79cb2a56cbec61cc9230ff"
+        "sha256": "603f59767cb580faa249552af36d958dec6882d4467e4c7d74a8f87ac1534052"
       },
       {
         "file": "wave_impact_2.wav",
         "loop": false,
-        "frames": 53594,
+        "frames": 48108,
         "rate": 44100,
-        "peak": 0.3142395,
+        "peak": 0.2585449,
         "rms": 0.0794328,
-        "sha256": "3b9e34f6d478b54453474d14cfcf04f1dc60a5cc09b51c18163e3b3c7b6bd649"
+        "sha256": "b3c554f69acaf27a6f8742b1e012bd9f8dff3a62aa32e66f364123c782253417"
       },
       {
         "file": "wave_impact_3.wav",
         "loop": false,
-        "frames": 58645,
+        "frames": 52641,
         "rate": 44100,
-        "peak": 0.3128967,
+        "peak": 0.2408447,
         "rms": 0.0794328,
-        "sha256": "0a11a89394306592f2620064b37962300f0a6f3e59c14b70405080729d2ce80d"
+        "sha256": "c0113bdb745ed2f8ef61f0b7efb279ac5489f2ee691fa84271d10dd5b94f4d17"
       }
     ],
     "blast_charge": [
@@ -161,29 +189,38 @@
       {
         "file": "blast_impact_1.wav",
         "loop": false,
-        "frames": 35280,
+        "frames": 26460,
         "rate": 44100,
-        "peak": 0.6914062,
-        "rms": 0.0794328,
-        "sha256": "267395829f7f53306b00d6a0ee23fdfaee932aec471940a8f9505eb1b0bbb4a6"
+        "peak": 0.8900146,
+        "rms": 0.145847,
+        "sha256": "367bf040263b5e5add0a143323cf394b61dc7c04c115977f2b0db030151fee88"
       },
       {
         "file": "blast_impact_2.wav",
         "loop": false,
-        "frames": 33759,
+        "frames": 26460,
         "rate": 44100,
-        "peak": 0.6949768,
-        "rms": 0.0794329,
-        "sha256": "3b82c5779390f4d78a9daed2d90cdb29a3578afe3c430f63be8f058c518fc729"
+        "peak": 0.8900146,
+        "rms": 0.1551422,
+        "sha256": "fcf5a57145d05205193841cb2142a05fd21d195fa368154d342b9a1bb81bee47"
       },
       {
         "file": "blast_impact_3.wav",
         "loop": false,
-        "frames": 36941,
+        "frames": 26460,
         "rate": 44100,
-        "peak": 0.6887207,
-        "rms": 0.0794328,
-        "sha256": "9fbf4a05399d6a1535fc4bcb555929aa770420cb95dca4d30e856ac5926c4b26"
+        "peak": 0.8900146,
+        "rms": 0.1750829,
+        "sha256": "e0bacf72cd7bbb43cdf8d3951bcbafb73c6d046377c1e9a0bbefca215e5455b2"
+      },
+      {
+        "file": "blast_impact_4.wav",
+        "loop": false,
+        "frames": 26460,
+        "rate": 44100,
+        "peak": 0.8900146,
+        "rms": 0.1787295,
+        "sha256": "ea44b238c47630050e1c395d47221655d2b48162ff7fbdae9552a09cf0fb6a96"
       }
     ],
     "disc_charge": [
@@ -248,29 +285,29 @@
       {
         "file": "disc_impact_1.wav",
         "loop": false,
-        "frames": 47187,
+        "frames": 34383,
         "rate": 44100,
-        "peak": 0.6932373,
-        "rms": 0.0794329,
-        "sha256": "a85790cdd62d3686d40b8e073c87a0759b3f8de2b7dd82eb87de25dd72be6de9"
+        "peak": 0.6939087,
+        "rms": 0.0794328,
+        "sha256": "82475d7d31110c04effa77ad542e8487489a474bc7995f96526890fc07a91255"
       },
       {
         "file": "disc_impact_2.wav",
         "loop": false,
-        "frames": 45154,
+        "frames": 32901,
         "rate": 44100,
-        "peak": 0.6897888,
+        "peak": 0.6928101,
         "rms": 0.0794328,
-        "sha256": "c896683c370808d00f96b70336406d5727c0837e7a0ec49997cac19feef1ee72"
+        "sha256": "14a11ebcb6e7cbd354b93fe9f5d9f260554beed1b71761b1cc52f73aaca0ed1b"
       },
       {
         "file": "disc_impact_3.wav",
         "loop": false,
-        "frames": 49409,
+        "frames": 36002,
         "rate": 44100,
-        "peak": 0.6908875,
-        "rms": 0.0794328,
-        "sha256": "6c5e64b64b6407d9c3d8cc6fa1f133c78613d430114ef085bebbaf6b2238b879"
+        "peak": 0.6905212,
+        "rms": 0.0794329,
+        "sha256": "bcaa7a7a1f67934a34490179815f9ddb0353f47663de2fd43490e2be6f2e6060"
       }
     ],
     "flare_charge": [
@@ -422,29 +459,29 @@
       {
         "file": "triad_impact_1.wav",
         "loop": false,
-        "frames": 40572,
+        "frames": 33516,
         "rate": 44100,
-        "peak": 0.2542725,
+        "peak": 0.2525024,
         "rms": 0.0794328,
-        "sha256": "eb659ac292b7a4225fd8d4fa784956b6114a5ae80d061b1cdfbe30bab8625b35"
+        "sha256": "8c69baaa772f1a9007b5392843156e7c536cc1ced98abdf4c08bfaba9f19e769"
       },
       {
         "file": "triad_impact_2.wav",
         "loop": false,
-        "frames": 38823,
+        "frames": 32071,
         "rate": 44100,
-        "peak": 0.2819214,
-        "rms": 0.0794329,
-        "sha256": "7239596ed6ab9528087ffe341c4376eae3c417ddb93b86ce39362b58bc4a65d8"
+        "peak": 0.2884216,
+        "rms": 0.0794328,
+        "sha256": "edd2e44f92d58443150aaf48159ba82bbf785131c91638c18d75ee0af2fe13c6"
       },
       {
         "file": "triad_impact_3.wav",
         "loop": false,
-        "frames": 42482,
+        "frames": 35094,
         "rate": 44100,
-        "peak": 0.2457275,
+        "peak": 0.2637024,
         "rms": 0.0794328,
-        "sha256": "fdd3603cbb8e15cbfdb795e07ea426696c2db302d06c2f6bafa929cd92389bc7"
+        "sha256": "f89b714ead74e838ee1f1fed715772095e111147870b9e5e29515e027983dc28"
       }
     ],
     "rush_charge": [
@@ -453,85 +490,85 @@
         "loop": true,
         "frames": 88200,
         "rate": 44100,
-        "peak": 0.2159424,
+        "peak": 0.2148743,
         "rms": 0.0630954,
-        "sha256": "7e0dc824bd5569629a8062e274325a56384a484743c18f5b68bc126b3fd75a4c"
+        "sha256": "1d1eb3077b23298d293ca3370d99c5cb633a7cee1daecccff3d6f50c38bf7765"
       },
       {
         "file": "rush_charge_2.wav",
         "loop": true,
         "frames": 84402,
         "rate": 44100,
-        "peak": 0.2159119,
+        "peak": 0.2149048,
         "rms": 0.0630953,
-        "sha256": "e21e4868169d3272384b57bc03ed5bfdf6d9f54e079cd55f06c46f60841768b0"
+        "sha256": "60eeea7829b5189d2ddd9f20446422c58de801e8e9dfb90da9be6791b359a7a9"
       },
       {
         "file": "rush_charge_3.wav",
         "loop": true,
         "frames": 92356,
         "rate": 44100,
-        "peak": 0.2159424,
+        "peak": 0.2148743,
         "rms": 0.0630954,
-        "sha256": "8e7c1d326282e0fdad757ccb2f7d3f1fe8a58e724528624d538b32bdb52e171e"
+        "sha256": "ec572b4d74b5a51fc4c3cb46e87fa2ca18ca63910456bf1b0cb40a0af06c17b2"
       }
     ],
     "rush_release": [
       {
         "file": "rush_release_1.wav",
         "loop": false,
-        "frames": 37485,
+        "frames": 32823,
         "rate": 44100,
-        "peak": 0.4560242,
+        "peak": 0.428009,
         "rms": 0.0794329,
-        "sha256": "fe3db3720f1b92d9e1c6ebc40460c30f9e4a69a697ce9f09d703488260c5167a"
+        "sha256": "92cdc6fec99060306017c5465eb180a44023a4412ce51d026a7cd7af09757f2b"
       },
       {
         "file": "rush_release_2.wav",
         "loop": false,
-        "frames": 35869,
+        "frames": 31408,
         "rate": 44100,
-        "peak": 0.455719,
+        "peak": 0.4274292,
         "rms": 0.0794328,
-        "sha256": "d3251820a62fcacd5201aac22c032e2377feb3ea1fe5d2a1d1bc5c80a75df5c9"
+        "sha256": "526668315f036a5d94c801265e13f6e0ce9693f759867e0a842dcaa3c242baa6"
       },
       {
         "file": "rush_release_3.wav",
         "loop": false,
-        "frames": 39250,
+        "frames": 34368,
         "rate": 44100,
-        "peak": 0.4540405,
-        "rms": 0.0794328,
-        "sha256": "83c32a7cd6f91b097c50171da466233a6c0cf90c274052d7133a7ed4aa5acafe"
+        "peak": 0.4259338,
+        "rms": 0.0794329,
+        "sha256": "ea30955535cd1ebda5ecd3965a6ffd36857f06acfa1bf2dc56003bce4299c288"
       }
     ],
     "rush_impact": [
       {
         "file": "rush_impact_1.wav",
         "loop": false,
-        "frames": 26019,
+        "frames": 9702,
         "rate": 44100,
-        "peak": 0.4389954,
-        "rms": 0.0794328,
-        "sha256": "bbb7454193056c7047ed0a0de9305b0e6f3fc02fb6b2eee0fe53bf3e40c15d15"
+        "peak": 0.3557739,
+        "rms": 0.0794327,
+        "sha256": "b3cbd770fdd411a90dac3c278fd26f20ae43c94b08c718a7c8027d19426ec8b4"
       },
       {
         "file": "rush_impact_2.wav",
         "loop": false,
-        "frames": 24897,
+        "frames": 9283,
         "rate": 44100,
-        "peak": 0.4516296,
-        "rms": 0.0794329,
-        "sha256": "08a2b6ccc795bbd5d8b111f292ad2e4dd1eaa5f8e7035f1e83e5014d2ad16132"
+        "peak": 0.3759766,
+        "rms": 0.0794327,
+        "sha256": "546c9379e0e103c5e2ffcb8e3d241b07923f751c8d08a94543d46933214111c5"
       },
       {
         "file": "rush_impact_3.wav",
         "loop": false,
-        "frames": 27243,
+        "frames": 10158,
         "rate": 44100,
-        "peak": 0.4338684,
-        "rms": 0.079433,
-        "sha256": "98e3be9614be96d3ff61aaac2edb66699732869e9ff44182e74dede3e229dbe5"
+        "peak": 0.3599854,
+        "rms": 0.0794328,
+        "sha256": "ed1c3ad066af0cf77d37d3a4630a628f2bfab261ed74c898ba96c5ef41e952d0"
       }
     ],
     "transform_charge": [
@@ -540,27 +577,27 @@
         "loop": true,
         "frames": 88200,
         "rate": 44100,
-        "peak": 0.2447205,
+        "peak": 0.2140198,
         "rms": 0.0630957,
-        "sha256": "ec426f43559bc5ed2fa0dd3cb90f1e32a7885da7de26807852deb161cb82c9c4"
+        "sha256": "1ad9803912e46fed26282791494602026eb49ef5fb3446b6d3814520ce9902cc"
       },
       {
         "file": "transform_charge_2.wav",
         "loop": true,
         "frames": 84402,
         "rate": 44100,
-        "peak": 0.2445374,
-        "rms": 0.0630956,
-        "sha256": "d476048323ebf46276550eac931691ce4be39c80855fe5209597717fed9cdd21"
+        "peak": 0.2138977,
+        "rms": 0.0630957,
+        "sha256": "fd38e5338e836fece623f79cd12ddef970858a76af39446f87c073d01c59bbb8"
       },
       {
         "file": "transform_charge_3.wav",
         "loop": true,
         "frames": 92356,
         "rate": 44100,
-        "peak": 0.2450562,
+        "peak": 0.2141113,
         "rms": 0.0630957,
-        "sha256": "0ae3742aa5a0021c9856526db9d41e01453eba23e66a7e1e82e51008ece5f1d3"
+        "sha256": "bc257e39cc6b72f8bd98c15ddf0eec3d29b85ea6f7790c1894bb3077f0294c57"
       }
     ],
     "transform_release": [
@@ -596,29 +633,29 @@
       {
         "file": "transform_impact_1.wav",
         "loop": false,
-        "frames": 71442,
+        "frames": 67914,
         "rate": 44100,
-        "peak": 0.2216797,
+        "peak": 0.1546021,
         "rms": 0.0794328,
-        "sha256": "3e79d9b621c59ecc55bf60b552d3cff76a3557012168ac3732de3463ccceee99"
+        "sha256": "8b584f3983482f965f5771b0604ca3d0f612afc6975f933ab46119b369cc9df8"
       },
       {
         "file": "transform_impact_2.wav",
         "loop": false,
-        "frames": 68364,
+        "frames": 64988,
         "rate": 44100,
-        "peak": 0.2230835,
+        "peak": 0.164093,
         "rms": 0.0794328,
-        "sha256": "fa084dbe9a995a4c8032f720b6eddf5a4f279acc72a920c9eb97f32d5a514993"
+        "sha256": "2adc87d17a04c961a4506f526e8db4490fad3bd7a7a507a3b858f27f6ad79318"
       },
       {
         "file": "transform_impact_3.wav",
         "loop": false,
-        "frames": 74807,
+        "frames": 71113,
         "rate": 44100,
-        "peak": 0.2210693,
+        "peak": 0.1557922,
         "rms": 0.0794328,
-        "sha256": "b311ad286757208738e485b59a9abbbfa54304e2937ab0c73fc71d0bdb51b412"
+        "sha256": "9ca82b8700c4e4b41d6fc99da397f3c5671f2e9e7397aa613d3bbfbb1e328f42"
       }
     ],
     "spirit_charge": [
@@ -627,85 +664,85 @@
         "loop": true,
         "frames": 88200,
         "rate": 44100,
-        "peak": 0.2286987,
+        "peak": 0.2150269,
         "rms": 0.0630949,
-        "sha256": "6e933ef26a46d1af74b35c236c07646e7e3d3d4fc0b09eae3d314b08e67b582a"
+        "sha256": "867fc0533ed210462dd7b822ce86cfc30e253b9ea3ea7ee7cbee6d6f78463338"
       },
       {
         "file": "spirit_charge_2.wav",
         "loop": true,
         "frames": 84402,
         "rate": 44100,
-        "peak": 0.2290649,
-        "rms": 0.0630947,
-        "sha256": "23adc071dfe8c265275041a810a8fc38b080688d1528f016144c509d92eb7e75"
+        "peak": 0.2149353,
+        "rms": 0.0630948,
+        "sha256": "97a50d8d1e80578d2cfa35f0f8e1f4023750b983ca44f17f36d5cae2d03ce79b"
       },
       {
         "file": "spirit_charge_3.wav",
         "loop": true,
         "frames": 92356,
         "rate": 44100,
-        "peak": 0.2286072,
+        "peak": 0.2151184,
         "rms": 0.063095,
-        "sha256": "a7f63445a0fa66b2e6945f81d6aec81a566743a27c58f488aa4e827cad967fa1"
+        "sha256": "d50ac37494caae546c8ca47b8167d7f75577934e171cef601e8127885ca0b4f0"
       }
     ],
     "spirit_release": [
       {
         "file": "spirit_release_1.wav",
         "loop": false,
-        "frames": 67473,
+        "frames": 60699,
         "rate": 44100,
-        "peak": 0.3071594,
+        "peak": 0.2922363,
         "rms": 0.0794328,
-        "sha256": "6cdb076a3c1140f226fb517a3dce0c7f85841c17d8c19b5937b79cadd20fbca7"
+        "sha256": "5f92bf979f238cea4a991bb880cbab77eb0ce1ec16da49753be1c0f2efe6be7c"
       },
       {
         "file": "spirit_release_2.wav",
         "loop": false,
-        "frames": 64566,
+        "frames": 58084,
         "rate": 44100,
-        "peak": 0.3083496,
+        "peak": 0.2933044,
         "rms": 0.0794328,
-        "sha256": "693349f0e49b2cdf234dcc7bd5ded704c731d5b96aea5e7dde8df99387b230aa"
+        "sha256": "dd5d144963939e318d12269d122a74fd7d9dc152273c39503582b82987f515b4"
       },
       {
         "file": "spirit_release_3.wav",
         "loop": false,
-        "frames": 70651,
+        "frames": 63558,
         "rate": 44100,
-        "peak": 0.3058167,
-        "rms": 0.0794328,
-        "sha256": "149558b99cc3842e068535f3bb0c7f068ef75b67a78c81e70ae924f2a7d1b832"
+        "peak": 0.2909851,
+        "rms": 0.0794329,
+        "sha256": "12c15457f39c960ba2c3ff1a7ea3fd21cea111707d22993d4f0e97d12fe43de2"
       }
     ],
     "spirit_impact": [
       {
         "file": "spirit_impact_1.wav",
         "loop": false,
-        "frames": 89964,
+        "frames": 78498,
         "rate": 44100,
-        "peak": 0.3502808,
-        "rms": 0.0794329,
-        "sha256": "38ee8f7ad21d076624c6b06ec9d780e469592014332daae686931af50bff2519"
+        "peak": 0.2915039,
+        "rms": 0.0794328,
+        "sha256": "6ce1d610b8f433f42929b563526225a2507eebafbf5370368bffe3ca902f0732"
       },
       {
         "file": "spirit_impact_2.wav",
         "loop": false,
-        "frames": 86088,
+        "frames": 75116,
         "rate": 44100,
-        "peak": 0.353363,
-        "rms": 0.0794329,
-        "sha256": "4ee4bbb325641ff9d7f9ee268ace979a6d8c50319d0695414f4c6148b0c88303"
+        "peak": 0.3255005,
+        "rms": 0.0794328,
+        "sha256": "47c1e1d6c370979eccd38dfe8935c375803e1a9f5b0bcb9cfe29084dd1c42f65"
       },
       {
         "file": "spirit_impact_3.wav",
         "loop": false,
-        "frames": 94202,
+        "frames": 82195,
         "rate": 44100,
-        "peak": 0.3480835,
-        "rms": 0.0794329,
-        "sha256": "cca77dbff95537ea5da6c6a6b44665d990e0b850ee6f7e040ddf9c57244e9b76"
+        "peak": 0.3016357,
+        "rms": 0.0794328,
+        "sha256": "96a068d007d7065209c18f34fdadb1ded079f595c338654cbc0e416558bb1cb1"
       }
     ],
     "spiral_charge": [
@@ -801,27 +838,27 @@
         "loop": true,
         "frames": 88200,
         "rate": 44100,
-        "peak": 0.2297974,
-        "rms": 0.0631018,
-        "sha256": "291df00e4edbd50b171eebb1e3edd3b9edf8a0cec2261a077a777de0b6287ad5"
+        "peak": 0.271698,
+        "rms": 0.0631015,
+        "sha256": "f436b9e3850a32d87aebca7f35300fdd14bbc92af568465956f6039c37043eda"
       },
       {
         "file": "lance_charge_2.wav",
         "loop": true,
         "frames": 84402,
         "rate": 44100,
-        "peak": 0.2386169,
-        "rms": 0.0631049,
-        "sha256": "faa3690f8ee96789359aa55dc7205f438113e5c66878699925d0f53d09cfa5e9"
+        "peak": 0.291687,
+        "rms": 0.0631076,
+        "sha256": "582d2188746cdb71fd6b7878926da594b226a34fec06647b8c66704e98678bd5"
       },
       {
         "file": "lance_charge_3.wav",
         "loop": true,
         "frames": 92356,
         "rate": 44100,
-        "peak": 0.2110596,
-        "rms": 0.063099,
-        "sha256": "4b7d5bcaa87cdda945cd319e4b866c8f638a8adf8be0ea66f7ee9d462e112c3c"
+        "peak": 0.2738037,
+        "rms": 0.0630945,
+        "sha256": "e31382bb9e2a524ced9d64dd9293fbeb88b46f74908b2495e6dace66c6ca6ff3"
       }
     ],
     "lance_release": [
@@ -888,27 +925,27 @@
         "loop": true,
         "frames": 88200,
         "rate": 44100,
-        "peak": 0.1790771,
+        "peak": 0.216217,
         "rms": 0.0630957,
-        "sha256": "5b17cfecb3d913719fd57897a458966c8ad86df3d1fd7d19659d7e26861de60c"
+        "sha256": "d323c41a02da30225a13ea04102b91b24f624fb43c2b39abcfb9cceffe2eef2e"
       },
       {
         "file": "galick_charge_2.wav",
         "loop": true,
         "frames": 84402,
         "rate": 44100,
-        "peak": 0.1799011,
+        "peak": 0.2162476,
         "rms": 0.0630958,
-        "sha256": "887e4536efb5cc0bc94700c08ca2a8ca3510aba611e31a9ea6695813b7e4e8c5"
+        "sha256": "a425d8e8ec62fb354e54e850cc363bc2d6f63e073094047e41269d93663f7ad5"
       },
       {
         "file": "galick_charge_3.wav",
         "loop": true,
         "frames": 92356,
         "rate": 44100,
-        "peak": 0.1783752,
-        "rms": 0.0630957,
-        "sha256": "a646d5760e0bee08b9943156898467a03d1248de72d2f10dff3fb804306706bf"
+        "peak": 0.2163696,
+        "rms": 0.0630958,
+        "sha256": "020dec08231c1fd1c47bc757991402a69065bf92fbb57d940dab9fcaf9aade5d"
       }
     ],
     "galick_release": [
@@ -944,29 +981,29 @@
       {
         "file": "galick_impact_1.wav",
         "loop": false,
-        "frames": 56448,
+        "frames": 50274,
         "rate": 44100,
-        "peak": 0.3100891,
-        "rms": 0.0794328,
-        "sha256": "5c52c231acd8604dff29bb5a0bf2f1d249c58820d5df2fb9e016c26245b34904"
+        "peak": 0.2660522,
+        "rms": 0.0794329,
+        "sha256": "4e1f89dbd6a8852fd4ab5e12867a618c5705e9b3b555d96e64909afe88357181"
       },
       {
         "file": "galick_impact_2.wav",
         "loop": false,
-        "frames": 54016,
+        "frames": 48108,
         "rate": 44100,
-        "peak": 0.3130493,
+        "peak": 0.2794189,
         "rms": 0.0794328,
-        "sha256": "6cefa321ebabd3d3e9ab4d85bdefff46e4aa76731d363ee7cc92bb049ad499ad"
+        "sha256": "67631721a694ddcafd10f0811c6b01ac82d87f611b2d9ae9aa2fdb921cecf118"
       },
       {
         "file": "galick_impact_3.wav",
         "loop": false,
-        "frames": 59106,
+        "frames": 52641,
         "rate": 44100,
-        "peak": 0.3065491,
+        "peak": 0.2773438,
         "rms": 0.0794328,
-        "sha256": "920e4f43d1849af5f6ffc11a63c32d3d17daf8b25bcbfe50fcea21cfc9de3288"
+        "sha256": "90058fbae4604a52318aa429dacae7551f1f941d5d0907d8cf1790ae320c98ab"
       }
     ],
     "flash_charge": [
@@ -1002,58 +1039,58 @@
       {
         "file": "flash_release_1.wav",
         "loop": false,
-        "frames": 58653,
+        "frames": 50955,
         "rate": 44100,
-        "peak": 0.4534302,
+        "peak": 0.4321289,
         "rms": 0.0794328,
-        "sha256": "8e8aee5dcae0e95d170805426cf24db9f9498b1030ed6349cd993c12545720b5"
+        "sha256": "381a85e06b2242cc7e7912669f5cb661d5ed03102c81e9369bf10f053db6fd99"
       },
       {
         "file": "flash_release_2.wav",
         "loop": false,
-        "frames": 56126,
+        "frames": 48759,
         "rate": 44100,
-        "peak": 0.4698792,
+        "peak": 0.4583435,
         "rms": 0.0794328,
-        "sha256": "4063e98a49c2d647bd9df4c77f24b3963df202b1849eb13f4046e5bc477c223b"
+        "sha256": "33f1082e64d51e1ba70a33f8cfaaeaca3dc6c8db536b2e853e12ae297b8d3863"
       },
       {
         "file": "flash_release_3.wav",
         "loop": false,
-        "frames": 61415,
+        "frames": 53354,
         "rate": 44100,
-        "peak": 0.4419861,
+        "peak": 0.4144287,
         "rms": 0.0794328,
-        "sha256": "d7752b885e1ef102c02be8b33f4bf82b807a284c572141d9a002299a5fb637d1"
+        "sha256": "dae3384f6c754916f243416c9a87227e69fb59518a794d4eb465d704fedc0be5"
       }
     ],
     "flash_impact": [
       {
         "file": "flash_impact_1.wav",
         "loop": false,
-        "frames": 95697,
+        "frames": 85554,
         "rate": 44100,
-        "peak": 0.4060974,
+        "peak": 0.3146057,
         "rms": 0.0794328,
-        "sha256": "e88028a4fcbf2dfd5dbbb473ca41edcb493ef4792b9e05dd06a361b750a96428"
+        "sha256": "2ea83383bf66757ddb30506ab68dcf8315ae0b58fcd695692dcbe7695671f321"
       },
       {
         "file": "flash_impact_2.wav",
         "loop": false,
-        "frames": 91575,
+        "frames": 81868,
         "rate": 44100,
-        "peak": 0.4179993,
-        "rms": 0.0794329,
-        "sha256": "84fa237c7315e808a484ced37ab49f7fc8d0c1e89e02eeb83a2177bcfe9d6748"
+        "peak": 0.3494263,
+        "rms": 0.0794328,
+        "sha256": "26591ebae334c3c1c3d8b4599fd2345365a31ae1610fb35d5b65b32edc288c5c"
       },
       {
         "file": "flash_impact_3.wav",
         "loop": false,
-        "frames": 100205,
+        "frames": 89584,
         "rate": 44100,
-        "peak": 0.3967285,
+        "peak": 0.3213501,
         "rms": 0.0794328,
-        "sha256": "60b0a0cc8a56878afbabb394947e7f3917e949558d293af69c7236a461b10f7d"
+        "sha256": "b2efe5f63e8c3fd0e153fe4c9d128c5fe97015783717f772bb004a57e5221d95"
       }
     ],
     "heavy_charge": [
@@ -1062,27 +1099,27 @@
         "loop": true,
         "frames": 88200,
         "rate": 44100,
-        "peak": 0.2220764,
-        "rms": 0.0630957,
-        "sha256": "e568cdd5caea05097856b72a52c63deae30b8b396543ff11fce3cc1bae21695c"
+        "peak": 0.2054138,
+        "rms": 0.0630958,
+        "sha256": "91d3bd62c3f9d7285f1a288c072ff19688da39284bcaf31fb3b5e79c7135bea8"
       },
       {
         "file": "heavy_charge_2.wav",
         "loop": true,
         "frames": 84402,
         "rate": 44100,
-        "peak": 0.2221375,
+        "peak": 0.2054443,
         "rms": 0.0630958,
-        "sha256": "03716fc9fef4ad25c2a866421fd7b2fbeefc69c89b9c81e843c663eb7ed15f1a"
+        "sha256": "9cb3838b0644de596784947b5db687832a20b1044284a2261bd6279fa7b240cd"
       },
       {
         "file": "heavy_charge_3.wav",
         "loop": true,
         "frames": 92356,
         "rate": 44100,
-        "peak": 0.2219238,
+        "peak": 0.2053223,
         "rms": 0.0630957,
-        "sha256": "50b6b416adb70b4eab591cc1748f11a0207d124139d77411112fca98265aaef6"
+        "sha256": "57ba80e47505ed5c24e87d72bd1df8d1d01cf824f333ccec1b801da7e4241197"
       }
     ],
     "heavy_release": [
@@ -1118,29 +1155,29 @@
       {
         "file": "heavy_impact_1.wav",
         "loop": false,
-        "frames": 64386,
+        "frames": 57771,
         "rate": 44100,
-        "peak": 0.2983398,
+        "peak": 0.2691956,
         "rms": 0.0794328,
-        "sha256": "29b2737adb6bf43ae4eac1ace86f28dd72e7cfec089c3a1b304a2a916f22d8b1"
+        "sha256": "8b96fc703d419de6f7c371a2da8ed7fe09855b4c87a02d6e53506517b6c29d36"
       },
       {
         "file": "heavy_impact_2.wav",
         "loop": false,
-        "frames": 61612,
+        "frames": 55282,
         "rate": 44100,
-        "peak": 0.3182373,
-        "rms": 0.0794328,
-        "sha256": "7f850b38347c97f1f16a7c56d63637532f2d838b3b40fad20e1e161f1e1e835a"
+        "peak": 0.305542,
+        "rms": 0.0794329,
+        "sha256": "6580d54780fe78420dc3c80e36748e794860983920d096cbd2b28762d45937cd"
       },
       {
         "file": "heavy_impact_3.wav",
         "loop": false,
-        "frames": 67418,
+        "frames": 60492,
         "rate": 44100,
-        "peak": 0.2948914,
-        "rms": 0.0794329,
-        "sha256": "a0166cc5d7cea185dd20a29224cca2b2d2925bf72d62d777bd9b9ecddd2245d7"
+        "peak": 0.2810974,
+        "rms": 0.0794328,
+        "sha256": "c1d489ac2282fd77c8ca64bda0ba4cb261b89c627f142d7ee99c11bfc48364c4"
       }
     ],
     "needle_charge": [
@@ -1236,27 +1273,27 @@
         "loop": true,
         "frames": 88200,
         "rate": 44100,
-        "peak": 0.2745056,
-        "rms": 0.0630945,
-        "sha256": "9b2c28e347b855e709cccdea6a87130c1f1592cb6aa126bef5d89311dc21b69e"
+        "peak": 0.1872253,
+        "rms": 0.063095,
+        "sha256": "90603c850b3a53dd07e240d54eea11b645aa4a84cb03bfe669c9ece36524e93a"
       },
       {
         "file": "eclipse_charge_2.wav",
         "loop": true,
         "frames": 84402,
         "rate": 44100,
-        "peak": 0.2740479,
-        "rms": 0.0630943,
-        "sha256": "fb679b118aa228269072656c6bb259712935e2ca30ea992af081dbc851a5af2f"
+        "peak": 0.1871033,
+        "rms": 0.0630948,
+        "sha256": "57938ec5c3407c0b184eb61a2bbbb06f95602decb886989d6d9858831c302316"
       },
       {
         "file": "eclipse_charge_3.wav",
         "loop": true,
         "frames": 92356,
         "rate": 44100,
-        "peak": 0.2749634,
-        "rms": 0.0630947,
-        "sha256": "7dc36ef7370525b7eb5e0b969ce08c40398df80846eff4ba73ee79e1ec00ee94"
+        "peak": 0.1873169,
+        "rms": 0.0630951,
+        "sha256": "80751cf460bf37b0ea4474e6908791e6efb6a5d577fefb23b785196939ce3941"
       }
     ],
     "eclipse_release": [
@@ -1292,29 +1329,29 @@
       {
         "file": "eclipse_impact_1.wav",
         "loop": false,
-        "frames": 92610,
+        "frames": 81144,
         "rate": 44100,
-        "peak": 0.3692932,
+        "peak": 0.2636414,
         "rms": 0.0794328,
-        "sha256": "bb9fc2445431eb0665ae1b23a2369b16f34349f42a07286b21970826183f7de0"
+        "sha256": "9585879c7494c6da52555677f3e58101186da206f63a058c0e7dc8c141adcf81"
       },
       {
         "file": "eclipse_impact_2.wav",
         "loop": false,
-        "frames": 88621,
+        "frames": 77648,
         "rate": 44100,
-        "peak": 0.3697205,
+        "peak": 0.279541,
         "rms": 0.0794328,
-        "sha256": "fa0c0c70d87d06b7ef9401535596da039ef431d65f4261259721954acbdadc85"
+        "sha256": "d6900092bea3157663318663c33368254ce5e1d4039a023afa58f6876df53260"
       },
       {
         "file": "eclipse_impact_3.wav",
         "loop": false,
-        "frames": 96972,
+        "frames": 84966,
         "rate": 44100,
-        "peak": 0.3689575,
+        "peak": 0.2624512,
         "rms": 0.0794328,
-        "sha256": "4a100e53c18ae056a28847e4eca326d6c75f84c30c936c4ee86668cd75e3d643"
+        "sha256": "88f209a1267200e042a46201f027a194ac84b4e91236e8316057c101bf3f49e5"
       }
     ],
     "heal_charge": [
@@ -1410,27 +1447,27 @@
         "loop": true,
         "frames": 88200,
         "rate": 44100,
-        "peak": 0.4042664,
-        "rms": 0.0630979,
-        "sha256": "6b58a1c286f661190d51e94dfd36933c2b909f9a3a005099a5b822dda370697c"
+        "peak": 0.3368225,
+        "rms": 0.0631002,
+        "sha256": "48bf6cb7deae098200a466ee943b0e7d96f23839f65d4e397f209023434ddfa4"
       },
       {
         "file": "sweet_charge_2.wav",
         "loop": true,
         "frames": 84402,
         "rate": 44100,
-        "peak": 0.4002991,
-        "rms": 0.0630984,
-        "sha256": "46ef85f571a62459a85201c85be5ade6433ea0e26173ded5202dcfddb860721e"
+        "peak": 0.3317871,
+        "rms": 0.0631012,
+        "sha256": "ad2f854b42802ceabbefce51cb4b7f8ca000f4beff527d0b777fd45ca2e5838d"
       },
       {
         "file": "sweet_charge_3.wav",
         "loop": true,
         "frames": 92356,
         "rate": 44100,
-        "peak": 0.4078064,
-        "rms": 0.0630973,
-        "sha256": "c38e0d371e29e068b66686be087530d8cc3a0fca55372b24bd2dca30d717391f"
+        "peak": 0.3313293,
+        "rms": 0.0630989,
+        "sha256": "936be825839f152f02f7b543682a84155ec5e614748a53e950c696598f7ad456"
       }
     ],
     "sweet_release": [
@@ -1553,29 +1590,29 @@
       {
         "file": "transfer_impact_1.wav",
         "loop": false,
-        "frames": 22050,
+        "frames": 12789,
         "rate": 44100,
-        "peak": 0.3281555,
-        "rms": 0.0794329,
-        "sha256": "b7960a62009bd1b48abb5f01df60d7e13e275d6135bfe8571b34f7f1248b30a5"
+        "peak": 0.182373,
+        "rms": 0.079433,
+        "sha256": "4f410d775b12ed4cbc7f6fd7b3c9e25ed26f5ba1312f72f7d0608d61d7d3e4d6"
       },
       {
         "file": "transfer_impact_2.wav",
         "loop": false,
-        "frames": 21099,
+        "frames": 12237,
         "rate": 44100,
-        "peak": 0.3370056,
-        "rms": 0.0794329,
-        "sha256": "4ad7ef0e41ea0736229a481fb291fca70c2ad103d698ddcfbe926d304bf9a437"
+        "peak": 0.195282,
+        "rms": 0.0794327,
+        "sha256": "d6e50b709d1971a10f7337cb626f59409acc9907a6b28e20cdfef1abcc98d687"
       },
       {
         "file": "transfer_impact_3.wav",
         "loop": false,
-        "frames": 23087,
+        "frames": 13390,
         "rate": 44100,
-        "peak": 0.3193359,
-        "rms": 0.0794329,
-        "sha256": "4a0226dc06f5139f60c6a19b848f480d8e997dfbd7aeb252b5b399b6751da65e"
+        "peak": 0.1921997,
+        "rms": 0.0794328,
+        "sha256": "0ee7a4fa4c2d1872516216f57d3ca600c9eef9085ffdf32cf55bc258a2a4d076"
       }
     ],
     "evade_charge": [
@@ -1611,58 +1648,58 @@
       {
         "file": "evade_release_1.wav",
         "loop": false,
-        "frames": 17199,
+        "frames": 15485,
         "rate": 44100,
-        "peak": 0.4128723,
-        "rms": 0.0794329,
-        "sha256": "310d6ac72098000cdce1b97d16019c67df80f41fbec5739997e7e29944b6b86b"
+        "peak": 0.3945007,
+        "rms": 0.0794328,
+        "sha256": "77ccac0b56a505032613c4442d59dff6253edba303cfe4f6c714c9dde7216fb9"
       },
       {
         "file": "evade_release_2.wav",
         "loop": false,
-        "frames": 16457,
+        "frames": 14817,
         "rate": 44100,
-        "peak": 0.413208,
-        "rms": 0.0794326,
-        "sha256": "1184c98c3a01f8cd186006e91d1967ec0d8bd119ebde536b524aec788b96c252"
+        "peak": 0.3956604,
+        "rms": 0.0794327,
+        "sha256": "b1a10c179df532c6764b3ad34b6def6c23567209d85b6d571ab65e80eb0ce476"
       },
       {
         "file": "evade_release_3.wav",
         "loop": false,
-        "frames": 18008,
+        "frames": 16213,
         "rate": 44100,
-        "peak": 0.4141235,
-        "rms": 0.0794326,
-        "sha256": "a811094914aa76f887044a37f6cca804e9fe883cae0183d67b52b2de40229a94"
+        "peak": 0.3957825,
+        "rms": 0.0794328,
+        "sha256": "1794f7a4a2bea29e9bec6cd091631ac3e61640dfc0a6520c625aca5f046360a1"
       }
     ],
     "evade_impact": [
       {
         "file": "evade_impact_1.wav",
         "loop": false,
-        "frames": 20286,
+        "frames": 18966,
         "rate": 44100,
-        "peak": 0.5588989,
+        "peak": 0.544342,
         "rms": 0.0794328,
-        "sha256": "4795dccf942bb46008050cd0233392b49dd16221af2294a417cff6e90e0974c9"
+        "sha256": "fa4c79c7cc66e4c743c123042e2bf4183e4f30ab1dd0ffcd4da1e24c21b203d8"
       },
       {
         "file": "evade_impact_2.wav",
         "loop": false,
-        "frames": 19411,
+        "frames": 18148,
         "rate": 44100,
-        "peak": 0.5546875,
-        "rms": 0.0794327,
-        "sha256": "8959c940c6d39396320f640f8cfc04413afa6835c54ae623612c9d303094d0ae"
+        "peak": 0.5405273,
+        "rms": 0.0794329,
+        "sha256": "eb82d7149f63733df29b86c5a876c09cf84b600103df5138decff62b79850853"
       },
       {
         "file": "evade_impact_3.wav",
         "loop": false,
-        "frames": 21240,
+        "frames": 19858,
         "rate": 44100,
-        "peak": 0.5596313,
+        "peak": 0.5422363,
         "rms": 0.0794328,
-        "sha256": "c5510b2c988895a65cdb2a450a52a0b083ec571032e6ae472f7c3d15873ee330"
+        "sha256": "139b008616188eb15a9ce8929561207025f5480ed0204a9a2634f179cd3ea35d"
       }
     ],
     "demon_charge": [
@@ -1727,29 +1764,29 @@
       {
         "file": "demon_impact_1.wav",
         "loop": false,
-        "frames": 77616,
+        "frames": 61740,
         "rate": 44100,
-        "peak": 0.381073,
-        "rms": 0.0794328,
-        "sha256": "18ae6deba2f5c78c2dd2fd1c07ca798523912331aaf20ea007c4a6e4f81bc045"
+        "peak": 0.3501282,
+        "rms": 0.0794329,
+        "sha256": "ec6a299560daaedf3bae14ef74c82a057417dd3405c2687f5de994ecb194d166"
       },
       {
         "file": "demon_impact_2.wav",
         "loop": false,
-        "frames": 74272,
+        "frames": 59080,
         "rate": 44100,
-        "peak": 0.3933716,
+        "peak": 0.3630981,
         "rms": 0.0794328,
-        "sha256": "9cc15ae95eea67da606df393e350a8f3736586170af3d48b8442c0f549ed3324"
+        "sha256": "c05503475845453c822156174f4fb4f6fa1f4e7a16a065d25bae01cbceb41e7f"
       },
       {
         "file": "demon_impact_3.wav",
         "loop": false,
-        "frames": 81272,
+        "frames": 64648,
         "rate": 44100,
-        "peak": 0.3696289,
-        "rms": 0.0794329,
-        "sha256": "8ab8a365a6e71a2d4c323dcc9bfa51dabdc1f5de0726452a5c6cd0d03893455a"
+        "peak": 0.3685913,
+        "rms": 0.0794328,
+        "sha256": "ace0233e72ad3760bb2c5424191eb3f1dec9a5bcdb7b6154911a38e8c97beb91"
       }
     ],
     "chime_charge": [
@@ -1758,27 +1795,27 @@
         "loop": true,
         "frames": 88200,
         "rate": 44100,
-        "peak": 0.2278137,
-        "rms": 0.0630949,
-        "sha256": "6bb8081ab6dc76e293dbbc95c9c27b85fc0e9841e67c041879af7c19f617b29a"
+        "peak": 0.158844,
+        "rms": 0.063095,
+        "sha256": "e259acbdfba2b3a6a984e58114e141f2d576712f24d925108b9b0d97c4a8ed9f"
       },
       {
         "file": "chime_charge_2.wav",
         "loop": true,
         "frames": 84402,
         "rate": 44100,
-        "peak": 0.2279053,
-        "rms": 0.0630948,
-        "sha256": "e92acb4417e1416cfc4aceeb9abf8b0d958e83e3a7b692882e0df501eb4a67eb"
+        "peak": 0.161499,
+        "rms": 0.063095,
+        "sha256": "15d1608aa19095388a43bb31ae2314599428e0b5284126e7c0bd4ab0271d7a7e"
       },
       {
         "file": "chime_charge_3.wav",
         "loop": true,
         "frames": 92356,
         "rate": 44100,
-        "peak": 0.2276917,
-        "rms": 0.0630949,
-        "sha256": "e67564786426d0b013e92bf4ae847db489bb8717344fba94584900155c8c7776"
+        "peak": 0.1563721,
+        "rms": 0.063095,
+        "sha256": "4010ec1e79cbe17f92834c4c167c48232f37fc5199f2710490686a0c226701bb"
       }
     ],
     "chime_release": [
@@ -1901,29 +1938,29 @@
       {
         "file": "destroy_impact_1.wav",
         "loop": false,
-        "frames": 105399,
+        "frames": 83349,
         "rate": 44100,
-        "peak": 0.3038025,
+        "peak": 0.268158,
         "rms": 0.0794328,
-        "sha256": "8ab6eb9c442aa55fa5b845d0811841c191e17e4a99e8cfdc64fb93a0642c3030"
+        "sha256": "e95dd8d399155d74d86a4772b9bcd84b433cafdfe505e94e858381ad4c00fa77"
       },
       {
         "file": "destroy_impact_2.wav",
         "loop": false,
-        "frames": 100859,
+        "frames": 79758,
         "rate": 44100,
-        "peak": 0.3338928,
+        "peak": 0.2978516,
         "rms": 0.0794328,
-        "sha256": "25f3a806233c53f280347a7e41656b83ba93d5d3540bff01d35c8c0cdfe346f4"
+        "sha256": "9ad11388f934248420d79cb19984bf70200142e0caed477845c520f1425e4bec"
       },
       {
         "file": "destroy_impact_3.wav",
         "loop": false,
-        "frames": 110364,
+        "frames": 87275,
         "rate": 44100,
-        "peak": 0.289917,
-        "rms": 0.0794329,
-        "sha256": "d6decb29c068d72685028641c56f5daea566d16ea7eb9c05f097838bac3803bf"
+        "peak": 0.2918091,
+        "rms": 0.0794328,
+        "sha256": "a069d2f11f20890bd837ef5b8e94107723526479d5595d2a5c7014767ced280b"
       }
     ],
     "focus_charge": [
@@ -1932,27 +1969,27 @@
         "loop": true,
         "frames": 88200,
         "rate": 44100,
-        "peak": 0.1916809,
-        "rms": 0.0630956,
-        "sha256": "dda43442f22b39dae9286eedaee52da795e81066335dd8167abc61ea6c28271a"
+        "peak": 0.1804504,
+        "rms": 0.0630953,
+        "sha256": "606ca419e645e26973ed1de2091a8348d3974d0c7835f997835fba285ca0fc05"
       },
       {
         "file": "focus_charge_2.wav",
         "loop": true,
         "frames": 84402,
         "rate": 44100,
-        "peak": 0.1920471,
-        "rms": 0.0630956,
-        "sha256": "65bef18ba03f57a93dde7c197cba5a93831fdf1c4f21a815f2794e7374e0f22d"
+        "peak": 0.1810608,
+        "rms": 0.0630952,
+        "sha256": "60d4bb1bec55ff9aa0f28e6d3b7d01600324482b04a1c577d7a343ac07913a10"
       },
       {
         "file": "focus_charge_3.wav",
         "loop": true,
         "frames": 92356,
         "rate": 44100,
-        "peak": 0.1914062,
-        "rms": 0.0630956,
-        "sha256": "605201c82fa288e0c7ffbda2b390274129e4b02b7bee5ca02a9c1b58f4af4b07"
+        "peak": 0.1799622,
+        "rms": 0.0630954,
+        "sha256": "0aa7ba3c8e213cc989e8c6036f2a52ced52b09b8a78d100b138217b7ae0e0fa4"
       }
     ],
     "focus_release": [
@@ -2019,85 +2056,85 @@
         "loop": true,
         "frames": 88200,
         "rate": 44100,
-        "peak": 0.2370605,
-        "rms": 0.0630958,
-        "sha256": "b86529255ebeb2de530da26ddd836c47fcd9a1a01e2684cdd50dd7eb476953a1"
+        "peak": 0.199585,
+        "rms": 0.0630956,
+        "sha256": "5c96f0eaae8c5b7676febcfbca647352057702943df0808ef5008dd4270379f1"
       },
       {
         "file": "avatar_charge_2.wav",
         "loop": true,
         "frames": 84402,
         "rate": 44100,
-        "peak": 0.2369995,
-        "rms": 0.0630958,
-        "sha256": "a4827e4b3f762747a6ecfbc9e6e695520c8c2bd795065fcc3130443cf8b32684"
+        "peak": 0.1996155,
+        "rms": 0.0630956,
+        "sha256": "533a6fa95f8f9f5fd789f56b38ec2b7e609c421df973861a544180c9a712e1a9"
       },
       {
         "file": "avatar_charge_3.wav",
         "loop": true,
         "frames": 92356,
         "rate": 44100,
-        "peak": 0.2370605,
-        "rms": 0.0630958,
-        "sha256": "844ba8de6d1b624f8ec733d77952826642a34ea33525a3c4aba4907c3e54e8e7"
+        "peak": 0.1994324,
+        "rms": 0.0630956,
+        "sha256": "48923cb15a54bdf74b883c19f0f216e438bbfd8a5205839e1110e525c36046e5"
       }
     ],
     "avatar_release": [
       {
         "file": "avatar_release_1.wav",
         "loop": false,
-        "frames": 71001,
+        "frames": 63963,
         "rate": 44100,
-        "peak": 0.2823486,
-        "rms": 0.0794329,
-        "sha256": "2a0e607cab08f0f07bdbb5d53f9d9280c4cac597d79342b69e9a11e6727359f9"
+        "peak": 0.2687378,
+        "rms": 0.0794328,
+        "sha256": "1d65e20482d5fe3782544545017f08eeed8dca3b752113190eb2d953b723b9bf"
       },
       {
         "file": "avatar_release_2.wav",
         "loop": false,
-        "frames": 67942,
+        "frames": 61207,
         "rate": 44100,
-        "peak": 0.2854919,
+        "peak": 0.271759,
         "rms": 0.0794328,
-        "sha256": "694a6f304673426362a5ceb9b3297fac4b15f643758560a62b932a53ac1b2654"
+        "sha256": "e5d4389070fdc4d1c00a36fff3f23c4a5a7cf31f8dbf77d817d1d0e88fb13a4a"
       },
       {
         "file": "avatar_release_3.wav",
         "loop": false,
-        "frames": 74345,
+        "frames": 66975,
         "rate": 44100,
-        "peak": 0.2793579,
+        "peak": 0.2660217,
         "rms": 0.0794328,
-        "sha256": "1536c6bf2e09a2d2ec9816400de3de461f7f2d9c800d20439bb853107d6f7629"
+        "sha256": "9e33986647ddbc1cf0f6ad8ee89ec42c9db80db6dea2e2600bba57352e74c363"
       }
     ],
     "avatar_impact": [
       {
         "file": "avatar_impact_1.wav",
         "loop": false,
-        "frames": 94815,
+        "frames": 74970,
         "rate": 44100,
-        "peak": 0.3131714,
-        "rms": 0.0794329,
-        "sha256": "ee9be4539eb70cf46ddea875ec50f760bd1ba48abd3aa51ce4bbbbccc0815b42"
+        "peak": 0.292511,
+        "rms": 0.0794328,
+        "sha256": "5a372a22b957754e3fdd26615ccc9266478d69fbb067b1683db386e67e531b25"
       },
       {
         "file": "avatar_impact_2.wav",
         "loop": false,
-        "frames": 90731,
+        "frames": 71740,
         "rate": 44100,
-        "peak": 0.3140259,
+        "peak": 0.3280334,
         "rms": 0.0794328,
-        "sha256": "cbba5d74afd04391409b8387bab70f168e7d8a26a7de20a557aaf00cb7f71ab2"
+        "sha256": "2a69d7b12155c6471498242b74f1c063bc3c3e982977f0ac4d2b0c7cc7f4ede1"
       },
       {
         "file": "avatar_impact_3.wav",
         "loop": false,
-        "frames": 99281,
+        "frames": 78501,
         "rate": 44100,
-        "peak": 0.3126221,
+        "peak": 0.2996521,
         "rms": 0.0794329,
-        "sha256": "701650fcb8de98c561b8a1fec01a1c61c42e94369ee583d2fb548c72c197f574"
+        "sha256": "a8642dc23035f52c4560fa6ac911a7c67880122c374ce79618932ee6c0a30267"
       }
     ],
     "shield_charge": [
@@ -2106,27 +2143,27 @@
         "loop": true,
         "frames": 88200,
         "rate": 44100,
-        "peak": 0.2423401,
-        "rms": 0.0630956,
-        "sha256": "274ca0f53fb20901f61324eba0db392071980b9758c9d960c63dd4c4d7b6b9eb"
+        "peak": 0.2116699,
+        "rms": 0.0630957,
+        "sha256": "4381b113f19eed0e44da577b9465ad94bb93a6b97c38d23788aa698390275966"
       },
       {
         "file": "shield_charge_2.wav",
         "loop": true,
         "frames": 84402,
         "rate": 44100,
-        "peak": 0.2425537,
+        "peak": 0.2116089,
         "rms": 0.0630957,
-        "sha256": "0c89b5c122710bcbfedd606b66640da3092bfa36e76f3db84d4694c199d77339"
+        "sha256": "5eef9eee2329482d1b949bfe9e1871c19d675d39a583d68f427ea0df24b93bc0"
       },
       {
         "file": "shield_charge_3.wav",
         "loop": true,
         "frames": 92356,
         "rate": 44100,
-        "peak": 0.2420654,
+        "peak": 0.2117615,
         "rms": 0.0630957,
-        "sha256": "2bdcb20480b16bde84825187f17117b93da01e2d55725dacb2d994eeca606aa7"
+        "sha256": "6ee72795ea8cf4481c120a132e4dd306481b67151f341a02b76025ab9eb66219"
       }
     ],
     "shield_release": [
@@ -2194,8 +2231,8 @@
         "frames": 88200,
         "rate": 44100,
         "peak": 0.4199524,
-        "rms": 0.0630079,
-        "sha256": "9bf6ac845c524f466a36409fbbdbfd4973381b7b36d8167c8d849a852288e726"
+        "rms": 0.0628415,
+        "sha256": "e57e413096ddbf874cffca501c2576880c2588ec23ae7f1445805f24cc7dacfa"
       },
       {
         "file": "impact_charge_2.wav",
@@ -2203,8 +2240,8 @@
         "frames": 84402,
         "rate": 44100,
         "peak": 0.4199524,
-        "rms": 0.0629914,
-        "sha256": "b72bf2879d3c9b1ad84cf76bf78d0e73927ffe3523e1c25b8ce0352c980ed19b"
+        "rms": 0.0628438,
+        "sha256": "a8ec71997b703afdf1da2aed2ee4b0585c85bf303e2eb8b85b1db0648b9fc8ba"
       },
       {
         "file": "impact_charge_3.wav",
@@ -2212,8 +2249,8 @@
         "frames": 92356,
         "rate": 44100,
         "peak": 0.4199524,
-        "rms": 0.0630708,
-        "sha256": "336100e598b2c1e2da3e9cf3a6f712612ce47e0fffa291e62aa04c4b954d9ddc"
+        "rms": 0.0629815,
+        "sha256": "b6641632755f3db51904bf4b682f80455d772410727dcd3196c1d006d658b56a"
       }
     ],
     "impact_release": [
@@ -2249,203 +2286,293 @@
       {
         "file": "impact_impact_1.wav",
         "loop": false,
-        "frames": 18963,
+        "frames": 10584,
         "rate": 44100,
-        "peak": 0.3539124,
-        "rms": 0.0794327,
-        "sha256": "f5dd33781605990f20c68ed7131739beebd21d22df90134c2d3e9c597af0c056"
+        "peak": 0.8900146,
+        "rms": 0.1679663,
+        "sha256": "14bcf19da61f8438932b47d0c27be67f43adc53089b58e486051a2972703e949"
       },
       {
         "file": "impact_impact_2.wav",
         "loop": false,
-        "frames": 18145,
+        "frames": 10584,
         "rate": 44100,
-        "peak": 0.3570251,
-        "rms": 0.0794328,
-        "sha256": "d79646b1c4c409cf2521f5d2cde971a9f917b4024b58318f19ee8b2d6b0968a6"
+        "peak": 0.8900146,
+        "rms": 0.1646979,
+        "sha256": "6951c1c77cb2e7a27e5d0761439634a2c63f14cc710a04ec1c179a3b63538dde"
       },
       {
         "file": "impact_impact_3.wav",
         "loop": false,
-        "frames": 19855,
+        "frames": 10584,
         "rate": 44100,
-        "peak": 0.349884,
-        "rms": 0.0794329,
-        "sha256": "9b62c27015ad03b2500360eefe3140e6a6739c8093176dd8463371c5b5e23e9f"
+        "peak": 0.8900146,
+        "rms": 0.1330605,
+        "sha256": "d807cd03d4c95f16c77fb71ea90cf43427d6d5d3c3b335f16935abdce1950b6c"
+      },
+      {
+        "file": "impact_impact_4.wav",
+        "loop": false,
+        "frames": 10584,
+        "rate": 44100,
+        "peak": 0.8900146,
+        "rms": 0.1832295,
+        "sha256": "3afca5be938483b482ff13f26f98c5715d765ccf0ea87f37cd977de0af77e112"
+      },
+      {
+        "file": "impact_impact_5.wav",
+        "loop": false,
+        "frames": 10584,
+        "rate": 44100,
+        "peak": 0.8900146,
+        "rms": 0.1601286,
+        "sha256": "817e755133c9a5789395d1872b028476c36a9681035c04c76be83539b7f9754a"
       }
     ],
     "impact_light": [
       {
         "file": "impact_light_1.wav",
         "loop": false,
-        "frames": 17640,
+        "frames": 8820,
         "rate": 44100,
-        "peak": 0.3739624,
-        "rms": 0.0794328,
-        "sha256": "ece58042d7bf683f80601145ddf712ae0e6ff867a0590d86d79c48c8a05318ad"
+        "peak": 0.8900146,
+        "rms": 0.169351,
+        "sha256": "2ddc2890e2c6b0a5c7ed5124cb062fbe0d7b46779abed11f898102e7f3529759"
       },
       {
         "file": "impact_light_2.wav",
         "loop": false,
-        "frames": 16879,
+        "frames": 8820,
         "rate": 44100,
-        "peak": 0.3862915,
-        "rms": 0.0794328,
-        "sha256": "87d25866716492049df97c24784c31aaac5c3c7dd542d234de9b300620da73a1"
+        "peak": 0.8900146,
+        "rms": 0.1586895,
+        "sha256": "7fc2f02ef0c76ffa3a66b9aa3887482c7886239b2d650b66bdb07daeba469456"
       },
       {
         "file": "impact_light_3.wav",
         "loop": false,
-        "frames": 18470,
+        "frames": 8820,
         "rate": 44100,
-        "peak": 0.3717346,
-        "rms": 0.0794328,
-        "sha256": "6b9746f1ccf6b6936566710ea5b268bd0b29752908d145c11ffdd67d231c40b0"
+        "peak": 0.8900146,
+        "rms": 0.1732649,
+        "sha256": "26e69204c7550e1ccca2c2f0104821f4b5cd351f46f0df99b10fc88a87176bf8"
+      },
+      {
+        "file": "impact_light_4.wav",
+        "loop": false,
+        "frames": 8820,
+        "rate": 44100,
+        "peak": 0.8900146,
+        "rms": 0.1584918,
+        "sha256": "20f058ebf1819d1aad2755cc1b57ce835a165c5f3d9e6aa839e24986e54bc315"
       }
     ],
     "impact_heavy": [
       {
         "file": "impact_heavy_1.wav",
         "loop": false,
-        "frames": 24255,
+        "frames": 26460,
         "rate": 44100,
-        "peak": 0.2520752,
-        "rms": 0.0794328,
-        "sha256": "8f907d00ad12ffa519ef8809d87ed6216ea3e747d5e8e6ae0fb9007826b3e990"
+        "peak": 0.8900146,
+        "rms": 0.1948924,
+        "sha256": "75514712fa4d4673108f523f693bbd022df6ad97ed35596374da00ff8bbbb527"
       },
       {
         "file": "impact_heavy_2.wav",
         "loop": false,
-        "frames": 23209,
+        "frames": 26460,
         "rate": 44100,
-        "peak": 0.2600708,
-        "rms": 0.0794328,
-        "sha256": "b65670d7c6f0873158c01b2827ce2dfe91409d74b43f38b77d8248d07b0923b3"
+        "peak": 0.8900146,
+        "rms": 0.201744,
+        "sha256": "c3df9061068cc5d58da8a7a4b79ada69d11b55255b9945973e67549668e89ece"
       },
       {
         "file": "impact_heavy_3.wav",
         "loop": false,
-        "frames": 25396,
+        "frames": 26460,
         "rate": 44100,
-        "peak": 0.2497864,
-        "rms": 0.0794329,
-        "sha256": "1d357d0d18246b1d3036f71f0e46e44587e5d6bb1bc8e76df40c5132daf92ed7"
+        "peak": 0.8900146,
+        "rms": 0.1833746,
+        "sha256": "b3c73f9d566f48870a2c1947a535d83610121569b208104ec7baaaec72c00028"
+      },
+      {
+        "file": "impact_heavy_4.wav",
+        "loop": false,
+        "frames": 26460,
+        "rate": 44100,
+        "peak": 0.8900146,
+        "rms": 0.197549,
+        "sha256": "140bfd910fc30676fedb9e2c8271ae605d1c15a98d2f324ebb403e43150f8ec3"
+      },
+      {
+        "file": "impact_heavy_5.wav",
+        "loop": false,
+        "frames": 26460,
+        "rate": 44100,
+        "peak": 0.8900146,
+        "rms": 0.1798453,
+        "sha256": "ba0604af6128a8ba79a498674eff70b64cd14e67d3451adc031fe0f583329290"
       }
     ],
     "kick": [
       {
         "file": "kick_1.wav",
         "loop": false,
-        "frames": 12348,
+        "frames": 11466,
         "rate": 44100,
-        "peak": 0.342804,
-        "rms": 0.0794328,
-        "sha256": "6bf5e784c5ad2040015386f0b95a59a435f35cee75179945f1a916913bdd8b0a"
+        "peak": 0.8900146,
+        "rms": 0.1656557,
+        "sha256": "9130702c0077bfbc54ca3c42ef57d462e78bdd865ea03f98e52c0d266e537a7a"
       },
       {
         "file": "kick_2.wav",
         "loop": false,
-        "frames": 11815,
+        "frames": 11466,
         "rate": 44100,
-        "peak": 0.3468628,
-        "rms": 0.0794329,
-        "sha256": "44058c4935ad36da389d3169b4a3cc07f1161725c4679fc938737afa9002b94b"
+        "peak": 0.8900146,
+        "rms": 0.1561847,
+        "sha256": "e5ba98d1e5bf1596b63e4a6934a36066735391c13a198bdf75cb8120a055dcd6"
       },
       {
         "file": "kick_3.wav",
         "loop": false,
-        "frames": 12928,
+        "frames": 11466,
         "rate": 44100,
-        "peak": 0.339325,
-        "rms": 0.0794328,
-        "sha256": "b5e9fa6311dae4ac8fd010a99f6c57b2b7432c636b83ab16bf5325f4b8766127"
+        "peak": 0.8900146,
+        "rms": 0.1365032,
+        "sha256": "30d5bf77bf5be8d38bec2e97cbdc403a77f25e7bacdaa8b2a96c50e206abda5d"
+      },
+      {
+        "file": "kick_4.wav",
+        "loop": false,
+        "frames": 11466,
+        "rate": 44100,
+        "peak": 0.8900146,
+        "rms": 0.1484696,
+        "sha256": "206598db6cd6f1480483ce57db19ac43a14e18879c184939ec029f97e1bb96a0"
       }
     ],
     "guard": [
       {
         "file": "guard_1.wav",
         "loop": false,
-        "frames": 25137,
+        "frames": 16758,
         "rate": 44100,
-        "peak": 0.463623,
-        "rms": 0.0794328,
-        "sha256": "d78a6fa626763719c3fa5d6e0acf3394b5d8e349dd6de40c3dfdcdc7bfb21f33"
+        "peak": 0.8900146,
+        "rms": 0.0799583,
+        "sha256": "c9a610fc97f5d44fc5e7999159f74dc7262f8390e1d41a0245aa90af7046aaf4"
       },
       {
         "file": "guard_2.wav",
         "loop": false,
-        "frames": 24053,
+        "frames": 16758,
         "rate": 44100,
-        "peak": 0.4666748,
-        "rms": 0.0794329,
-        "sha256": "c362f43f167b9bb601a17058746d4029fd5db398f4f7cfc9bc3045db407a28b1"
+        "peak": 0.8900146,
+        "rms": 0.104386,
+        "sha256": "771ab1d1c7dca80d677564236fd8eae9d785f0b1c04af352a9224f8e578b0bdf"
       },
       {
         "file": "guard_3.wav",
         "loop": false,
-        "frames": 26320,
+        "frames": 16758,
         "rate": 44100,
-        "peak": 0.4684143,
-        "rms": 0.0794328,
-        "sha256": "03aa2b76de0b3e41ae896842d14c1a403d2fcf9170c8a12f11075f5c359cfe2d"
+        "peak": 0.8900146,
+        "rms": 0.1084824,
+        "sha256": "3e4f22f23ca1c90740085f98a9a8e5cd41dd1fda5d348e083e6bd821ad5c3fdf"
+      },
+      {
+        "file": "guard_4.wav",
+        "loop": false,
+        "frames": 16758,
+        "rate": 44100,
+        "peak": 0.8900146,
+        "rms": 0.0903841,
+        "sha256": "9c08134f9b22742a0670001e5d49f63a8e7ae121ba818b799d466f9c0eb5e1ea"
       }
     ],
     "swing": [
       {
         "file": "swing_1.wav",
         "loop": false,
-        "frames": 7056,
+        "frames": 8820,
         "rate": 44100,
-        "peak": 0.4260559,
-        "rms": 0.0794328,
-        "sha256": "0650792af2c1a5f066cf17fd06f45fd4639380a2ab3580f2d91fa26629757198"
+        "peak": 0.8900146,
+        "rms": 0.2162598,
+        "sha256": "73099f2b301dba4af776dbb3fda4e23109da1ae9566a50cc4b39829de289770f"
       },
       {
         "file": "swing_2.wav",
         "loop": false,
-        "frames": 6751,
+        "frames": 8820,
         "rate": 44100,
-        "peak": 0.4295044,
-        "rms": 0.0794327,
-        "sha256": "7f0cb50ad0effc28e1be4a22f46fdb080790cd82e1339b6e831b4c9b1329d241"
+        "peak": 0.8900146,
+        "rms": 0.1887017,
+        "sha256": "76ce861fd3f8264736fae7ca495369c941c92bb1b829c3b265488cc8247f2f88"
       },
       {
         "file": "swing_3.wav",
         "loop": false,
-        "frames": 7387,
+        "frames": 8820,
         "rate": 44100,
-        "peak": 0.4212036,
-        "rms": 0.0794329,
-        "sha256": "a7564be1ec3cc91c341bc053ef7ccccdff8b5b2cb660c09235f94c1d0e189187"
+        "peak": 0.8900146,
+        "rms": 0.2127913,
+        "sha256": "dd2ca9a9f60f540b65e0e12ff784ae2a32097d731da543712158bad2970ac111"
+      },
+      {
+        "file": "swing_4.wav",
+        "loop": false,
+        "frames": 8820,
+        "rate": 44100,
+        "peak": 0.8900146,
+        "rms": 0.2094798,
+        "sha256": "d1497db67a828a326115a269f90f5e251ebbbb685291455f80cbe996fe4798f8"
+      },
+      {
+        "file": "swing_5.wav",
+        "loop": false,
+        "frames": 8820,
+        "rate": 44100,
+        "peak": 0.8900146,
+        "rms": 0.2065738,
+        "sha256": "a14d5232f999eb638fbaf413f96a221214947ccdd4fd70612d4cfcc9e85dd35c"
       }
     ],
     "landing": [
       {
         "file": "landing_1.wav",
         "loop": false,
-        "frames": 26901,
+        "frames": 22050,
         "rate": 44100,
-        "peak": 0.6863708,
-        "rms": 0.0794328,
-        "sha256": "6cbf17c2fe4d965cd8b1a830bca35bb13d834d43d623e80aa5c84bdcf14fa3f2"
+        "peak": 0.8900146,
+        "rms": 0.1170714,
+        "sha256": "53552ed10459c1f0b5321409d593eff6e51b57a709809a730d599626403a15bb"
       },
       {
         "file": "landing_2.wav",
         "loop": false,
-        "frames": 25741,
+        "frames": 22050,
         "rate": 44100,
-        "peak": 0.6864014,
-        "rms": 0.0794328,
-        "sha256": "adec32edc2927fdb058ef8b71c47161c5cfcb21961a9a54f432e943ead78403e"
+        "peak": 0.8900146,
+        "rms": 0.1188246,
+        "sha256": "d20103e5b78ecc2c626c61875306d2ecebf75f55cd8e5d691690c6961a70312f"
       },
       {
         "file": "landing_3.wav",
         "loop": false,
-        "frames": 28167,
+        "frames": 22050,
         "rate": 44100,
-        "peak": 0.6867371,
-        "rms": 0.0794329,
-        "sha256": "cc5b9c0c4829ee31cecf39e4429eca8ed8e473f9b1d05de9a669ce97f6019a28"
+        "peak": 0.8900146,
+        "rms": 0.1192421,
+        "sha256": "f0930f9d96e239848097ce791b8a67d19293d6d713f601848019a283280542b2"
+      },
+      {
+        "file": "landing_4.wav",
+        "loop": false,
+        "frames": 22050,
+        "rate": 44100,
+        "peak": 0.8900146,
+        "rms": 0.1316575,
+        "sha256": "cc213c5ca06a2b40d9bd8ae76c15c6f5b550f3c805d46420bf2223929dfbdefb"
       }
     ],
     "flight": [
@@ -2481,29 +2608,495 @@
       {
         "file": "charge_loop_1.wav",
         "loop": true,
-        "frames": 88200,
+        "frames": 220500,
         "rate": 44100,
-        "peak": 0.2092896,
+        "peak": 0.2971497,
         "rms": 0.0630956,
-        "sha256": "7c60339c6f703ae3849fae768cc64a0982ed70151f752208103ddd48e7ee3073"
+        "sha256": "058613329ddbd9264a56c4aee8816cc9dfb1baa1623a5e263972b225f2378481"
+      }
+    ],
+    "hit_crack": [
+      {
+        "file": "hit_crack_1.wav",
+        "loop": false,
+        "frames": 6174,
+        "rate": 44100,
+        "peak": 0.8900146,
+        "rms": 0.1149598,
+        "sha256": "c7b2ea7b8b481c98f0785a7114d447cb676c048abd36e178490c7aa8d0c7df33"
       },
       {
-        "file": "charge_loop_2.wav",
-        "loop": true,
-        "frames": 84402,
+        "file": "hit_crack_2.wav",
+        "loop": false,
+        "frames": 6174,
         "rate": 44100,
-        "peak": 0.2095947,
-        "rms": 0.0630956,
-        "sha256": "591c44bbfc49bb24f24815a5429ae3e1627690902e3ddf9278fe90ad80d79e51"
+        "peak": 0.8900146,
+        "rms": 0.0879698,
+        "sha256": "a3f5ef7310ffc362cf7e192bc0561fa0c97683f0ec426dba06d6e49aad4ebd23"
       },
       {
-        "file": "charge_loop_3.wav",
-        "loop": true,
-        "frames": 92356,
+        "file": "hit_crack_3.wav",
+        "loop": false,
+        "frames": 6174,
         "rate": 44100,
-        "peak": 0.2090759,
+        "peak": 0.8900146,
+        "rms": 0.10934,
+        "sha256": "606177b09bdbd38ac279b274961177951a15693c32e47502f8d5218b993d4e75"
+      },
+      {
+        "file": "hit_crack_4.wav",
+        "loop": false,
+        "frames": 6174,
+        "rate": 44100,
+        "peak": 0.8900146,
+        "rms": 0.0983783,
+        "sha256": "a9c7aade00c4a2894c5705d3d430cb9bf5ba058a23a1f8fce36f5d9b5bb379bf"
+      },
+      {
+        "file": "hit_crack_5.wav",
+        "loop": false,
+        "frames": 6174,
+        "rate": 44100,
+        "peak": 0.8900146,
+        "rms": 0.1023,
+        "sha256": "5005dea96f1fa321966631c051e591d7c728bd0be7b4e8ff7b703ca741e078ae"
+      },
+      {
+        "file": "hit_crack_6.wav",
+        "loop": false,
+        "frames": 6174,
+        "rate": 44100,
+        "peak": 0.8900146,
+        "rms": 0.1162212,
+        "sha256": "b87b371152f96c88e5776aad3037c82974f9ca9570a493696d076bcd935c52ff"
+      }
+    ],
+    "finisher_boom": [
+      {
+        "file": "finisher_boom_1.wav",
+        "loop": false,
+        "frames": 66150,
+        "rate": 44100,
+        "peak": 0.8900146,
+        "rms": 0.1681972,
+        "sha256": "d798419e25777b02c2865714aaf6b396b96d81b242821e2fd2c95be72eb9e024"
+      },
+      {
+        "file": "finisher_boom_2.wav",
+        "loop": false,
+        "frames": 66150,
+        "rate": 44100,
+        "peak": 0.8900146,
+        "rms": 0.1606153,
+        "sha256": "28c0445e09beb2effb0fa045b0b83746f15d764132bf38dd7eae6bea45940759"
+      },
+      {
+        "file": "finisher_boom_3.wav",
+        "loop": false,
+        "frames": 66150,
+        "rate": 44100,
+        "peak": 0.8900146,
+        "rms": 0.1782732,
+        "sha256": "a203a3a689814998577e715454662beaa70103bd436a22a68176acf7c49a93a3"
+      },
+      {
+        "file": "finisher_boom_4.wav",
+        "loop": false,
+        "frames": 66150,
+        "rate": 44100,
+        "peak": 0.8900146,
+        "rms": 0.173357,
+        "sha256": "100bc0936723aeba2e8cb1f3d4ac8f4809abbeda6d089fdb655b78136288723d"
+      }
+    ],
+    "hit_tail": [
+      {
+        "file": "hit_tail_1.wav",
+        "loop": false,
+        "frames": 39690,
+        "rate": 44100,
+        "peak": 0.8900146,
+        "rms": 0.1125718,
+        "sha256": "53f3b076a8a36230988dad5287c8016740e606b11afc502c76ca90d2decf4276"
+      },
+      {
+        "file": "hit_tail_2.wav",
+        "loop": false,
+        "frames": 39690,
+        "rate": 44100,
+        "peak": 0.8900146,
+        "rms": 0.13407,
+        "sha256": "436e026a4943235b2ffe2ce9b004d1795615039e079787207ed22cd42bc3d3e7"
+      },
+      {
+        "file": "hit_tail_3.wav",
+        "loop": false,
+        "frames": 39690,
+        "rate": 44100,
+        "peak": 0.8900146,
+        "rms": 0.1225293,
+        "sha256": "037bc7b621f64d5c0119f0a3a0d3f5018d51e10069907354b671ecdc103f8f55"
+      },
+      {
+        "file": "hit_tail_4.wav",
+        "loop": false,
+        "frames": 39690,
+        "rate": 44100,
+        "peak": 0.8900146,
+        "rms": 0.1354639,
+        "sha256": "022486d6e95c43abf93d63aa8d5634d775a7b4c356ad4eecbf6436cc620f2277"
+      }
+    ],
+    "guard_break": [
+      {
+        "file": "guard_break_1.wav",
+        "loop": false,
+        "frames": 48510,
+        "rate": 44100,
+        "peak": 0.8900146,
+        "rms": 0.1382487,
+        "sha256": "4b91885c1a904c850556537c6c91278c44fac8e7f7fb6120516921addc8b10a1"
+      },
+      {
+        "file": "guard_break_2.wav",
+        "loop": false,
+        "frames": 48510,
+        "rate": 44100,
+        "peak": 0.8900146,
+        "rms": 0.1340207,
+        "sha256": "c3705e49741af177091e3d036fbe80c9ad1cca70760c7178047639bf91fe17b8"
+      },
+      {
+        "file": "guard_break_3.wav",
+        "loop": false,
+        "frames": 48510,
+        "rate": 44100,
+        "peak": 0.8900146,
+        "rms": 0.135129,
+        "sha256": "8b871674ed2da8c1db44e02d065f29b8dee763381852038873f635d014ded7be"
+      },
+      {
+        "file": "guard_break_4.wav",
+        "loop": false,
+        "frames": 48510,
+        "rate": 44100,
+        "peak": 0.8900146,
+        "rms": 0.120332,
+        "sha256": "e1225f9e06dcad7b339db969b56c432a55efeaf9f7c4a9365e7991e64f86c79b"
+      }
+    ],
+    "ground_slam": [
+      {
+        "file": "ground_slam_1.wav",
+        "loop": false,
+        "frames": 61739,
+        "rate": 44100,
+        "peak": 0.8900146,
+        "rms": 0.1607667,
+        "sha256": "48cba5e6df34b17f3cb739008075a1a0c5f60eab3072fe948c31ec7a2a66382b"
+      },
+      {
+        "file": "ground_slam_2.wav",
+        "loop": false,
+        "frames": 61739,
+        "rate": 44100,
+        "peak": 0.8900146,
+        "rms": 0.1478576,
+        "sha256": "b778cb32f3fa23ba4808255d68b6547e0e9e7c4941d1513fa9727c30ed385733"
+      },
+      {
+        "file": "ground_slam_3.wav",
+        "loop": false,
+        "frames": 61739,
+        "rate": 44100,
+        "peak": 0.8900146,
+        "rms": 0.1681879,
+        "sha256": "54517473e64cef5396b5de1167218002cb356f4f41da191fc5330bd914265131"
+      },
+      {
+        "file": "ground_slam_4.wav",
+        "loop": false,
+        "frames": 61739,
+        "rate": 44100,
+        "peak": 0.8900146,
+        "rms": 0.1641919,
+        "sha256": "3cddc306727c8dbac09a150c796e2f60a06aa897d59fa72726901a2a221f9e8a"
+      }
+    ],
+    "swing_heavy": [
+      {
+        "file": "swing_heavy_1.wav",
+        "loop": false,
+        "frames": 15876,
+        "rate": 44100,
+        "peak": 0.8900146,
+        "rms": 0.2081767,
+        "sha256": "0096a53271d928b6e9a7a85dca0a08f0184784779f08b9a7ec5a3080a6543cd6"
+      },
+      {
+        "file": "swing_heavy_2.wav",
+        "loop": false,
+        "frames": 15876,
+        "rate": 44100,
+        "peak": 0.8900146,
+        "rms": 0.1852883,
+        "sha256": "c1e2b0db8bcca21c921ac9b020fead025c3b1e5ee033da5b9a7e79f987cd3afc"
+      },
+      {
+        "file": "swing_heavy_3.wav",
+        "loop": false,
+        "frames": 15876,
+        "rate": 44100,
+        "peak": 0.8900146,
+        "rms": 0.1862536,
+        "sha256": "1988fc040df169e39059a567af0ae6379437febda3a33ca927616ccdc158ce00"
+      },
+      {
+        "file": "swing_heavy_4.wav",
+        "loop": false,
+        "frames": 15876,
+        "rate": 44100,
+        "peak": 0.8900146,
+        "rms": 0.181812,
+        "sha256": "eb4f702d2b2b8ecb4a05bba02780642fb5e2152292d24c943600e0cf9cf64e8c"
+      }
+    ],
+    "dash": [
+      {
+        "file": "dash_1.wav",
+        "loop": false,
+        "frames": 18522,
+        "rate": 44100,
+        "peak": 0.8900146,
+        "rms": 0.2206384,
+        "sha256": "a4a06a97b0589c3875c6352b76098296203ffb9d0ab71cc4a4f1fc990bdf71fa"
+      },
+      {
+        "file": "dash_2.wav",
+        "loop": false,
+        "frames": 18522,
+        "rate": 44100,
+        "peak": 0.8900146,
+        "rms": 0.2022441,
+        "sha256": "450a1df5db84f1c52ad2b5436157b9a1965029c7da1d4f49726aa8dad2c97311"
+      },
+      {
+        "file": "dash_3.wav",
+        "loop": false,
+        "frames": 18522,
+        "rate": 44100,
+        "peak": 0.8900146,
+        "rms": 0.2102267,
+        "sha256": "34ea0a7b3a95d3f6fa81b01188211305435db4732dbe0166b3bc34cf2bcd8f3e"
+      },
+      {
+        "file": "dash_4.wav",
+        "loop": false,
+        "frames": 18522,
+        "rate": 44100,
+        "peak": 0.8900146,
+        "rms": 0.1987974,
+        "sha256": "db0039495685286e1506f4caf80b75247691559dc042339044137355bfb878eb"
+      }
+    ],
+    "vanish": [
+      {
+        "file": "vanish_1.wav",
+        "loop": false,
+        "frames": 13230,
+        "rate": 44100,
+        "peak": 0.8900146,
+        "rms": 0.126081,
+        "sha256": "15200eae02753af77a46f79a54f22d581bdeba4c3bccf38771daa8dd9d432fac"
+      },
+      {
+        "file": "vanish_2.wav",
+        "loop": false,
+        "frames": 13230,
+        "rate": 44100,
+        "peak": 0.8900146,
+        "rms": 0.1413757,
+        "sha256": "63c86e5e9960a51b4cf878c7408c4683ba8f3fd2d951a787c35f1a7408532b8a"
+      },
+      {
+        "file": "vanish_3.wav",
+        "loop": false,
+        "frames": 13230,
+        "rate": 44100,
+        "peak": 0.8900146,
+        "rms": 0.1000259,
+        "sha256": "3df9c4086146dd009d615654b1831aadca281322fd06fae7f5c5ccd5064a6186"
+      },
+      {
+        "file": "vanish_4.wav",
+        "loop": false,
+        "frames": 13230,
+        "rate": 44100,
+        "peak": 0.8900146,
+        "rms": 0.1186101,
+        "sha256": "a54e5693c3b0c61f3a102fb57c8752bfd180e3ff7e68c183f9101c314d6128cb"
+      }
+    ],
+    "beam_end": [
+      {
+        "file": "beam_end_1.wav",
+        "loop": false,
+        "frames": 35280,
+        "rate": 44100,
+        "peak": 0.8900146,
+        "rms": 0.1149493,
+        "sha256": "e4de8e2d606aa7d486af508bd4b021a9b363a31b68b4e9a9a5a6fa8af116b509"
+      },
+      {
+        "file": "beam_end_2.wav",
+        "loop": false,
+        "frames": 35280,
+        "rate": 44100,
+        "peak": 0.8900146,
+        "rms": 0.1074325,
+        "sha256": "62b9e5c909bf31c4e1ad44389b86d42cc987d1c410dd919afb31834a8beb6f2b"
+      },
+      {
+        "file": "beam_end_3.wav",
+        "loop": false,
+        "frames": 35280,
+        "rate": 44100,
+        "peak": 0.8900146,
+        "rms": 0.1244999,
+        "sha256": "da68869b3fa833161a4e175bbe578ef2fdba82c5d323599d000dea721a5fd475"
+      },
+      {
+        "file": "beam_end_4.wav",
+        "loop": false,
+        "frames": 35280,
+        "rate": 44100,
+        "peak": 0.8900146,
+        "rms": 0.1183192,
+        "sha256": "7bc4ea4ee6ba5b408683b67b51f6739866dcb02edc2e8680b67639fc229a436b"
+      }
+    ],
+    "clash": [
+      {
+        "file": "clash_1.wav",
+        "loop": false,
+        "frames": 52920,
+        "rate": 44100,
+        "peak": 0.8900146,
+        "rms": 0.1489215,
+        "sha256": "b36c316c7bd25168312617b6e457f6ff1de0ccfc9f3a13b6fa5144b3f66fd6fb"
+      },
+      {
+        "file": "clash_2.wav",
+        "loop": false,
+        "frames": 52920,
+        "rate": 44100,
+        "peak": 0.8900146,
+        "rms": 0.1294049,
+        "sha256": "ec2b421df1f2cd612e73cb04005a64f593662d780b70b60dfd7227e10b2dff53"
+      },
+      {
+        "file": "clash_3.wav",
+        "loop": false,
+        "frames": 52920,
+        "rate": 44100,
+        "peak": 0.8900146,
+        "rms": 0.1476504,
+        "sha256": "97f709d20098d0c35beb0f780fbbb325e5aaa8661c47e4b1a1a2ae25a3c46bcd"
+      },
+      {
+        "file": "clash_4.wav",
+        "loop": false,
+        "frames": 52920,
+        "rate": 44100,
+        "peak": 0.8900146,
+        "rms": 0.1429751,
+        "sha256": "6410c6810b5182d49be31387ee5fe25b8095c8560c3157f5f2738b50f6d5e6dd"
+      }
+    ],
+    "transform_build": [
+      {
+        "file": "transform_build_1.wav",
+        "loop": false,
+        "frames": 79380,
+        "rate": 44100,
+        "peak": 0.8900146,
+        "rms": 0.1575993,
+        "sha256": "540a94761a987d0f6761fe796831415967d2568a123d1cfaaf42229c36a2ac06"
+      },
+      {
+        "file": "transform_build_2.wav",
+        "loop": false,
+        "frames": 79380,
+        "rate": 44100,
+        "peak": 0.8900146,
+        "rms": 0.1607744,
+        "sha256": "f785e31ac2a838a749aa8d60571e82b12aa6541ff0a0277f01a919de02225049"
+      }
+    ],
+    "charge_high": [
+      {
+        "file": "charge_high_1.wav",
+        "loop": true,
+        "frames": 220500,
+        "rate": 44100,
+        "peak": 0.3044739,
+        "rms": 0.0630958,
+        "sha256": "e0c3fcc9974375778ecf07986392bf6383581de471fe1cdbcc199c90ce1305dd"
+      }
+    ],
+    "aura_calm": [
+      {
+        "file": "aura_calm_1.wav",
+        "loop": true,
+        "frames": 220500,
+        "rate": 44100,
+        "peak": 0.2731018,
         "rms": 0.0630956,
-        "sha256": "2904de0d95f42359ddbd1e338a59c89e932387554b430c8ae7faa0a49c3ec0e7"
+        "sha256": "63e3f183572183a11c1c0c20e96dd0783aa5a3dc280aad5a13aa5cfae9a3b7e4"
+      }
+    ],
+    "aura_strong": [
+      {
+        "file": "aura_strong_1.wav",
+        "loop": true,
+        "frames": 220500,
+        "rate": 44100,
+        "peak": 0.3657532,
+        "rms": 0.0630959,
+        "sha256": "d10fa856eef68ebeb86259184c38d4fdbf255472a60287c86e420c5a1db1cda7"
+      }
+    ],
+    "beam_loop": [
+      {
+        "file": "beam_loop_1.wav",
+        "loop": true,
+        "frames": 220500,
+        "rate": 44100,
+        "peak": 0.2961731,
+        "rms": 0.0630913,
+        "sha256": "bf5ff374bf43d05834255fa52c350506ed861178fc9e7c6002150abc536474dc"
+      }
+    ],
+    "clash_loop": [
+      {
+        "file": "clash_loop_1.wav",
+        "loop": true,
+        "frames": 220500,
+        "rate": 44100,
+        "peak": 0.3450928,
+        "rms": 0.0631012,
+        "sha256": "bb6801705f678a2dbdba6a96e9db500e369ac3e2235a7694e4939687aa9a5905"
+      }
+    ],
+    "wind_loop": [
+      {
+        "file": "wind_loop_1.wav",
+        "loop": true,
+        "frames": 220500,
+        "rate": 44100,
+        "peak": 0.3061218,
+        "rms": 0.063096,
+        "sha256": "62d57165ccc7c6db89f51b749cafb9500d3a0329a8a8999dd7ff0f2124d831ed"
       }
     ]
   }

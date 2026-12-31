@@ -58,6 +58,15 @@ class X extends LandmarksOrigins.B:
 	## A fir from branch clusters: whorls of drooping branch cones round a dark core, wrap-lit so the undersides stay
 	## green, lights at the branch tips, baubles under them, snow on some branches, a star on top (about 12.4 m).
 	func tree() -> void:
+		if WorldSnowKit.has():
+			solid(func() -> void:
+				cyl(0.45, 0.6, 2.0, mat(0x5a3a22), 0, 1.0, 0, 10)
+				cone(1.9, 10.2, mat(0x1f5530), 0, 1.4 + 5.1, 0, 16))
+			WorldSnowKit.prop(g, "xtree", Vector3.ZERO, 0.0, 1.0, FAR)
+			WorldSnowKit.prop(g, "xtree_lights", Vector3.ZERO, 0.0, 1.0, 350.0).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			lamp_light(Vector3(0, 3.0, 0), Color(1.0, 0.78, 0.45), 1.6, 12.0)
+			lamp_light(Vector3(0, 11.9, 0.8), Color(1.0, 0.85, 0.4), 1.2, 5.0)
+			return
 		cyl(0.45, 0.6, 2.0, mat(0x5a3a22, {"rough": 0.9}), 0, 1.0, 0, 10)
 		var greens := [mat(0x2f7440, {"rough": 0.85, "wrap": true}), mat(0x27663a, {"rough": 0.85, "wrap": true}), mat(0x357c48, {"rough": 0.85, "wrap": true})]
 		var snow := mat(0xf4f8fc, {"rough": 0.9, "wrap": true})
@@ -115,7 +124,21 @@ class X extends LandmarksOrigins.B:
 			var wx: float = float(l.x) + (float(e[0]) * cos(rot) + float(e[1]) * sin(rot)) * sc
 			var wz: float = float(l.z) + (-float(e[0]) * sin(rot) + float(e[1]) * cos(rot)) * sc
 			var y: float = 0.0 if zone == null else (float(zone.height_at(wx, wz)) - g.position.y) / sc   # each box on its own ground
-			gift(pivot(e[0], y, e[1], i * 0.7), e[2], e[3], e[4])
+			if WorldSnowKit.has():
+				WorldSnowKit.prop(g, "gift%d" % i, Vector3(e[0], y, e[1]), i * 0.7, 1.0, 200.0)
+				solid(func() -> void: gift(pivot(e[0], y, e[1], i * 0.7), e[2], e[3], e[4]))
+			else:
+				gift(pivot(e[0], y, e[1], i * 0.7), e[2], e[3], e[4])
+
+	## Runs a code-built shape only for its collision: LandmarkCollision gets the same solids as before, nothing is drawn.
+	func solid(make: Callable) -> void:
+		make.call()
+		var pieces: Array = g.get_meta("pieces", [])
+		for mi: MeshInstance3D in g.find_children("*", "MeshInstance3D", true, false):
+			if not mi.has_meta("spin"):   # not the models
+				pieces.append(LandmarkCollision.piece(mi, g))
+				mi.free()
+		g.set_meta("pieces", pieces)
 
 	func gift(p: Node3D, size: Vector3, box_col: int, ribbon_col: int) -> void:
 		var bm := mat(box_col, {"rough": 0.5}); var rm := mat(ribbon_col, {"rough": 0.3, "metal": 0.3})
@@ -127,6 +150,12 @@ class X extends LandmarksOrigins.B:
 			loop.basis = Basis(Vector3(0, 0, 1), PI / 2.0 - s * 0.5) * Basis(Vector3(1, 0, 0), PI / 2.0)
 
 	func snowman() -> void:
+		if WorldSnowKit.has():
+			solid(func() -> void:
+				var body := mat(0xf6f9fc)
+				sphere(0.85, body, 0, 0.75, 0, 20); sphere(0.62, body, 0, 1.95, 0, 18); sphere(0.44, body, 0, 2.85, 0, 16))
+			WorldSnowKit.prop(g, "snowman", Vector3.ZERO, 0.0, 1.0, 300.0)
+			return
 		var snow := mat(0xf6f9fc, {"rough": 0.95, "wrap": true})
 		sphere(0.85, snow, 0, 0.75, 0, 20)
 		sphere(0.62, snow, 0, 1.95, 0, 18)
@@ -149,6 +178,12 @@ class X extends LandmarksOrigins.B:
 		cyl(0.285, 0.285, 0.09, scarf, 0, 3.27, 0)
 
 	func lamp() -> void:
+		if WorldSnowKit.has():
+			solid(func() -> void: cyl(0.12, 0.16, 5.0, mat(0x40444c), 0, 2.5, 0, 8))
+			WorldSnowKit.prop(g, "lamp", Vector3.ZERO)
+			WorldSnowKit.prop(g, "wreath", Vector3(0, 2.6, 0.12))
+			lamp_light(Vector3(0, 3.9, 0.62), Color(1.0, 0.72, 0.38), 0.7, 8.0)
+			return
 		cyl(0.12, 0.16, 5.0, mat(0x40444c, {"metal": 0.6, "rough": 0.4}), 0, 2.5, 0, 8)
 		var globe := mat(0xfff0c8, {"emissive": 0xffd890, "glow": 1.5})
 		no_shadow.append(globe)

@@ -14,6 +14,8 @@ const SHADER := preload("res://world/shaders/sky.gdshader")
 const MAX_BODIES := 8
 const KINDS := {"sun": 0, "moon": 1, "planet": 2, "ringed": 3, "bubble": 4, "eclipse": 5}
 
+const CUMULUS := "res://assets/fx/sky_cumulus.png"
+
 static var _noise: NoiseTexture2D
 
 ## True when this sky needs the painted shader rather than the plain procedural gradient.
@@ -54,6 +56,19 @@ static func material(sky_def: Dictionary, top: Color, horizon: Color, ground_h: 
 			m.set_shader_parameter(["nebula_a", "nebula_b", "nebula_c"][i], hexc(cols[mini(i, cols.size() - 1)]) if not cols.is_empty() else Color.BLACK)
 	_set_bodies(m, sky_def.get("bodies", []))
 	return m
+
+static func has_cumulus() -> bool:
+	return ResourceLoader.exists(CUMULUS)
+
+## Big sculpted cumulus standing round the horizon, in the world's own cloud and sky colours.
+static func add_cumulus(m: ShaderMaterial, cloud: Color, top: Color, horizon: Color, turn := 0.0) -> void:
+	if not has_cumulus():
+		return
+	m.set_shader_parameter("cumulus", 0.96)
+	m.set_shader_parameter("cumulus_turn", turn)
+	m.set_shader_parameter("cumulus_tex", load(CUMULUS))
+	m.set_shader_parameter("cumulus_light", cloud)
+	m.set_shader_parameter("cumulus_shade", horizon.lerp(top, 0.30).lerp(cloud, 0.10))
 
 static func _set_bodies(m: ShaderMaterial, list: Variant) -> void:
 	var dirs := PackedVector4Array()

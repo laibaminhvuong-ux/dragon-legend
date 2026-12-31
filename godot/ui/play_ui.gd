@@ -129,9 +129,10 @@ func _transfer_flash(d: Dictionary) -> void:
 	else:
 		GameSfx.play(self, "travel_whoosh", -4.0, 0.9, 2.4)
 	var t := create_tween()
-	t.tween_property(f, "color:a", 0.0 if impact else 0.5, 0.0 if impact else 0.4)   # light enough to see the spiral
+	var k := 1.0 if FxScreen.allow_flash() else 0.2   # the flash limit and "Reduce flashes"
+	t.tween_property(f, "color:a", 0.0 if impact else 0.5 * k, 0.0 if impact else 0.4)   # light enough to see the spiral
 	if impact:
-		f.color.a = 0.8
+		f.color.a = 0.8 * k
 		play.follow.set_yaw(float(play.game.player.yaw))   # the camera turns with you to face the destination
 		if d.get("glide", false) and not cutscene.active:
 			play.follow.glide()   # same map: a short glide from where you left, so the afterimage and landing show

@@ -15,6 +15,12 @@ var local_actor := "player"
 var _bus: Object
 var _connections: Dictionary = {}
 var ghost_factory: Callable
+## Optional presentation hooks from the scene: ground height under (x, z) and how heavy a damage packet is (0..1).
+var ground: Callable
+var weight_of: Callable
+const CROWD := 3          # full impacts drawn per CROWD_WINDOW; a beam through a whole crowd draws light ones after that
+const CROWD_WINDOW := 80  # ms
+var _impact_times: Array[int] = []
 func bind(bus: Object,resolver: Callable,tier: String = "medium") -> void:
 	unbind()
 	resolve_actor = resolver; quality = tier
@@ -37,6 +43,51 @@ func socket_position(packet: Dictionary) -> Vector3:
 		var pose: Transform3D = actor.socket(str(packet.get("socket","cast_origin")))
 		return pose.origin+offset
 	return RuleRuntime.vector(packet.get("origin",packet.get("pos",Vector3.ZERO)))+offset
+## Where a ray really ends for the eye: a thrown orb bursts on its target, a beam that meets the ground stops there.
+func aim_ray(profile: Dictionary,packet: Dictionary,from: Vector3) -> Dictionary:
+	var out := packet.duplicate()
+	var end: Vector3 = RuleRuntime.vector(packet.get("to",from))
+	if str(profile.get("geometry","")) in SkillEffect.THROWN and packet.get("target_id")!=null and resolve_actor.is_valid():
+		var target: Variant = resolve_actor.call(str(packet.target_id))
+		if target is Node3D and is_instance_valid(target) and str(packet.target_id)!=actor_key(packet): end = (target as Node3D).position+Vector3.UP
+	if ground.is_valid():
+		var before := from
+		for i in range(1,25):
+			var p := from.lerp(end,i/24.0)
+			if p.y<float(ground.call(p.x,p.z)):
+				end = Vector3(p.x,maxf(p.y,minf(before.y,float(ground.call(p.x,p.z)))),p.z); out.ground_hit = true
+				break
+			before = p
+	out.to = end
+	return out
+## Adds the direction, weight and crowding of a hit, for the eye only.
+func _dress_hit(packet: Dictionary,pos: Vector3) -> Dictionary:
+	var out := packet.duplicate()
+	var source: Variant = resolve_actor.call(str(packet.get("source_id",actor_key(packet)))) if resolve_actor.is_valid() else null
+	if source is Node3D and is_instance_valid(source):
+		var away: Vector3 = pos-(source as Node3D).position-Vector3.UP*1.2
+		if away.length_squared()>.01: out.direction = away.normalized()
+	if weight_of.is_valid(): out.weight = float(weight_of.call(packet))
+	var ms := Time.get_ticks_msec()
+	while not _impact_times.is_empty() and ms-_impact_times[0]>CROWD_WINDOW: _impact_times.pop_front()
+	out.crowded = _impact_times.size()>=CROWD
+	_impact_times.append(ms)
+	return out
+## Force of a hit for the sound bank: about 0.7 a jab, 1 normal, 1.4 a finisher; a technique is never softer than 1.
+static func hit_force(packet: Dictionary) -> float:
+	if packet.get("finisher",false): return 1.4
+	var force := lerpf(.65,1.15,float(packet.get("weight",.7)))
+	return force if str(packet.get("move_id","Melee"))=="Melee" else maxf(1.0,force)
+## Which cue a plain hand-to-hand hit plays: kicks and light touches have their own; "" = the skill table's.
+static func melee_cue(packet: Dictionary) -> String:
+	if str(packet.get("move_id","Melee"))!="Melee" or packet.get("finisher",false): return ""
+	if str(packet.get("strike","")) in ["spin_kick","axe_kick","knee","leg kick","kick"]: return "kick"
+	return "impact_light" if float(packet.get("weight",.7))<.4 else ""
+func _start_beam_sound(effect: SkillEffect,packet: Dictionary,pos: Vector3) -> void:
+	if audio==null or audio.loops.size()>=CombatAudio.MAX_LOOPS-1: return   # never push out the player's own loops
+	var key := "beam:"+actor_key(packet)
+	audio.start_loop(key,"beam_loop",pos,int(packet.get("seed",0))); audio.update_loop(key,pos,.8)
+	effect.set_meta("beam_loop",key)
 func spawn_effect(profile: Dictionary,packet: Dictionary,phase: String,pos: Vector3) -> SkillEffect:
 	var budget := SkillCatalog.budget(quality)
 	if effects.size()>=int(budget.effects): remove_effect(effects[0])
@@ -52,6 +103,12 @@ func remove_effect(effect: SkillEffect) -> void:
 			if audio!=null: audio.stop_loop(str(key))
 	for key: Variant in shots.keys():
 		if shots[key]==effect: shots.erase(key)
+	if effect.has_meta("beam_loop") and audio!=null:
+		var loop: String = effect.get_meta("beam_loop")
+		var shared := effects.any(func(o: SkillEffect) -> bool: return o!=effect and o.get_meta("beam_loop","")==loop)
+		if not shared and audio.loops.has(loop):
+			audio.stop_loop(loop)
+			if effect.is_inside_tree(): audio.play_cue("beam_end",effect.global_position)
 	effects.erase(effect); effect.queue_free()
 func handle_event(name: String,packet: Dictionary) -> void:
 	if name not in ["attack","beam","damage","avatarStrike"]: return
@@ -102,22 +159,28 @@ func handle_event(name: String,packet: Dictionary) -> void:
 		if profile.delivery=="projectile": spawn_effect(profile,packet,"release",pos)
 	if name in ["damage","avatarStrike"] or phase=="impact": pos = RuleRuntime.vector(packet.get("pos",pos))
 	if id=="InstantTransmission" and phase=="impact": pos += Vector3.UP*1.1
-	# Instant rays draw once on the beam event; their attack event provides pose/audio only.
-	if name=="beam" and profile.geometry in ["spirit","eclipse","heavy_orb","destruction"]:
-		spawn_effect(profile,packet,"impact",RuleRuntime.vector(packet.get("to",pos)))
-	if name=="beam" or name in ["damage","avatarStrike"] or profile.delivery=="utility" or profile.delivery=="contact":
-		spawn_effect(profile,packet,"impact" if name=="damage" else "release",pos)
+	# Instant rays draw once on the beam event; their attack event provides pose/audio only. A thrown orb bursts by itself.
+	if name=="beam": packet = aim_ray(profile,packet,pos)
+	if name=="damage": packet = _dress_hit(packet,pos)
+	if name=="damage" and str(profile.geometry) in ["spirit","eclipse"]: packet.crowded = true   # the orb's own burst is on its way
+	if name=="attack" and id=="Melee": pass   # the swing is CombatView's brush stroke
+	elif name=="beam" or name in ["damage","avatarStrike"] or profile.delivery=="utility" or profile.delivery=="contact":
+		var effect := spawn_effect(profile,packet,"impact" if name=="damage" else "release",pos)
+		if name=="beam" and str(profile.geometry) in SkillEffect.BEAMS: _start_beam_sound(effect,packet,pos)
 	if profile.geometry=="afterimage" and name=="attack" and ghost_factory.is_valid():
 		var ghost: Variant = ghost_factory.call(key,SkillCatalog.color(packet,profile))
-		if ghost is Node3D:
-			var carrier := spawn_effect(profile,packet,"release",pos)
-			carrier.add_child(ghost)
+		if ghost is Node3D and (ghost as Node3D).get_child_count()>0 and is_inside_tree():
+			add_child(ghost); fade_ghost(ghost,.5)
+		elif ghost is Node: (ghost as Node).free()
 	if id=="InstantTransmission" and phase=="impact" and name=="attack" and ghost_factory.is_valid():
 		_transfer_ghost(key,SkillCatalog.color(packet,profile))
 	if audio!=null and name!="beam":
-		if name=="damage" and packet.get("blocked",false): audio.play_cue("guard",pos,1,int(packet.get("seed",0)))
+		var force := hit_force(packet) if name=="damage" else 1.0
+		var cue := melee_cue(packet) if name=="damage" else ""
+		if name=="damage" and packet.get("blocked",false): audio.play_cue("guard",pos,force,int(packet.get("seed",0)))
+		elif cue!="": audio.play_cue(cue,pos,force,int(packet.get("seed",0)))
 		else:
-			audio.play_skill(id,"impact" if name in ["damage","avatarStrike"] or phase=="impact" else "release",pos,int(packet.get("seed",0)))
+			audio.play_skill(id,"impact" if name in ["damage","avatarStrike"] or phase=="impact" else "release",pos,int(packet.get("seed",0)),force)
 			if name=="damage" and packet.get("finisher",false): audio.play_cue("impact_heavy",pos,1.4,int(packet.get("seed",0)))
 func update_actor_states(states: Array) -> void:
 	var live := {}
@@ -179,9 +242,10 @@ func _transfer_ghost(key: String,color: Color) -> void:
 		if ghost is Node: (ghost as Node).queue_free()
 		return
 	add_child(ghost)
-	var mat: StandardMaterial3D = (ghost as Node3D).get_child(0).material_override
+	fade_ghost(ghost,.4)
+## Fades and frees an afterimage (its pieces share one fx_ghost material).
+func fade_ghost(ghost: Node3D,secs: float) -> void:
+	var mat: ShaderMaterial = (ghost.get_child(0) as MeshInstance3D).material_override
 	var t := create_tween()
-	t.set_parallel(true)
-	t.tween_property(mat,"albedo_color:a",0.0,0.4)
-	t.tween_property(mat,"emission_energy_multiplier",0.0,0.4)
-	t.chain().tween_callback((ghost as Node).queue_free)
+	t.tween_method(func(k: float) -> void: mat.set_shader_parameter("fade",k),1.0,0.0,secs)
+	t.tween_callback(ghost.queue_free)

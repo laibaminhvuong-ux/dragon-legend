@@ -3,6 +3,8 @@ extends Node
 # speech voices (Windows has several) are picked and tuned from who the speaker is (female, child, giant or boss,
 # race) plus a pitch/speed offset unique to their name. Without speech voices, characters "babble": short
 # synthesized syllables in their own pitch and timbre.
+# Keep audio/general/text_to_speech off in project.godot: with it on, Godot 4.7.2 on Windows often crashes at the first start,
+# while it compiles its shaders. The speech system then starts by itself at the first DisplayServer.tts_* call below.
 
 const FEMALE_HINTS := ["zira", "hazel", "susan", "eva", "catherine", "linda", "heera", "female", "woman", "aria", "jenny", "michelle",
 	"sonia", "libby", "natasha", "clara", "emma", "samantha", "victoria", "karen", "moira", "tessa", "fiona"]

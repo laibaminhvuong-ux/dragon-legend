@@ -27,6 +27,12 @@ uniform vec4 nebula_b : source_color = vec4(0.8, 0.2, 0.55, 1.0);
 uniform vec4 nebula_c : source_color = vec4(0.3, 0.9, 0.7, 1.0);
 uniform sampler2D noise_tex : filter_linear_mipmap, repeat_enable;
 
+uniform float cumulus = 0.0;          // 0 = none; painted cumulus round the horizon (tools/blender/world_sprites.py)
+uniform sampler2D cumulus_tex : source_color, filter_linear_mipmap, repeat_enable;   // x all the way round, y -3..42 degrees
+uniform float cumulus_turn = 0.0;     // 0..1: every planet its own view of them
+uniform vec4 cumulus_light : source_color = vec4(1.0);
+uniform vec4 cumulus_shade : source_color = vec4(0.6, 0.7, 0.9, 1.0);
+
 // bodies (linear colours, set from sky_bodies.gd)
 uniform int body_count = 0;
 uniform vec4 body_dir[8];    // xyz: direction to the body, w: angular radius (radians)
@@ -172,6 +178,14 @@ void sky() {
 			}
 			if (kind == 3 && ring_front) col = mix(col, rc, ring);
 		}
+	}
+	if (cumulus > 0.0 && d.y > -0.05 && d.y < 0.66) {
+		vec2 cu = vec2(atan(d.x, d.z) / (2.0 * PI) + 0.5 + cumulus_turn, 1.0 - (asin(d.y) * 180.0 / PI + 3.0) / 45.0);
+		vec4 c = textureLod(cumulus_tex, cu, AT_CUBEMAP_PASS ? 3.0 : 0.0);
+		// the sprite's own value picks between the world's lit and shaded cloud colours
+		float lit = smoothstep(0.38, 0.95, dot(c.rgb, vec3(0.45, 0.45, 0.1)));
+		vec3 cc = mix(cumulus_shade.rgb, cumulus_light.rgb, lit);
+		col = mix(col, cc, c.a * cumulus);
 	}
 	COLOR = col;
 }

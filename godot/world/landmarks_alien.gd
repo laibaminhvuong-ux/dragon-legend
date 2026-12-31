@@ -78,8 +78,8 @@ class A extends LandmarksOrigins.B:
 		const R := 3.6
 		const SY := 0.9
 		const SZ := 1.35
-		var white := mat(0xeef2f4, {"rough": 0.4}); var rib := mat(0xd2dae2, {"rough": 0.45})
-		var port := mat(0x2c4aa8, {"rough": 0.12, "metal": 0.25}); var door := mat(0x33427e, {"rough": 0.5})
+		var white := mat(0xeef2f4, {"rough": 0.4, "kind": "shell"}); var rib := mat(0xd2dae2, {"rough": 0.45, "kind": "panel"})
+		var port := mat(0x2c4aa8, {"rough": 0.12, "metal": 0.25, "kind": "glass"}); var door := mat(0x33427e, {"rough": 0.5, "kind": "dark"})
 		var body := dome(R, white, 0, 0, 0, 28, p)
 		body.scale = Vector3(1, SY, SZ)
 		var skirt := cyl(R + 0.06, R + 0.16, 0.3, rib, 0, 0.12, 0, 28, p)
@@ -107,13 +107,14 @@ class A extends LandmarksOrigins.B:
 			var base := Vector3(s * 1.15, 2.85, 0.9)
 			rod(base, base + Vector3(s * 1.35, 2.3, -0.9), 0.36, 0.0, white, 10, p)
 			torus(0.36, 0.06, rib, base.x, base.y + 0.05, base.z, p)
+		model("namekdome", p.transform if p != null else Transform3D.IDENTITY)
 
 	## Three (2-4) domes joined by ribbed tube connectors (ref 137/138).
 	func namekvillage() -> void:
 		var n := clampi(int(l.get("count", 3)), 2, 4)
 		var spots := [[-8.5, 0.0, 0.5, 0.85], [0.0, -3.5, 0.0, 1.0], [8.5, 0.0, -0.5, 0.8], [0.0, 9.5, PI, 0.75]]
-		var white := mat(0xeef2f4, {"rough": 0.4}); var rib := mat(0xd2dae2, {"rough": 0.45})
-		var port := mat(0x2c4aa8, {"rough": 0.12, "metal": 0.25})
+		var white := mat(0xeef2f4, {"rough": 0.4, "kind": "shell"}); var rib := mat(0xd2dae2, {"rough": 0.45, "kind": "panel"})
+		var port := mat(0x2c4aa8, {"rough": 0.12, "metal": 0.25, "kind": "glass"})
 		for i in n:
 			var sp: Array = spots[i]
 			var pv := pivot(sp[0], gy(sp[0], sp[1]), sp[1], sp[2])
@@ -151,10 +152,10 @@ class A extends LandmarksOrigins.B:
 		const R := 14.0
 		const HY := 0.34
 		const CY := 5.5
-		var hull := mat(0x4a3f4c, {"metal": 0.35, "rough": 0.45}); var hull2 := mat(0x3a3240, {"metal": 0.3, "rough": 0.5})
-		var trim := mat(0xc8c0cc, {"metal": 0.5, "rough": 0.35}); var stud := mat(0xb8bcc6, {"metal": 0.8, "rough": 0.22})
-		var red := mat(0xb4483a, {"rough": 0.5}); var yellow := mat(0xf0a41e, {"rough": 0.4, "metal": 0.1})
-		var black := mat(0x120e14, {"rough": 0.9}); var win := mat(0xe8c8d8, {"emissive": 0x6a3a50, "glow": 0.6})
+		var hull := mat(0x4a3f4c, {"metal": 0.35, "rough": 0.45, "kind": "panel"}); var hull2 := mat(0x3a3240, {"metal": 0.3, "rough": 0.5, "kind": "panel"})
+		var trim := mat(0xc8c0cc, {"metal": 0.5, "rough": 0.35, "kind": "enamel"}); var stud := mat(0xb8bcc6, {"metal": 0.8, "rough": 0.22, "kind": "panel"})
+		var red := mat(0xb4483a, {"rough": 0.5, "kind": "enamel"}); var yellow := mat(0xf0a41e, {"rough": 0.4, "metal": 0.1, "kind": "enamel"})
+		var black := mat(0x120e14, {"rough": 0.9, "kind": "dark"}); var win := mat(0xe8c8d8, {"emissive": 0x6a3a50, "glow": 0.6, "kind": "light"})
 		blob(R, hull, 0, CY, 0, Vector3(1, HY, 1), 48)
 		var hy := func(r: float) -> float: return CY + R * HY * sqrt(maxf(1.0 - pow(r / R, 2), 0.0))
 		torus(12.4, 0.12, trim, 0, hy.call(12.4) + 0.05, 0)
@@ -192,13 +193,14 @@ class A extends LandmarksOrigins.B:
 		cyl(4.6, 5.2, 0.7, hull2, 0, top - 0.1, 0, 36)
 		cyl(3.4, 3.4, 0.75, black, 0, top - 0.05, 0, 32)
 		torus(4.0, 0.16, trim, 0, top + 0.27, 0)
+		model("tyrantship")
 
 	## The landing ship on Grain (ref 170): long lavender hull with a gridded dark-glass canopy, a tower at the
 	## stern with the H crest and a side fin, engine pods, a door + ramp at the front (+z). ~40 m long.
 	func heetersship() -> void:
-		var hull := mat(0xc2cae8, {"rough": 0.35, "metal": 0.2}); var hull2 := mat(0x9aa6cc, {"rough": 0.4, "metal": 0.2})
-		var glass := mat(0x2c5450, {"rough": 0.12, "metal": 0.3}); var grid := mat(0x7a8aa0, {"rough": 0.4, "metal": 0.4})
-		var red := mat(0xd02a2a, {"rough": 0.45}); var white := mat(0xf2f4f8, {"rough": 0.4}); var dark := mat(0x5a6070, {"rough": 0.6})
+		var hull := mat(0xc2cae8, {"rough": 0.35, "metal": 0.2, "kind": "panel"}); var hull2 := mat(0x9aa6cc, {"rough": 0.4, "metal": 0.2, "kind": "panel"})
+		var glass := mat(0x2c5450, {"rough": 0.12, "metal": 0.3, "kind": "glass"}); var grid := mat(0x7a8aa0, {"rough": 0.4, "metal": 0.4, "kind": "panel"})
+		var red := mat(0xd02a2a, {"rough": 0.45, "kind": "enamel"}); var white := mat(0xf2f4f8, {"rough": 0.4, "kind": "enamel"}); var dark := mat(0x5a6070, {"rough": 0.6, "kind": "dark"})
 		blob(7.0, hull, 0, 5.4, 0, Vector3(2.6, 0.72, 1.1), 36)
 		blob(7.0, hull, 0, 2.8, 0, Vector3(2.5, 0.42, 1.02), 32)
 		# canopy and its grid
@@ -239,13 +241,14 @@ class A extends LandmarksOrigins.B:
 		box(3.0, 0.2, 0.2, hull2, 0, 3.8, 7.15)
 		var ramp := box(2.8, 0.2, 3.0, hull2, 0, 0.6, 8.4)
 		ramp.rotation.x = 0.28
+		model("heetersship")
 
 	## Monaido's farm hut on Grain (ref 172): clay drum with a domed roof, a door, round windows, a vent, a low
 	## fence round a few crop rows. ~16 m across.
 	func cerealhut() -> void:
-		var clay := mat(0xc89a62, {"rough": 0.9}); var roof := mat(0xa8704a, {"rough": 0.85}); var dark := mat(0x3a2a20)
-		var wood := mat(0x7a5a3a, {"rough": 0.9}); var crop := mat(0x7a4a8a, {"rough": 0.85}); var soil := mat(0x7a5236, {"rough": 1.0})
-		var glass := mat(0x2a3a4a, {"rough": 0.2})
+		var clay := mat(0xc89a62, {"rough": 0.9, "kind": "plaster"}); var roof := mat(0xa8704a, {"rough": 0.85, "kind": "thatch"}); var dark := mat(0x3a2a20, {"kind": "dark"})
+		var wood := mat(0x7a5a3a, {"rough": 0.9, "kind": "plank"}); var crop := mat(0x7a4a8a, {"rough": 0.85, "kind": "leaf"}); var soil := mat(0x7a5236, {"rough": 1.0, "kind": "rock"})
+		var glass := mat(0x2a3a4a, {"rough": 0.2, "kind": "glass"})
 		cyl(4.2, 4.5, 3.4, clay, 0, 1.7, 0, 24)
 		dome(4.6, roof, 0, 3.3, 0, 24).scale = Vector3(1, 0.62, 1)
 		torus(4.4, 0.2, clay, 0, 3.35, 0)
@@ -273,8 +276,8 @@ class A extends LandmarksOrigins.B:
 	## Pybara's settlement (ref 150): round lilac huts with a band and a stubby spire, mushroom-like plants.
 	func yardratvillage() -> void:
 		var n := clampi(int(l.get("huts", 4)), 2, 6)
-		var shell := mat(0xd9c2f0, {"rough": 0.35}); var band := mat(0x8a6ad0); var dark := mat(0x40305a)
-		var stalk := mat(0xf0ead8, {"rough": 0.6})
+		var shell := mat(0xd9c2f0, {"rough": 0.35, "kind": "shell"}); var band := mat(0x8a6ad0, {"kind": "enamel"}); var dark := mat(0x40305a, {"kind": "dark"})
+		var stalk := mat(0xf0ead8, {"rough": 0.6, "kind": "shell"})
 		var caps := [mat(0xf29ac8, {"rough": 0.5}), mat(0x8ad8d0, {"rough": 0.5}), mat(0xf2d27a, {"rough": 0.5})]
 		var rng := RandomNumberGenerator.new(); rng.seed = int(l.get("seed", 150))
 		for i in n:
@@ -303,7 +306,7 @@ class A extends LandmarksOrigins.B:
 	func floatcups() -> void:
 		var n := clampi(int(l.get("count", 5)), 3, 8)
 		var arc := float(l.get("radius", 26.0))
-		var bowl := mat(0x3fae7a, {"rough": 0.35}); var gold := mat(0xe0b040, {"metal": 0.7, "rough": 0.3})
+		var bowl := mat(0x3fae7a, {"rough": 0.35, "kind": "enamel"}); var gold := mat(0xe0b040, {"metal": 0.7, "rough": 0.3, "kind": "gold"})
 		var tops := [mat(0x3aa8e0, {"rough": 0.6}), mat(0xe8f0f4, {"rough": 0.5}), mat(0x3aa8e0, {"rough": 0.6})]
 		for i in n:
 			var a := (float(i) / (n - 1) - 0.5) * 1.6
@@ -328,9 +331,9 @@ class A extends LandmarksOrigins.B:
 	## Vampa (ref 168): a crater of lumpy yellow rock round a murky green pond, boulder mounds, giant spider-crabs
 	## with orange spotted shells. ~44 m across; pair with a data "dig" for a deeper bowl.
 	func vampacrater() -> void:
-		var rock := mat(0xd8bc48, {"rough": 0.95}); var rock2 := mat(0xb89a34, {"rough": 0.95})
-		var pond := mat(0x3e5a2a, {"rough": 0.08, "metal": 0.1}); var shell := mat(0xd0562a, {"rough": 0.6})
-		var spot := mat(0x7a2a14, {"rough": 0.7}); var leg := mat(0x3a2a22, {"rough": 0.6})
+		var rock := mat(0xd8bc48, {"rough": 0.95, "kind": "rock"}); var rock2 := mat(0xb89a34, {"rough": 0.95, "kind": "rock"})
+		var pond := mat(0x3e5a2a, {"rough": 0.08, "metal": 0.1, "kind": "water"}); var shell := mat(0xd0562a, {"rough": 0.6, "kind": "enamel"})
+		var spot := mat(0x7a2a14, {"rough": 0.7, "kind": "enamel"}); var leg := mat(0x3a2a22, {"rough": 0.6, "kind": "enamel"})
 		var rng := RandomNumberGenerator.new(); rng.seed = int(l.get("seed", 168))
 		torus(15.0, 3.2, rock, 0, 0.0, 0).scale = Vector3(1, 0.45, 1)
 		cyl(13.0, 13.0, 0.2, pond, 0, 0.35, 0, 40)

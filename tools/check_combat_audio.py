@@ -9,10 +9,12 @@ root = Path(__file__).resolve().parents[1]
 folder = root/'godot/assets/audio/combat'
 manifest = json.loads((folder/'manifest.json').read_text())
 bank = manifest['families']
+layered = set(manifest.get('layered', []))
 count = 0
 for family, entries in bank.items():
-    assert len(entries)==3, family
-    assert len({e['sha256'] for e in entries})==3, family
+    if family not in layered: assert len(entries)==3, family
+    elif not entries[0]['loop']: assert len(entries)>=(2 if family=='transform_build' else 4), family
+    assert len({e['sha256'] for e in entries})==len(entries), family
     for entry in entries:
         path=folder/entry['file']; raw=path.read_bytes()
         assert hashlib.sha256(raw).hexdigest()==entry['sha256'], path
@@ -23,8 +25,12 @@ for family, entries in bank.items():
         assert math.sqrt(sum(s*s for s in samples)/len(samples))>40
         assert abs(samples[-1]-samples[0])<3 if entry['loop'] else abs(samples[-1])<3
         rms_db=20*math.log10(math.sqrt(sum(s*s for s in samples)/len(samples))/32768)
-        assert abs(rms_db-(-24 if entry['loop'] else -22))<.25, (family,rms_db)
-        ceiling=.42 if entry['loop'] else .7
+        peaked=family in layered and not entry['loop']   # layered one-shots are peak-normalized, not RMS
+        assert peaked or abs(rms_db-(-24 if entry['loop'] else -22))<.25, (family,rms_db)
+        ceiling=.42 if entry['loop'] else .9 if peaked else .7
+        if peaked and family!='transform_build':   # heard within 10 ms
+            env=[max(abs(s) for s in samples[i:i+44]) for i in range(0,len(samples),44)]
+            assert next(i for i,e in enumerate(env) if e>=max(env)*.25)<=10, (family,'late onset')
         assert max(abs(s) for s in samples)/32768<=ceiling+.0001
         count+=1
 catalogue=json.loads((root/'godot/data/skill_presentation.json').read_text())
@@ -41,8 +47,8 @@ if manifest['generator']=='tools/build_combat_audio.py':
 else:
     assert manifest['generator']=='tools/elevenlabs_sfx.py', manifest['generator']
     prompts=json.loads((root/'tools/sfx_prompts.json').read_text())
-    assert set(prompts['combat'])==set(bank), 'every family needs exactly one prompt'
-    for family,entries in bank.items(): assert all(e['loop']==bool(prompts['combat'][family].get('loop')) for e in entries), family
+    assert set(prompts['combat'])|layered==set(bank), 'every family needs a prompt or a layer recipe'
+    for family in prompts['combat']: assert all(e['loop']==bool(prompts['combat'][family].get('loop')) for e in bank[family]), family
     game_folder=root/'godot/assets/audio/game'; game=json.loads((game_folder/'manifest.json').read_text())
     assert set(game['sounds'])==set(prompts['game']), 'every game sound needs exactly one prompt'
     for key,entry in game['sounds'].items():

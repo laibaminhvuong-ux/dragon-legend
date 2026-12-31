@@ -117,10 +117,24 @@ func test_presses_act_like_solo_through_the_room() -> void:
 # ------------------------------------------------------------------------------------------------ 2. buildings
 
 func _fresh_earth() -> RuleZone:
-	RuleGame._zones.erase("planet:earth")   # a zone no view (and no earlier test) has built landmarks for
+	# Seasonal maps have a separate cache key too; neither may retain an earlier test's built landmarks.
+	for key: String in RuleGame._zones.keys():
+		if key == "planet:earth" or key.begins_with("planet:earth:"):
+			RuleGame._zones.erase(key)
 	var zone := RuleGame.get_zone("west_city")
 	ok(not zone.props().has_meta("landmark_collision"), "fresh Earth has no landmark collision before the room")
 	return zone
+
+func test_fresh_earth_fixture_clears_seasonal_and_regular_maps() -> void:
+	var restore: Variant = RuleSeason.force
+	for active: bool in [false, true]:
+		RuleSeason.force = active
+		var previous := RuleGame.get_zone("west_city")
+		previous.ensure_landmark_collision()
+		var fresh := _fresh_earth()
+		ok(fresh != previous, "season active=%s: fixture replaces the cached Earth" % active)
+		ok(not fresh.props().has_meta("landmark_collision"), "season active=%s: fixture has no world-view collision" % active)
+	RuleSeason.force = restore
 
 func _landmark(zone: RuleZone, type: String) -> Dictionary:
 	for l: Dictionary in zone.landmarks:

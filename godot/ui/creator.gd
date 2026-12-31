@@ -40,10 +40,10 @@ func _init(m: Node, index: int) -> void:
 	env.environment.background_mode = Environment.BG_CLEAR_COLOR
 	env.environment.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
 	env.environment.ambient_light_color = Color(0.55, 0.6, 0.7)
-	env.environment.tonemap_mode = Environment.TONE_MAPPER_ACES
+	env.environment.tonemap_mode = Environment.TONE_MAPPER_LINEAR   # the preview shows the picked colours: ACES bleached pale skin to white
 	_vp.add_child(env)
 	var sun := DirectionalLight3D.new(); sun.rotation_degrees = Vector3(-35, 35, 0); sun.light_energy = 1.2; _vp.add_child(sun)
-	var rim := DirectionalLight3D.new(); rim.rotation_degrees = Vector3(-20, 200, 0); rim.light_energy = 0.6; rim.light_color = Color(0.7, 0.8, 1.0); _vp.add_child(rim)
+	var rim := DirectionalLight3D.new(); rim.rotation_degrees = Vector3(-20, 200, 0); rim.light_energy = 0.15; rim.light_color = Color(0.7, 0.8, 1.0); _vp.add_child(rim)
 	var cam := Camera3D.new(); cam.fov = 38; _vp.add_child(cam)
 	cam.look_at_from_position(Vector3(0, 1.3, 4.2), Vector3(0, 0.95, 0))
 	_pivot = Node3D.new(); _vp.add_child(_pivot)

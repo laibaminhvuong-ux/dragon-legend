@@ -191,7 +191,44 @@ func raw_height(x: float, z: float) -> float:
 			h += foothills + ranges
 	return h
 
+# A movement step and its immediately following collision resolution read the
+# same ground repeatedly. Reuse exact double-coordinate results only inside that
+# synchronous block; no event callbacks or geometry changes occur in it. Outside
+# the block every query is fresh, including after surfaces/landmarks are edited.
+# Background town builders always bypass this main-thread-owned dictionary.
+const MOTION_HEIGHT_LIMIT := 64
+var _motion_query_depth := 0
+var _motion_heights: Dictionary = {}
+
+func begin_motion_queries() -> void:
+	if not Thread.is_main_thread():
+		return
+	if _motion_query_depth == 0:
+		_motion_heights.clear()
+	_motion_query_depth += 1
+
+func end_motion_queries() -> void:
+	if not Thread.is_main_thread():
+		return
+	_motion_query_depth -= 1
+	if _motion_query_depth == 0:
+		_motion_heights.clear()
+
 func height_at(x: float, z: float) -> float:
+	if not Thread.is_main_thread() or _motion_query_depth == 0:
+		return _height_uncached(x, z)
+	# Vector2 would round to Float32. Array keys preserve both Float64 inputs.
+	var key := [x, z]
+	var cached: Variant = _motion_heights.get(key)
+	if cached != null:
+		return float(cached)
+	var h := _height_uncached(x, z)
+	if _motion_heights.size() >= MOTION_HEIGHT_LIMIT:
+		_motion_heights.clear()
+	_motion_heights[key] = h
+	return h
+
+func _height_uncached(x: float, z: float) -> float:
 	var h: float = raw_height(x,z)
 	if h <= VOID:
 		return h
@@ -490,10 +527,17 @@ class PropSet extends RefCounted:
 		var spots: Array = zone.landmarks.filter(func(l: Dictionary) -> bool: return l.get("hamlet", false))
 		if spots.is_empty():
 			return
+		var reach: Array[float] = []   # RuleTown puts houses outside a small hamlet's radius: clear to the furthest corner + a tree crown
+		for l: Dictionary in spots:
+			var far: float = float(l.radius) * 0.95
+			for b: Dictionary in RuleTown.layout(l).buildings:
+				far = maxf(far, RuleZone._distance(b.x, b.z) + RuleZone._distance(b.w, b.d) * 0.5 + 5.0)
+			reach.append(far)
 		var keep := func(p: Dictionary) -> bool:
-			for l: Dictionary in spots:
+			for i in spots.size():
+				var l: Dictionary = spots[i]
 				var dx: float = float(p.x) - float(l.x); var dz: float = float(p.z) - float(l.z)
-				if dx * dx + dz * dz < pow(float(l.radius) * 0.95, 2.0):
+				if dx * dx + dz * dz < reach[i] * reach[i]:
 					return false
 			return true
 		trees = trees.filter(keep); rocks = rocks.filter(keep); bushes = bushes.filter(keep); stones = stones.filter(keep)

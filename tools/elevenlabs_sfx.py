@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""ElevenLabs sound-effect bank: generate (cached, budget-guarded) and build (stdlib-only DSP).
+"""ElevenLabs sound-effect bank: generate (cached, budget-guarded) and build (offline DSP).
 
   python3 tools/elevenlabs_sfx.py generate [--only key,...] [--limit 30000]
   python3 tools/elevenlabs_sfx.py build
@@ -13,13 +13,15 @@ the account's character_count could pass --limit.
 `build` turns the cached takes into the shipped banks (no network): trims leading silence and dead
 tails on one-shots, crossfades loops into seamless 2 s loops, renders variants _2/_3 by small
 pitch/speed shifts plus a slight tilt EQ, then normalizes to the manifest's full-clip RMS targets with a
-look-ahead peak limiter. Writes godot/assets/audio/combat/*.wav + manifest.json and
+look-ahead peak limiter. Weak takes are repaired and the layered hit / power families are rendered by
+tools/sfx_layers.py (numpy). Writes godot/assets/audio/combat/*.wav + manifest.json and
 godot/assets/audio/game/*.wav + manifest.json.
 """
 import argparse, array, hashlib, json, math, sys, time, urllib.error, urllib.request, wave
 from collections import deque
 from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
+import sfx_layers
 
 ROOT = Path(__file__).resolve().parents[1]
 PROMPTS = ROOT/'tools/sfx_prompts.json'
@@ -244,10 +246,27 @@ def to_pcm(x, loop, ceiling):
     if sys.byteorder != 'little': a.byteswap()
     return a.tobytes(), ints
 
+def write(out_dir, name, x, loop, ceiling):
+    data, ints = to_pcm(x, loop, ceiling)
+    with wave.open(str(out_dir/name), 'wb') as w:
+        w.setnchannels(1); w.setsampwidth(2); w.setframerate(RATE); w.writeframes(data)
+    peak = max(abs(i) for i in ints)/32768
+    r = math.sqrt(sum((i/32768)**2 for i in ints)/len(ints))
+    return {'file': name, 'loop': loop, 'frames': len(ints), 'rate': RATE, 'peak': round(peak, 7),
+            'rms': round(r, 7), 'sha256': hashlib.sha256((out_dir/name).read_bytes()).hexdigest()}
+
+def render_layered(key):
+    if key in sfx_layers.LOOPS:
+        x = normalize(list(map(float, sfx_layers.loop(key))), -24, .42, circular=True)
+        return key, [write(COMBAT, f'{key}_1.wav', x, True, .42)]
+    return key, [write(COMBAT, f'{key}_{v+1}.wav', list(map(float, sfx_layers.one_shot(key, v))), False, .9)
+                 for v in range(sfx_layers.HITS[key][0])]
+
 def render(job):
     key, out_dir, loop, max_seconds, target_db, ceiling, variants = job
     base = dc_block(read_raw(key))
     base = make_loop(base) if loop else trim_one_shot(base, max_seconds)
+    base = sfx_layers.polish(key, base, loop)
     results = []
     for v, (ratio, tilt_amount) in enumerate(VARIANTS[:variants]):
         x = resample(base, ratio, circular=loop)
@@ -257,14 +276,7 @@ def render(job):
             fade = min(int(.01*RATE), len(x)//4)
             for i in range(fade): x[len(x)-fade+i] *= 1-i/fade
         x = normalize(x, target_db, ceiling, circular=loop)
-        data, ints = to_pcm(x, loop, ceiling)
-        name = f'{key}_{v+1}.wav' if variants > 1 else f'{key}.wav'
-        with wave.open(str(out_dir/name), 'wb') as w:
-            w.setnchannels(1); w.setsampwidth(2); w.setframerate(RATE); w.writeframes(data)
-        peak = max(abs(i) for i in ints)/32768
-        r = math.sqrt(sum((i/32768)**2 for i in ints)/len(ints))
-        results.append({'file': name, 'loop': loop, 'frames': len(ints), 'rate': RATE, 'peak': round(peak, 7),
-                        'rms': round(r, 7), 'sha256': hashlib.sha256((out_dir/name).read_bytes()).hexdigest()})
+        results.append(write(out_dir, f'{key}_{v+1}.wav' if variants > 1 else f'{key}.wav', x, loop, ceiling))
     return key, results
 
 def build():
@@ -272,19 +284,26 @@ def build():
     for group, key, e in entries():
         if not (CACHE/f'{key}.pcm').exists(): missing.append(key); continue
         loop = bool(e.get('loop'))
+        if group == 'combat' and key in sfx_layers.FAMILIES: continue   # the take is an ingredient of a layered family
         if group == 'combat':
             jobs.append((key, COMBAT, loop, e['duration_seconds'], -24 if loop else -22, .42 if loop else .7, 3))
         else:
             jobs.append((key, GAME, loop, e['duration_seconds'], GAME_TARGETS.get(key, -22), .7, 1))
     if missing: sys.exit(f'missing cached takes (run generate first): {missing}')
     GAME.mkdir(parents=True, exist_ok=True)
-    with ProcessPoolExecutor() as pool: done = dict(pool.map(render, jobs))
+    for old in COMBAT.glob('*.wav'):   # variants that no longer exist (git keeps the old bank)
+        key, v = old.stem.rsplit('_', 1)
+        count = sfx_layers.HITS[key][0] if key in sfx_layers.HITS else 1 if key in sfx_layers.LOOPS else 3
+        if int(v) > count: old.unlink(); Path(f'{old}.import').unlink(missing_ok=True)
+    with ProcessPoolExecutor(4) as pool: done = dict([*pool.map(render, jobs), *pool.map(render_layered, sfx_layers.FAMILIES)])
+    order = [*spec['combat'], *(k for k in sfx_layers.FAMILIES if k not in spec['combat'])]
     source = ('ElevenLabs Sound Effects (eleven_text_to_sound_v2) generated for this project on the owner\'s paid plan; '
-              'one take per family from tools/sfx_prompts.json, variants _2/_3 derived by pitch/speed shift and EQ.')
+              'one take per family from tools/sfx_prompts.json, variants _2/_3 derived by pitch/speed shift and EQ. Families '
+              'listed in layered are mixed from those takes and synthesized parts by tools/sfx_layers.py.')
     license_ = 'ElevenLabs Sound Effects output, paid plan: commercial use permitted per ElevenLabs Terms of Service'
-    combat = {'version': 2, 'source': source, 'license': license_, 'generator': 'tools/elevenlabs_sfx.py',
+    combat = {'version': 3, 'source': source, 'license': license_, 'generator': 'tools/elevenlabs_sfx.py',
               'prompts': 'tools/sfx_prompts.json', 'normalization': NORMALIZATION,
-              'families': {k: done[k] for k in spec['combat']}}
+              'layered': sorted(sfx_layers.FAMILIES), 'families': {k: done[k] for k in order}}
     (COMBAT/'manifest.json').write_text(json.dumps(combat, indent=2)+'\n')
     game = {'version': 1, 'source': source, 'license': license_, 'generator': 'tools/elevenlabs_sfx.py',
             'prompts': 'tools/sfx_prompts.json',
@@ -301,9 +320,13 @@ def build():
         're-running `generate` never re-pays for a cached take). Processing: stereo downmix, DC block, leading-silence trim '
         'and tail fade on one-shots, 0.25 s equal-power crossfade into 2 s seamless loops, then full-clip RMS normalization '
         '(one-shots -22 dBFS, loops -24 dBFS) with a look-ahead limiter to the 0.70 / 0.42 peak ceilings.\n\n'
+        'Layered families (`layered` in manifest.json: hits, guard, slams, dash, auras, beam/clash loops, wind) are mixed by '
+        '`tools/sfx_layers.py` from bands of the same takes plus synthesized noise/thumps: 4-6 different variants, one-shots '
+        'peak-normalized to 0.89 so the transient survives, loops circular. The same file repairs weak takes (late onset, '
+        'sub-only impacts, uneven loops).\n\n'
         'The previous synthesized bank (`tools/build_combat_audio.py`) is superseded; do not re-run it over this folder.\n\n'
         'RMS is not perceptual loudness: a listening pass in game is required.\n')
-    print(f'Built {sum(len(done[k]) for k in spec["combat"])} combat WAVs / {len(spec["combat"])} families and {len(spec["game"])} game sounds.')
+    print(f'Built {sum(len(done[k]) for k in order)} combat WAVs / {len(order)} families and {len(spec["game"])} game sounds.')
 
 if __name__ == '__main__':
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)

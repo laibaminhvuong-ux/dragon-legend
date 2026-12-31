@@ -30,7 +30,7 @@ func test_projectile_trail_and_direction_follow_host_without_repositioning_hits(
 		var row := {"id":"shot","move_id":id,"pos":Vector3(4,5,6),"dir":Vector3.RIGHT,"presentation":packet()}
 		node.sync_projectiles([row])
 		var effect: SkillEffect = node.shots.shot
-		eq(effect.position,row.pos); ok(effect.moving_parts.size()>=3)
+		eq(effect.position,row.pos); ok(effect.moving_parts.any(func(p: MeshInstance3D) -> bool: return p.get_meta("role","")=="trail"),"comet tail")
 		ok((effect.quaternion*Vector3.BACK).dot(Vector3.RIGHT)>.999)
 		effect.advance(.1)
 		ok((effect.quaternion*Vector3.BACK).dot(Vector3.RIGHT)>.999,"trail direction survives disc spin")

@@ -55,10 +55,15 @@ static func sculpted(base: ArrayMesh, p: Dictionary) -> ArrayMesh:
 			else:
 				verts[i] = shape(verts[i], norms[i], p)
 		arr[Mesh.ARRAY_VERTEX] = verts
-		out.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr, [], {}, base.surface_get_format(s) & ~Mesh.ARRAY_FLAG_COMPRESS_ATTRIBUTES)
+		out.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr, [], lods(base) if s == 0 else {}, base.surface_get_format(s) & ~Mesh.ARRAY_FLAG_COMPRESS_ATTRIBUTES)
 		out.surface_set_material(s, base.surface_get_material(s))
+	out.set_meta("lods", lods(base))
 	_cache[key] = out
 	return out
+
+## The mesh's LODs {edge length: indices} (meta "lods", baked: a mesh rebuilt from its arrays would lose them).
+static func lods(mesh: Mesh) -> Dictionary:
+	return mesh.get_meta("lods", {})
 
 ## Normals averaged over vertices that share a position: the mannequin has hard panel edges (split vertices),
 ## and pushing split vertices along different normals would tear the surface open.

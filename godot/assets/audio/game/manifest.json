@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "source": "ElevenLabs Sound Effects (eleven_text_to_sound_v2) generated for this project on the owner's paid plan; one take per family from tools/sfx_prompts.json, variants _2/_3 derived by pitch/speed shift and EQ.",
+  "source": "ElevenLabs Sound Effects (eleven_text_to_sound_v2) generated for this project on the owner's paid plan; one take per family from tools/sfx_prompts.json, variants _2/_3 derived by pitch/speed shift and EQ. Families listed in layered are mixed from those takes and synthesized parts by tools/sfx_layers.py.",
   "license": "ElevenLabs Sound Effects output, paid plan: commercial use permitted per ElevenLabs Terms of Service",
   "generator": "tools/elevenlabs_sfx.py",
   "prompts": "tools/sfx_prompts.json",
@@ -43,11 +43,11 @@
     "ui_back": {
       "file": "ui_back.wav",
       "loop": false,
-      "frames": 14994,
+      "frames": 13456,
       "rate": 44100,
-      "peak": 0.6149902,
-      "rms": 0.0501188,
-      "sha256": "e90466b4a15acdd7cc0b86335c1bf21f4dc048b17edd41ca11a8252c82fab7aa"
+      "peak": 0.5897217,
+      "rms": 0.0501186,
+      "sha256": "1b69353897f0f9b2599dcc766fed8a7890b6f329ceb9f5aa155ed2b4f6863827"
     },
     "menu_open": {
       "file": "menu_open.wav",
@@ -115,11 +115,11 @@
     "travel_whoosh": {
       "file": "travel_whoosh.wav",
       "loop": false,
-      "frames": 44982,
+      "frames": 39440,
       "rate": 44100,
-      "peak": 0.4369507,
+      "peak": 0.4148254,
       "rms": 0.0794329,
-      "sha256": "226dd049eb39498ce61ca5515475e678edc44132d24dc22bbe998d38a2bdead8"
+      "sha256": "743a772ce1a33006ba963aea7bc79c2cc171d52b595e7297c2b239a0ab003a5f"
     }
   }
 }

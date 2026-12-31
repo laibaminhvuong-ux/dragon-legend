@@ -106,7 +106,7 @@ class E extends LandmarksOrigins.B:
 	## Curved street lamp with a dish shade (Ginger Town).
 	func hook_lamp(x: float, z: float, ry: float) -> void:
 		var y := gy(x, z)
-		var pole := mat(0x6a6e74, {"metal": 0.5, "rough": 0.4})
+		var pole := mat(0x6a6e74, {"metal": 0.5, "rough": 0.4, "kind": "timber"})
 		var n := pivot(x, y, z, ry)
 		cyl(0.09, 0.12, 5.4, pole, 0, 2.7, 0, 6, n)
 		var arm := cyl(0.07, 0.07, 1.8, pole, 0, 5.55, 0.8, 6, n); arm.rotation.x = PI / 2 - 0.25
@@ -128,9 +128,9 @@ class E extends LandmarksOrigins.B:
 	## white tapered obelisks on turned feet at the corners, on a dirt apron. Ring 50 x 50, top at 1.0 m (as the old
 	## cellarena, so fight spots stay on it); obelisks ~26 m tall at the base corners (±28).
 	func cellring() -> void:
-		var base := mat(0xb4b0bc, {"rough": 0.85}); var rim := mat(0xe6e4ee, {"rough": 0.5})
-		var tile := mat(0xd8cfee, {"rough": 0.55}); var seam := mat(0xbcb0d8, {"rough": 0.6})
-		var white := mat(0xf6f6fb, {"rough": 0.3}); var shade := mat(0xc6cae0, {"rough": 0.35})
+		var base := mat(0xb4b0bc, {"rough": 0.85, "kind": "stone"}); var rim := mat(0xe6e4ee, {"rough": 0.5, "kind": "paving"})
+		var tile := mat(0xd8cfee, {"rough": 0.55, "kind": "paving"}); var seam := mat(0xbcb0d8, {"rough": 0.6, "kind": "paving"})
+		var white := mat(0xf6f6fb, {"rough": 0.3, "kind": "enamel"}); var shade := mat(0xc6cae0, {"rough": 0.35, "kind": "enamel"})
 		if flag("apron"):
 			box(70, 0.06, 70, mat(0xa88a62, {"rough": 1.0}), 0, 0.03, 0)
 		box(60, 0.4, 60, base, 0, 0.2, 0)
@@ -160,10 +160,10 @@ class E extends LandmarksOrigins.B:
 	## side dome; front lawn, paved paths, white picket fence with globe lamps, a sign arch and palms. Dome r 16 (as
 	## the old capsulecorp; request collide 17); fence at local z 24, 60 m wide. Front (+z) = doors.
 	func capsulehq() -> void:
-		var cream := mat(0xe9d7a2, {"rough": 0.55}); var trim := mat(0xd2bd84, {"rough": 0.6})
-		var glass := mat(0x6fb6e6, {"rough": 0.1, "metal": 0.25, "emissive": 0x163a56, "glow": 0.4})
-		var blue := mat(0x3f8fd0, {"rough": 0.45}); var dark := mat(0x22324a, {"rough": 0.5})
-		var white := mat(0xf6f6f2, {"rough": 0.6})
+		var cream := mat(0xe9d7a2, {"rough": 0.55, "kind": "plaster"}); var trim := mat(0xd2bd84, {"rough": 0.6, "kind": "enamel"})
+		var glass := mat(0x6fb6e6, {"rough": 0.1, "metal": 0.25, "emissive": 0x163a56, "glow": 0.4, "kind": "glass"})
+		var blue := mat(0x3f8fd0, {"rough": 0.45, "kind": "enamel"}); var dark := mat(0x22324a, {"rough": 0.5, "kind": "dark"})
+		var white := mat(0xf6f6f2, {"rough": 0.6, "kind": "enamel"})
 		# main dome: r 16 squashed to 11.5 m
 		var s := 0.72
 		dome(16, cream, 0, 0, 0, 40).scale = Vector3(1, s, 1)
@@ -174,9 +174,9 @@ class E extends LandmarksOrigins.B:
 		torus(16.0 * cos(1.2) + 0.05, 0.12, trim, 0, s * 16.0 * sin(1.2), 0)   # the seam near the top
 		var name_tag := Label3D.new()
 		name_tag.text = "KAPSULE CORP."
-		name_tag.font_size = 160; name_tag.pixel_size = 0.016; name_tag.outline_size = 0
+		name_tag.font_size = 160; name_tag.pixel_size = 0.014; name_tag.outline_size = 0
 		name_tag.modulate = Color("#6a5a3a")
-		name_tag.position = Vector3(0, 6.6, 12.95); name_tag.rotation.x = -0.6
+		name_tag.position = Vector3(0, 6.85, 13.6); name_tag.rotation.x = -0.6
 		g.add_child(name_tag)
 		# doors: blue awning door (left) and the tall arched door (right), each in a little vestibule
 		box(5.2, 4.6, 3.0, cream, -5.5, 2.3, 14.4)
@@ -202,10 +202,11 @@ class E extends LandmarksOrigins.B:
 		# small side dome on the left
 		dome(9, cream, -20, 0, 2, 28).scale = Vector3(1, 0.8, 1)
 		dome_band(9, 0.8, 0, 0.35, 7, 0.55, 1.1, glass, 0.0, -20, 2, 0.4)
+		model("capsulehq")
 		if not flag("trees"):
 			return
 		# lawn, pink paved paths, fence with a sign arch, globe lamps, palms
-		var lawn := mat(0x5fb04a, {"rough": 0.95}); var path := mat(0xd99a8a, {"rough": 0.9})
+		var lawn := mat(0x5fb04a, {"rough": 0.95, "kind": "lawn"}); var path := mat(0xd99a8a, {"rough": 0.9, "kind": "paving"})
 		box(60, 0.08, 9.0, lawn, 0, 0.04, 19.5)
 		for x in [-5.5, 5.5]:
 			box(3.4, 0.1, 8.0, path, x, 0.06, 20.0)
@@ -232,9 +233,9 @@ class E extends LandmarksOrigins.B:
 	## roof cap, an entry with a little awning on the front (+z). Dome r 6 (as the old `dome`; collide 7).
 	func capsulehouse() -> void:
 		var accents := [0x7a5ac8, 0xc84a5a, 0x3a9aa0, 0x4a7ad0, 0xd8a040]
-		var acc := mat(int(accents[rng.randi_range(0, accents.size() - 1)]), {"rough": 0.4})
-		var wall := mat(0xf2ead2 if rng.randf() < 0.5 else 0xf4f4f0, {"rough": 0.5})
-		var glass := mat(0x6fb6e6, {"rough": 0.1, "metal": 0.25, "emissive": 0x163a56, "glow": 0.4})
+		var acc: StandardMaterial3D = mat(int(accents[rng.randi_range(0, accents.size() - 1)]), {"rough": 0.4, "kind": "enamel"})
+		var wall := mat(0xf2ead2 if rng.randf() < 0.5 else 0xf4f4f0, {"rough": 0.5, "kind": "plaster"})
+		var glass := mat(0x6fb6e6, {"rough": 0.1, "metal": 0.25, "emissive": 0x163a56, "glow": 0.4, "kind": "glass"})
 		cyl(6.0, 6.0, 1.6, wall, 0, 0.8, 0, 28).set_meta("wall", true)   # the house's drum is a wall, not a 1.3-1.8 m ledge to climb
 		dome(6.0, wall, 0, 1.6, 0, 28).scale = Vector3(1, 0.8, 1)
 		torus(6.02, 0.22, acc, 0, 1.6, 0)
@@ -245,6 +246,7 @@ class E extends LandmarksOrigins.B:
 		box(1.4, 2.2, 0.12, mat(0x3a4a6a), 0, 1.1, 6.82)
 		var awn := cyl(1.0, 1.0, 1.3, acc, 0, 2.55, 7.2, 14); awn.rotation.x = PI / 2; awn.scale = Vector3(1, 1, 0.45)
 		awn.set_meta("no_collision", true)   # overhead: its box was an invisible wall 1 m in front of the door (task 4)
+		model("capsulehouse", Transform3D.IDENTITY, acc.albedo_color)
 		if flag("trees"):
 			globe_lamp(2.6, 8.4, 3.0)
 
@@ -253,11 +255,11 @@ class E extends LandmarksOrigins.B:
 	## half-barrel roofs with gold-rimmed oval windows, two giant hourglasses of green sand and blue orb lamp-posts.
 	## 54 m wide; the front steps reach local z 9.5 (request rot pi so they face Mr. Pupo / the spawn).
 	func htcpalace() -> void:
-		var tile := mat(0xeceef0, {"rough": 0.35}); var seam := mat(0xc8ccd2, {"rough": 0.5})
-		var white := mat(0xf7f7f4, {"rough": 0.45}); var grey := mat(0xb8c4cc, {"rough": 0.4})
-		var gold := mat(0xe2b830, {"metal": 0.55, "rough": 0.3}); var olive := mat(0xb8b048, {"metal": 0.5, "rough": 0.35})
-		var orange := mat(0xe2702c, {"rough": 0.55}); var cyan := mat(0x6ad8e8, {"rough": 0.3})
-		var glassm := mat(0xcfefff, {"opacity": 0.32, "rough": 0.05}); var sand := mat(0x58c04a, {"rough": 0.9})
+		var tile := mat(0xeceef0, {"rough": 0.35, "kind": "paving"}); var seam := mat(0xc8ccd2, {"rough": 0.5, "kind": "paving"})
+		var white := mat(0xf7f7f4, {"rough": 0.45, "kind": "plaster"}); var grey := mat(0xb8c4cc, {"rough": 0.4, "kind": "enamel"})
+		var gold := mat(0xe2b830, {"metal": 0.55, "rough": 0.3, "kind": "gold"}); var olive := mat(0xb8b048, {"metal": 0.5, "rough": 0.35, "kind": "gold"})
+		var orange := mat(0xe2702c, {"rough": 0.55, "kind": "tile"}); var cyan := mat(0x6ad8e8, {"rough": 0.3, "kind": "enamel"})
+		var glassm := mat(0xcfefff, {"opacity": 0.32, "rough": 0.05}); var sand := mat(0x58c04a, {"rough": 0.9, "kind": "enamel"})
 		no_shadow.append(glassm)
 		# platform + seams, front apron with three curved steps
 		box(54, 0.4, 11, tile, 0, 0.2, 0)
@@ -296,6 +298,7 @@ class E extends LandmarksOrigins.B:
 		var clock := cyl(1.15, 1.15, 0.2, mat(0xfbfbf6, {"rough": 0.4}), 0, 9.1, 4.25, 24); clock.rotation.x = PI / 2 - 0.35
 		var ring := torus(1.15, 0.12, gold, 0, 9.1, 4.27); ring.rotation.x = PI / 2 - 0.35
 		var hand := box(0.14, 0.85, 0.06, mat(0x3a2a20), 0, 9.42, 4.42); hand.rotation.x = -0.35
+		model("htcpalace")
 		# hourglasses
 		for sx in [-1.0, 1.0]:
 			var hx: float = sx * 19.5
@@ -318,8 +321,8 @@ class E extends LandmarksOrigins.B:
 	## Babido's spaceship (babidi_ship), almost all buried: a low round tan hull mound with dark vents, and on top the
 	## rounded entry hatch with its doorway facing +z, in cracked ground with broken rocks. Mound r 24, ~3 m high.
 	func babidihatch() -> void:
-		var hull := mat(0xc6a87a, {"rough": 0.75}); var band := mat(0x8a7454, {"rough": 0.7})
-		var dark := mat(0x2a1e16); var metal := mat(0x9a8a6a, {"metal": 0.5, "rough": 0.45})
+		var hull := mat(0xc6a87a, {"rough": 0.75, "kind": "stone"}); var band := mat(0x8a7454, {"rough": 0.7, "kind": "stone"})
+		var dark := mat(0x2a1e16, {"kind": "dark"}); var metal := mat(0x9a8a6a, {"metal": 0.5, "rough": 0.45, "kind": "panel"})
 		var mound := sphere(24, hull, 0, -0.4, 0, 48); mound.scale = Vector3(1, 0.14, 1)
 		# building audit: the mound was one solid 24 m circle, an invisible wall at its ground-level rim. Walk up it
 		# instead: hidden 0.3 m terraces just under its surface carry you to the hatch.
@@ -357,10 +360,10 @@ class E extends LandmarksOrigins.B:
 	## red band on the front (+z), side annex with windows, roof skylight, concrete apron with hazard stripes.
 	## 32 x 22 m (as the old hangar; collide 16).
 	func rrhangar() -> void:
-		var wall := mat(0xc8c6be, {"rough": 0.75}); var roof_m := mat(0xb4b4ae, {"rough": 0.55, "metal": 0.25})
-		var rib := mat(0x8a8e94, {"metal": 0.5, "rough": 0.4}); var red := mat(0xc22a2a, {"rough": 0.55})
-		var door := mat(0x6a6e74, {"metal": 0.55, "rough": 0.45}); var dark := mat(0x23262c)
-		var conc := mat(0xa6a49e, {"rough": 0.9}); var yellow := mat(0xe8c020, {"rough": 0.6})
+		var wall := mat(0xc8c6be, {"rough": 0.75, "kind": "concrete"}); var roof_m := mat(0xb4b4ae, {"rough": 0.55, "metal": 0.25, "kind": "tile"})
+		var rib := mat(0x8a8e94, {"metal": 0.5, "rough": 0.4, "kind": "panel"}); var red := mat(0xc22a2a, {"rough": 0.55, "kind": "enamel"})
+		var door := mat(0x6a6e74, {"metal": 0.55, "rough": 0.45, "kind": "panel"}); var dark := mat(0x23262c, {"kind": "dark"})
+		var conc := mat(0xa6a49e, {"rough": 0.9, "kind": "concrete"}); var yellow := mat(0xe8c020, {"rough": 0.6, "kind": "enamel"})
 		box(32, 4.0, 22, wall, 0, 2.0, 0)
 		var shell := cyl(16, 16, 22, roof_m, 0, 4.0, 0, 32); shell.rotation.x = PI / 2; shell.scale = Vector3(1, 1, 0.55)
 		for k in 6:
@@ -383,6 +386,7 @@ class E extends LandmarksOrigins.B:
 		for k in 4:
 			box(0.15, 1.2, 1.8, dark, 22.05, 3.2, -6.5 + k * 3.0)
 		box(1.4, 2.4, 0.15, dark, 19, 1.2, 4.05)
+		model("rrhangar")
 		if flag("trees"):
 			box(34, 0.12, 14, conc, 0, 0.06, 18)
 			for k in 9:   # hazard stripes along the door line
@@ -396,8 +400,8 @@ class E extends LandmarksOrigins.B:
 	## a slimmer twin shaft, vertical pipes, dark inset windows, a red band, roof machinery and a dish. Base 26 x 18,
 	## ~54 m tall (request collide 11).
 	func rrtower() -> void:
-		var pale := mat(0xdcd8ce, {"rough": 0.7}); var shade := mat(0xb8b4aa, {"rough": 0.75})
-		var dark := mat(0x2a2c32); var pipe := mat(0x9aa0a8, {"metal": 0.55, "rough": 0.4}); var red := mat(0xc22a2a, {"rough": 0.55})
+		var pale := mat(0xdcd8ce, {"rough": 0.7, "kind": "concrete"}); var shade := mat(0xb8b4aa, {"rough": 0.75, "kind": "concrete"})
+		var dark := mat(0x2a2c32, {"kind": "dark"}); var pipe := mat(0x9aa0a8, {"metal": 0.55, "rough": 0.4, "kind": "panel"}); var red := mat(0xc22a2a, {"rough": 0.55, "kind": "enamel"})
 		# podium
 		box(26, 9, 18, shade, 0, 4.5, 0)
 		for k in 6:
@@ -432,11 +436,12 @@ class E extends LandmarksOrigins.B:
 		box(4, 2.5, 4, pipe, -6, 9 + mh + 6.5, 0)
 		cyl(0.15, 0.15, 7, pipe, 0, 9 + mh + 8.5, 0, 6)
 		var dish := dome(2.6, pipe, -6, 9 + mh + 9.6, 0, 16); dish.rotation = Vector3(-2.3, 0.6, 0)
+		model("rrtower")
 
 	## Arched viaduct (red_ribbon base): stone piers with round arches under a deck, railing posts; the piers reach
 	## down to the terrain. Runs along local x, `len` metres (default 60), deck top at 13 m.
 	func archbridge() -> void:
-		var stone := mat(0xc8c2b4, {"rough": 0.85}); var deck_m := mat(0xb0aa9c, {"rough": 0.8})
+		var stone := mat(0xc8c2b4, {"rough": 0.85, "kind": "stone"}); var deck_m := mat(0xb0aa9c, {"rough": 0.8, "kind": "paving"})
 		var length := float(l.get("len", 60.0))
 		var span := 10.0
 		var n := maxi(2, int(length / span))
@@ -467,8 +472,8 @@ class E extends LandmarksOrigins.B:
 	## sheared off in jagged broken floors, slabs hanging, rebar sticking out, a slight lean and rubble at its feet.
 	## Footprint 13 x 10 m, 24-36 m tall (seeded per placement; request collide 7).
 	func brokentower() -> void:
-		var conc := mat(0x8e9088, {"rough": 0.9}); var slab := mat(0xa4a69c, {"rough": 0.85})
-		var dark := mat(0x2a2e30, {"rough": 1.0}); var rebar := mat(0x4a3a30, {"metal": 0.4, "rough": 0.7})
+		var conc := mat(0x8e9088, {"rough": 0.9, "kind": "concrete"}); var slab := mat(0xa4a69c, {"rough": 0.85, "kind": "concrete"})
+		var dark := mat(0x2a2e30, {"rough": 1.0, "kind": "dark"}); var rebar := mat(0x4a3a30, {"metal": 0.4, "rough": 0.7, "kind": "panel"})
 		var t := pivot(0, 0, 0)
 		t.rotation = Vector3(rng.randf_range(-0.05, 0.05), rng.randf() * TAU, rng.randf_range(-0.06, 0.06))
 		var floors := rng.randi_range(7, 10)
@@ -503,8 +508,8 @@ class E extends LandmarksOrigins.B:
 	## Ice seracs (broly_glacier): a cluster of jagged white-blue ice blades and a faceted ice wall, seeded per
 	## placement. About 30 x 20 m, up to 22 m tall (request collide 9).
 	func seracs() -> void:
-		var ice := mat(0xe8f4fc, {"rough": 0.3}); var blue := mat(0x9cc8e8, {"rough": 0.2, "metal": 0.1})
-		var deep := mat(0x6aa8d8, {"rough": 0.15, "emissive": 0x0a2a4a, "glow": 0.3})
+		var ice := mat(0xe8f4fc, {"rough": 0.3, "kind": "crystal"}); var blue := mat(0x9cc8e8, {"rough": 0.2, "metal": 0.1, "kind": "crystal"})
+		var deep := mat(0x6aa8d8, {"rough": 0.15, "emissive": 0x0a2a4a, "glow": 0.3, "kind": "crystal"})
 		for i in 6:   # the wall: tall faceted slabs side by side
 			var x := -12.0 + i * 4.8 + rng.randf_range(-0.8, 0.8)
 			var h := rng.randf_range(10.0, 18.0)
@@ -527,8 +532,8 @@ class E extends LandmarksOrigins.B:
 	## Ginger Town domed tower (gero_lab): a pale round tower with rows of arched windows and a dark dome with
 	## dormers and a spire, a picket fence and a curved street lamp. r 5, ~22 m (request collide 5.5).
 	func gingertower() -> void:
-		var wall := mat(0xece6d6, {"rough": 0.7}); var dark := mat(0x2e3036, {"rough": 0.6}); var trim := mat(0xc8c0ac, {"rough": 0.7})
-		var win := mat(0x30343c, {"rough": 0.4})
+		var wall := mat(0xece6d6, {"rough": 0.7, "kind": "plaster"}); var dark := mat(0x2e3036, {"rough": 0.6, "kind": "tile"}); var trim := mat(0xc8c0ac, {"rough": 0.7, "kind": "enamel"})
+		var win := mat(0x30343c, {"rough": 0.4, "kind": "glass"})
 		cyl(5.0, 5.2, 16, wall, 0, 8, 0, 28)
 		# the wall tapers 5.2 -> 5.0 m: trim and windows sit on its surface at their height (audit: at a fixed 5.05 m
 		# they were buried in the wall, only slivers and a zig-zag trim line showed between the facets)
@@ -549,6 +554,7 @@ class E extends LandmarksOrigins.B:
 			on_ring(0, 0, 4.62, a, 18.2, 0.7, 1.0, 0.1, win)
 		cyl(0.12, 0.2, 3.2, trim, 0, 23.0, 0, 6)
 		box(1.6, 2.4, 0.2, mat(0x5a4a3a), 0, 1.2, 5.22)
+		model("gingertower")
 		if flag("trees"):
 			picket_fence(-9, 9, 9.0, mat(0xf2f0e8, {"rough": 0.7}))
 			hook_lamp(7.0, 7.0, 0.5)
@@ -557,7 +563,7 @@ class E extends LandmarksOrigins.B:
 	## Ginger Town dome house (gero_lab): a low wide dome house with a band of arched windows, an arched porch,
 	## a picket fence across the front and a curved street lamp. r 9 (request collide 8).
 	func gingerhouse() -> void:
-		var wall := mat(0xece6d6, {"rough": 0.7}); var trim := mat(0xc8c0ac, {"rough": 0.7}); var win := mat(0x30343c, {"rough": 0.4})
+		var wall := mat(0xece6d6, {"rough": 0.7, "kind": "plaster"}); var trim := mat(0xc8c0ac, {"rough": 0.7, "kind": "enamel"}); var win := mat(0x30343c, {"rough": 0.4, "kind": "glass"})
 		cyl(9.0, 9.2, 2.6, wall, 0, 1.3, 0, 32)
 		dome(9.0, wall, 0, 2.6, 0, 32).scale = Vector3(1, 0.5, 1)
 		torus(9.05, 0.15, trim, 0, 2.6, 0)
@@ -573,6 +579,7 @@ class E extends LandmarksOrigins.B:
 		box(1.6, 2.4, 0.15, mat(0x5a4a3a), 0, 1.2, 10.25)
 		var arc2 := cyl(0.8, 0.8, 0.15, mat(0x5a4a3a), 0, 2.4, 10.25, 12); arc2.rotation.x = PI / 2
 		cyl(0.6, 0.6, 0.6, trim, 0, 2.6 + 4.5, 0, 12)
+		model("gingerhouse")
 		if flag("trees"):
 			picket_fence(-11, -2, 13.0, mat(0xf2f0e8, {"rough": 0.7}))
 			picket_fence(2, 11, 13.0, mat(0xf2f0e8, {"rough": 0.7}))
@@ -581,8 +588,8 @@ class E extends LandmarksOrigins.B:
 	## The champion's statue (amber_city / a Satan City plaza): a stepped stone plinth with a gold plaque, and a
 	## big gold figure in a gi and cape with a fist raised in victory and a bushy head of hair. ~17 m tall.
 	func herostatue() -> void:
-		var stone := mat(0xc8c2b4, {"rough": 0.8}); var gold := mat(0xd8aa40, {"metal": 0.75, "rough": 0.3})
-		var dgold := mat(0xa8802a, {"metal": 0.7, "rough": 0.35})
+		var stone := mat(0xc8c2b4, {"rough": 0.8, "kind": "stone"}); var gold := mat(0xd8aa40, {"metal": 0.75, "rough": 0.3, "kind": "gold"})
+		var dgold := mat(0xa8802a, {"metal": 0.7, "rough": 0.35, "kind": "gold"})
 		box(9, 1.0, 9, stone, 0, 0.5, 0)
 		box(7, 1.0, 7, stone, 0, 1.5, 0)
 		box(5, 4.0, 5, stone, 0, 4.0, 0)
@@ -606,6 +613,7 @@ class E extends LandmarksOrigins.B:
 		sphere(0.36, gold, 1.1, 3.6, 0.2, 10, f)
 		# cape down the back
 		var cape := box(2.2, 4.4, 0.18, dgold, 0, 3.4, -0.75, 0.0, f); cape.rotation.x = 0.15
+		model("herostatue")
 		if flag("trees"):
 			for k in 4:
 				var a := float(k) / 4.0 * TAU + PI / 4

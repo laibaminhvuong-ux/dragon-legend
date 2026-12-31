@@ -36,6 +36,9 @@ static func build_body(zone: RefCounted, w: Dictionary) -> Node3D:
 	var shallow: Variant = w.get("shallow", biome.get("waterShallow"))
 	if shallow != null:
 		m.set_shader_parameter("shallow_color", Color.hex((int(shallow) << 8) | 0xff))
+	var sky: Dictionary = biome.get("sky", {})
+	var hz: Variant = sky.get("horizon")
+	m.set_shader_parameter("sky_color", Color.hex((int(hz) << 8) | 0xff) if hz != null else WorldAtmosphere.PHYS_HORIZON)
 	var clarity: Variant = w.get("clarity", biome.get("waterClarity"))
 	if clarity != null:
 		m.set_shader_parameter("clarity", float(clarity))

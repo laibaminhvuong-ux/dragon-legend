@@ -23,6 +23,8 @@ const SCHEMA := {
 	"animeShading": {"default": true, "type": "bool"},
 	# story and boss cutscenes (PlayUi.play_scene); off = none play, they still count as seen
 	"storyScenes": {"default": true, "type": "bool"},
+	# photosensitivity: no impact frames or full-screen flashes, half the camera shake (FxScreen.reduced)
+	"reduceFlashes": {"default": false, "type": "bool"},
 	# game-wide UI look (UiStyle.STYLES): 1 Arena Edge, 2 Sky Scroll, 3 Neon Ki; anything else falls back to 1
 	"uiStyle": {"default": 1, "options": [1, 2, 3]},
 	# overrides on top of Controls' defaults: { action: [ "key:<physical keycode>" | "mouse:<button>" ] }

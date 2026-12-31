@@ -49,7 +49,8 @@ static func build(zone: RefCounted) -> Node3D:
 	return root
 
 ## One landmark's node, placed and built (no collision yet: LandmarkCollision.apply / colliders).
-static func build_one(zone: RefCounted, l: Dictionary) -> Node3D:
+## dress false: only the pieces, for a caller that wants the collision and never shows it.
+static func build_one(zone: RefCounted, l: Dictionary, dress := true) -> Node3D:
 	var g := Node3D.new()
 	g.name = str(l.type)
 	g.set_meta("landmark", l)
@@ -59,11 +60,15 @@ static func build_one(zone: RefCounted, l: Dictionary) -> Node3D:
 	g.scale = Vector3.ONE * float(l.get("scale", 1.0))
 	g.set_meta("collect_pieces", true)   # MeshMerge records the pieces for LandmarkCollision
 	var gr: Variant = _group_for(str(l.type))
+	if gr != LandmarksXmas and str(l.type) != "town" and dress and LandmarkKit.on():
+		g.set_meta("kit", true)          # the builders leave their pieces loose for LandmarkKit.finish
 	if gr != null:
 		gr.build(str(l.type), g, zone, l)
 	else:
 		var b := Builder.new(g, zone, l)
 		b.call("_" + l.type)
+	if g.has_meta("kit"):
+		LandmarkKit.finish(g)
 	return g
 
 class Builder extends RefCounted:
@@ -76,12 +81,16 @@ class Builder extends RefCounted:
 		g = group; zone = z; l = landmark
 		rng.seed = int(floor(float(l.x) * 13 + float(l.z) * 7))
 
+	func model(id: String) -> void: LandmarkKit.replace(g, id)
+
 	# --- materials and shapes (Three.js conventions: centred meshes, torus(r, tube) lying flat) ---
 	func mat(color: int, o := {}) -> StandardMaterial3D:
 		var m := StandardMaterial3D.new()
 		m.albedo_color = Color.hex((color << 8) | 0xff)
 		m.roughness = o.get("rough", 0.6)
 		m.metallic = o.get("metal", 0.0)
+		if o.has("kind"):   # what it is made of (LandmarkKit)
+			m.set_meta("kind", o.kind)
 		if o.has("emissive"):
 			m.emission_enabled = true
 			m.emission = Color.hex((int(o.emissive) << 8) | 0xff)
@@ -137,12 +146,12 @@ class Builder extends RefCounted:
 		return put(tm, m, x, y, z, p)
 
 	## A row of round windows facing outwards around a dome or cylinder.
-	func portholes(radius: float, y: float, count: int, size: float, m: Material, centre := Vector3.ZERO, p: Node3D = null) -> void:
+	func portholes(radius: float, y: float, count: int, size: float, m: Material, centre := Vector3.ZERO, p: Node3D = null, slope := 0.0) -> void:
 		for i in count:
 			var a := float(i) / count * TAU
 			var d := Vector3(cos(a), 0, sin(a))
 			var w := cyl(size, size, 0.2, m, centre.x + d.x * radius, y, centre.z + d.z * radius, p, 16)
-			w.basis = Basis(Quaternion(Vector3.UP, d))
+			w.basis = Basis(Quaternion(Vector3.UP, d * cos(slope) + Vector3.UP * sin(slope)))   # slope: how far the dome leans back there
 
 	func tilt(mi: MeshInstance3D, rx: float, rz: float) -> void:
 		mi.basis = Basis.from_euler(Vector3(rx, 0, rz))
@@ -152,6 +161,8 @@ class Builder extends RefCounted:
 		sphere(1.1, mat(0xdedde0, {"metal": 0.8, "rough": 0.3}), 0, 0.5, 0, p)
 		var win := sphere(0.75, mat(0x7a1020, {"metal": 0.3, "rough": 0.1, "emissive": 0x300008}), 0.55, 0.75, 0.2, p, 20, true)
 		win.rotation.z = -1.2
+		if p == null:
+			model("pod")
 	func _crater() -> void: _pod()
 	func _crashpod() -> void:
 		_pod()
@@ -163,6 +174,7 @@ class Builder extends RefCounted:
 		box(1.2, 2, 0.1, mat(0x5a3a22), 0, 1, 2.55)
 		box(3, 2, 2.4, mat(0x9a3a2a), 6, 1, -1)
 		box(2.6, 1.2, 1.6, mat(0x3a4a7a, {"metal": 0.4}), -6, 0.8, 3)
+		model("farmhouse")
 
 	# --- interiors (RuleInterior): one closed room, furniture, lights, a glowing exit door on the +z wall ---
 	func _interior() -> void:
@@ -172,7 +184,7 @@ class Builder extends RefCounted:
 		var pal: Array = {
 			"home": [0xe9dcc3, 0x8a6a48, 0xf4efe6], "tower": [0xdfe6ee, 0x6d7a8a, 0xf6f8fb], "lab": [0xe4ecf0, 0x8fa0ad, 0xf0f6fa],
 			"temple": [0xd9c9a3, 0x9a8460, 0xcdb88a], "hangar": [0xb8bec6, 0x5d646d, 0x9aa1aa]}.get(style, [0xe9dcc3, 0x8a6a48, 0xf4efe6])
-		var wall := mat(int(pal[0]), {"rough": 0.85}); var floor_m := mat(int(pal[1]), {"rough": 0.7}); var ceil_m := mat(int(pal[2]), {"rough": 0.9})
+		var wall := mat(int(pal[0]), {"rough": 0.85, "kind": "plaster"}); var floor_m := mat(int(pal[1]), {"rough": 0.7, "kind": "plank"}); var ceil_m := mat(int(pal[2]), {"rough": 0.9, "kind": "plaster"})
 		box(w + 1.0, 0.3, dd + 1.0, floor_m, 0, -0.12, 0)   # top just above the ground plane (no flicker)
 		box(w + 1.0, 0.3, dd + 1.0, ceil_m, 0, h + 0.15, 0)
 		box(w + 1.0, h, 0.4, wall, 0, h * 0.5, -dd * 0.5 - 0.2)
@@ -187,7 +199,7 @@ class Builder extends RefCounted:
 		box(2.0, 3.0, 0.15, mat(0x6a4426), 0, 1.5, dd * 0.5 - 0.05)
 		box(2.4, 0.2, 0.2, mat(0xffe9a8, {"emissive": 0xffd070, "glow": 1.6}), 0, 3.15, dd * 0.5 - 0.1)
 		# lights: a warm grid of lamps under the ceiling
-		var lamp := mat(0xfff4d8, {"emissive": 0xffe6b0, "glow": 2.2})
+		var lamp := mat(0xfff4d8, {"emissive": 0xffe6b0, "glow": 2.2, "kind": "light"})
 		var nx := maxi(1, int(w / 9.0)); var nz := maxi(1, int(dd / 9.0))
 		for i in nx:
 			for k in nz:
@@ -201,7 +213,7 @@ class Builder extends RefCounted:
 				light.position = Vector3(lx, h - 0.6, lz)
 				g.add_child(light)
 		# windows (bright panes) on the side walls
-		var glass := mat(0xbfe2ff, {"emissive": 0x9ccfff, "glow": 0.9, "rough": 0.1})
+		var glass := mat(0xbfe2ff, {"emissive": 0x9ccfff, "glow": 0.9, "rough": 0.1, "kind": "glass"})
 		for side in [-1.0, 1.0]:
 			for k in maxi(1, int(dd / 6.0)):
 				box(0.1, 1.6, 2.0, glass, side * (w * 0.5 - 0.02), h * 0.55, (float(k) + 0.5) / maxi(1, int(dd / 6.0)) * dd - dd * 0.5)
@@ -210,7 +222,7 @@ class Builder extends RefCounted:
 
 	func _furnish(f: Dictionary) -> void:
 		var x: float = f.x; var z: float = f.z; var fw: float = f.w; var fd: float = f.d; var fh: float = f.h
-		var wood := mat(0x7a5232, {"rough": 0.8}); var metal := mat(0xaab4c0, {"metal": 0.6, "rough": 0.35})
+		var wood := mat(0x7a5232, {"rough": 0.8, "kind": "plank"}); var metal := mat(0xaab4c0, {"metal": 0.6, "rough": 0.35, "kind": "panel"})
 		match str(f.kind):
 			"table", "desk", "bench":
 				box(fw, 0.12, fd, wood if f.kind != "bench" else metal, x, fh, z)
@@ -261,7 +273,7 @@ class Builder extends RefCounted:
 	# --- childhood arcs (2026-11-05) ---
 	## Grandpa Gohin's little round hut on Mt. Paozu, with a woodpile and a stone path.
 	func _paozuhut() -> void:
-		var wall := mat(0xd8c49a, {"rough": 0.85}); var roof := mat(0x6a8a3a, {"rough": 0.9}); var wood := mat(0x7a5232, {"rough": 0.9})
+		var wall := mat(0xd8c49a, {"rough": 0.85, "kind": "plaster"}); var roof := mat(0x6a8a3a, {"rough": 0.9, "kind": "tile"}); var wood := mat(0x7a5232, {"rough": 0.9, "kind": "plank"})
 		cyl(3.2, 3.4, 3.0, wall, 0, 1.5, 0)
 		cone(4.2, 2.6, roof, 0, 4.3, 0, null, 18)
 		box(1.4, 2.2, 0.2, wood, 0, 1.1, 3.3)
@@ -272,13 +284,13 @@ class Builder extends RefCounted:
 
 	## The Ox-Lord's castle on Fire Mountain: a big pagoda castle wreathed in flames.
 	func _firecastle() -> void:
-		var stone := mat(0x8a7a6a, {"rough": 0.9}); var red := mat(0xb03a2a, {"rough": 0.6}); var roof := mat(0x3a3a4a, {"rough": 0.5})
+		var stone := mat(0x8a7a6a, {"rough": 0.9, "kind": "stone"}); var red := mat(0xb03a2a, {"rough": 0.6, "kind": "plaster"}); var roof := mat(0x3a3a4a, {"rough": 0.5, "kind": "tile"})
 		box(30, 6, 26, stone, 0, 3, 0)
 		box(20, 8, 16, red, 0, 10, 0)
 		box(26, 1.2, 22, roof, 0, 14.4, 0)
 		box(12, 6, 10, red, 0, 18, 0)
 		cone(10, 6, roof, 0, 24, 0, null, 4).rotation.y = PI / 4
-		var flame := mat(0xff7a1a, {"emissive": 0xff5a0a, "glow": 3.0, "rough": 0.4})
+		var flame := mat(0xff7a1a, {"emissive": 0xff5a0a, "glow": 3.0, "rough": 0.4, "kind": "light"})
 		for i in 14:
 			var a := float(i) / 14.0 * TAU
 			cone(1.6 + float(i % 3) * 0.6, 5.0 + float(i % 4) * 2.0, flame, sin(a) * 15.5, 6.0 + float(i % 4), cos(a) * 13.5, null, 8)
@@ -287,7 +299,7 @@ class Builder extends RefCounted:
 
 	## Emperor Pilav's castle in the desert: onion domes and a walled keep.
 	func _pilavcastle() -> void:
-		var wall := mat(0xd8c08a, {"rough": 0.8}); var dome_m := mat(0x3a8a6a, {"rough": 0.4, "metal": 0.2}); var gold := mat(0xd8a733, {"metal": 0.7, "rough": 0.3})
+		var wall := mat(0xd8c08a, {"rough": 0.8, "kind": "plaster"}); var dome_m := mat(0x3a8a6a, {"rough": 0.4, "metal": 0.2, "kind": "tile"}); var gold := mat(0xd8a733, {"metal": 0.7, "rough": 0.3, "kind": "gold"})
 		box(34, 7, 30, wall, 0, 3.5, 0)
 		box(20, 10, 18, wall, 0, 12, 0)
 		for p in [Vector2(-15, -13), Vector2(15, -13), Vector2(-15, 13), Vector2(15, 13)]:
@@ -300,7 +312,7 @@ class Builder extends RefCounted:
 
 	## Muscle Tower: a tall red Red Ribbon tower in the snow, with ribbed floors.
 	func _muscletower() -> void:
-		var red := mat(0xb02a2a, {"rough": 0.6}); var trim := mat(0xd8d8d8, {"rough": 0.5}); var dark := mat(0x2a2a30)
+		var red := mat(0xb02a2a, {"rough": 0.6, "kind": "brick"}); var trim := mat(0xd8d8d8, {"rough": 0.5, "kind": "concrete"}); var dark := mat(0x2a2a30, {"kind": "dark"})
 		for i in 6:
 			var r := 8.0 - i * 0.7
 			cyl(r, r + 0.4, 7.0, red, 0, 3.5 + i * 7.0, 0, null, 8)
@@ -312,7 +324,7 @@ class Builder extends RefCounted:
 
 	## Fortuneteller Baaba's palace: a pink palace on a lake with a fighting ring over the water.
 	func _baabapalace() -> void:
-		var pink := mat(0xe89ab8, {"rough": 0.6}); var white := mat(0xf4f0ea, {"rough": 0.7}); var gold := mat(0xd8a733, {"metal": 0.6, "rough": 0.3})
+		var pink := mat(0xe89ab8, {"rough": 0.6, "kind": "plaster"}); var white := mat(0xf4f0ea, {"rough": 0.7, "kind": "plaster"}); var gold := mat(0xd8a733, {"metal": 0.6, "rough": 0.3, "kind": "gold"})
 		cyl(24, 24, 0.3, mat(0x4a9ad8, {"rough": 0.05, "metal": 0.2}), 0, 0.1, 0, null, 40)
 		box(16, 7, 12, pink, 0, 3.5, -10)
 		sphere(5.5, pink, 0, 9.0, -10, null, 24)
@@ -324,7 +336,7 @@ class Builder extends RefCounted:
 
 	## Korrin Tower: a white pillar rising hundreds of metres into the clouds, with Korrin's house at the top.
 	func _korrintower() -> void:
-		var white := mat(0xf0ece2, {"rough": 0.6}); var trim := mat(0xc84a3a, {"rough": 0.6})
+		var white := mat(0xf0ece2, {"rough": 0.6, "kind": "stone"}); var trim := mat(0xc84a3a, {"rough": 0.6, "kind": "plaster"})
 		cyl(3.2, 3.6, 400.0, white, 0, 200.0, 0, null, 16)
 		for i in 20:
 			cyl(3.5, 3.5, 0.6, trim, 0, 20.0 + i * 20.0, 0, null, 16)
@@ -337,7 +349,7 @@ class Builder extends RefCounted:
 
 	## Kamu's Lookout: a white platform floating in the sky with the palace, palm trees and a garden.
 	func _lookout() -> void:
-		var tile := mat(0xf4f2ec, {"rough": 0.4}); var white := mat(0xf8f6f0, {"rough": 0.6}); var green := mat(0x4a9a3a, {"rough": 0.9})
+		var tile := mat(0xf4f2ec, {"rough": 0.4, "kind": "paving"}); var white := mat(0xf8f6f0, {"rough": 0.6, "kind": "plaster"}); var green := mat(0x4a9a3a, {"rough": 0.9, "kind": "leaf"})
 		cyl(40, 40, 1.0, tile, 0, -0.5, 0, null, 48)
 		sphere(40, mat(0xd8d2c4, {"rough": 0.7}), 0, -1.0, 0, null, 40, true).rotation.x = PI   # the dome underneath
 		box(16, 7, 12, white, 0, 3.5, 14)
@@ -354,9 +366,9 @@ class Builder extends RefCounted:
 	## The Time Nexus (Rift Patrol hub): a sanctum outside time. Rune pillars round the platform, a huge clock ring
 	## floating overhead, the Mission Board terminal on a dais, and the rift gate that missions launch through.
 	func _nexus() -> void:
-		var stone := mat(0x2a2840, {"rough": 0.6, "metal": 0.2}); var trim := mat(0xd8c890, {"metal": 0.8, "rough": 0.25})
-		var glow := mat(0x9a7aff, {"emissive": 0x7a5aff, "glow": 2.4, "rough": 0.3})
-		var cyan := mat(0x7ae8ff, {"emissive": 0x40c8ff, "glow": 2.0, "rough": 0.2})
+		var stone := mat(0x2a2840, {"rough": 0.6, "metal": 0.2, "kind": "stone"}); var trim := mat(0xd8c890, {"metal": 0.8, "rough": 0.25, "kind": "gold"})
+		var glow := mat(0x9a7aff, {"emissive": 0x7a5aff, "glow": 2.4, "rough": 0.3, "kind": "light"})
+		var cyan := mat(0x7ae8ff, {"emissive": 0x40c8ff, "glow": 2.0, "rough": 0.2, "kind": "light"})
 		# the outer ring and the pillars follow the floor's edge: round the platform's centre (the Nexus stands 10 m off
 		# it, so pillars centred on the Nexus at 64 m stood out over the void on the far side)
 		var pc := Vector3.ZERO
@@ -410,8 +422,8 @@ class Builder extends RefCounted:
 	## Echo Prison (Rift Patrol): a ring wall with watchtowers and searchlights round the arena, and cell blocks with
 	## bars where fighters stolen from every era are held.
 	func _echoprison() -> void:
-		var wall := mat(0x4a4248, {"rough": 0.9}); var iron := mat(0x2a2a30, {"metal": 0.7, "rough": 0.35})
-		var glow := mat(0xff5a3a, {"emissive": 0xff3a1a, "glow": 2.0})
+		var wall := mat(0x4a4248, {"rough": 0.9, "kind": "stone"}); var iron := mat(0x2a2a30, {"metal": 0.7, "rough": 0.35, "kind": "panel"})
+		var glow := mat(0xff5a3a, {"emissive": 0xff3a1a, "glow": 2.0, "kind": "light"})
 		for i in 32:   # the ring wall
 			var a := float(i) / 32.0 * TAU
 			var seg := box(17.0, 12.0, 2.5, wall, sin(a) * 85.0, 6.0, cos(a) * 85.0)
@@ -439,7 +451,7 @@ class Builder extends RefCounted:
 
 	## King Piccor's castle: a dark spiked fortress on a crag.
 	func _piccorcastle() -> void:
-		var dark := mat(0x3a3448, {"rough": 0.8}); var purple := mat(0x6a3a8a, {"rough": 0.5}); var stone := mat(0x5a5560, {"rough": 0.95})
+		var dark := mat(0x3a3448, {"rough": 0.8, "kind": "stone"}); var purple := mat(0x6a3a8a, {"rough": 0.5, "kind": "tile"}); var stone := mat(0x5a5560, {"rough": 0.95, "kind": "rock"})
 		cyl(22, 28, 8, stone, 0, 4, 0, null, 10)
 		box(28, 12, 22, dark, 0, 14, 0)
 		for p in [Vector2(-13, -10), Vector2(13, -10), Vector2(-13, 10), Vector2(13, 10)]:
@@ -451,7 +463,7 @@ class Builder extends RefCounted:
 		light.position = Vector3(0, 30, 0); g.add_child(light)
 
 	func _kamehouse() -> void:
-		var walls := mat(0xf2a6b8); var roof := mat(0xc8322a, {"rough": 0.5}); var trim := mat(0xf6f0e6)
+		var walls := mat(0xf2a6b8, {"kind": "plank"}); var roof := mat(0xc8322a, {"rough": 0.5, "kind": "tile"}); var trim := mat(0xf6f0e6, {"kind": "enamel"})
 		box(7, 4, 6, walls, 0, 2, 0)
 		box(7.3, 0.4, 6.3, trim, 0, 4.1, 0)
 		var r := cone(5.9, 2.6, roof, 0, 5.6, 0, null, 4); r.rotation.y = PI / 4; r.scale = Vector3(1.05, 1, 0.9)
@@ -461,7 +473,7 @@ class Builder extends RefCounted:
 		box(9, 0.3, 8, trim, 0, 0.15, 0)
 
 	func _snakehead() -> void:
-		var green := mat(0x7da34a, {"rough": 0.7}); var horn := mat(0xe6d6a0)
+		var green := mat(0x7da34a, {"rough": 0.7, "kind": "enamel"}); var horn := mat(0xe6d6a0, {"kind": "enamel"})
 		box(3, 2.8, 5, green, 0, 1.4, -4.5)
 		box(3.2, 1.2, 3, green, 0, 0.6, -1.4)
 		box(3.2, 1, 3, green, 0, 2.8, -1.4)
@@ -473,13 +485,13 @@ class Builder extends RefCounted:
 	## floor, his giant desk and chair (he sits there as an NPC), and the line of souls waiting at the desk.
 	## Local +z points up Serpent Road; arrivals come in from the south (-z).
 	func _checkin() -> void:
-		var marble := mat(0xc9c0b2, {"rough": 0.35})
-		var lacquer := mat(0xb3262a, {"rough": 0.35})
-		var gold := mat(0xd8a733, {"metal": 0.8, "rough": 0.3})
-		var tiles := mat(0x2f5d52, {"rough": 0.5})
-		var wood := mat(0x5a3020, {"rough": 0.45})
-		var dark_wood := mat(0x3a1e14, {"rough": 0.4})
-		var paper := mat(0xf3eedf, {"rough": 0.8})
+		var marble := mat(0xc9c0b2, {"rough": 0.35, "kind": "paving"})
+		var lacquer := mat(0xb3262a, {"rough": 0.35, "kind": "enamel"})
+		var gold := mat(0xd8a733, {"metal": 0.8, "rough": 0.3, "kind": "gold"})
+		var tiles := mat(0x2f5d52, {"rough": 0.5, "kind": "tile"})
+		var wood := mat(0x5a3020, {"rough": 0.45, "kind": "plank"})
+		var dark_wood := mat(0x3a1e14, {"rough": 0.4, "kind": "timber"})
+		var paper := mat(0xf3eedf, {"rough": 0.8, "kind": "plaster"})
 		# floor, steps at the arrival side, a red carpet to the desk
 		cyl(53.5, 53.5, 0.3, marble, 0, -0.13, 0, null, 64)
 		cyl(54.5, 55.0, 0.5, mat(0xb9ad98, {"stone": true}), 0, -0.45, 0, null, 64)
@@ -567,7 +579,7 @@ class Builder extends RefCounted:
 	func _kaiplanet() -> void:
 		g.position.y = float(l.alt)   # it floats: the road world has nothing under it
 		var r := float(l.radius)
-		var grass := mat(0x5fae3c, {"rough": 0.85})
+		var grass := mat(0x5fae3c, {"rough": 0.85, "kind": "lawn"})
 		var planet := sphere(r, grass, 0, 0, 0, null, 48)
 		planet.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		# a few lighter patches and a little path so it doesn't read as a flat ball
@@ -590,7 +602,7 @@ class Builder extends RefCounted:
 		cyl(0.35, 0.5, 6, mat(0x6a4a2a), 6, 3, -5, top, 10)
 		sphere(3.2, mat(0x2f8a3a, {"rough": 0.8}), 6, 7.5, -5, top, 20)
 		# golden clouds round its middle
-		var cloud := mat(0xfff0c0, {"rough": 1.0, "emissive": 0x806030, "glow": 0.4})
+		var cloud := mat(0xfff0c0, {"rough": 1.0, "emissive": 0x806030, "glow": 0.4, "kind": "plaster"})
 		for i in 18:
 			var a := float(i) / 18.0 * TAU + 0.2
 			var puff := sphere(r * 0.2, cloud, sin(a) * r * 1.12, -r * 0.15 + sin(a * 3.0) * 1.5, cos(a) * r * 1.12, null, 14)
@@ -603,13 +615,14 @@ class Builder extends RefCounted:
 		# the hemisphere check out; it stays with shadows/SSAO/fog/specular off and turns black with ambient off): a
 		# near-white plaster under the 1.6 sun saturates through the tonemapper until the last few degrees, so the
 		# falloff collapsed into a hard edge. Lambert-wrap diffuse and a slightly less white plaster spread it out.
-		var plaster := mat(0xe9e0d0, {"rough": 0.95, "wrap": true})
+		var plaster := mat(0xe9e0d0, {"rough": 0.95, "wrap": true, "kind": "plaster"})
 		dome(4, plaster, 0, 0, 0)
-		var roof := mat(0xc83228)
+		var roof := mat(0xc83228, {"kind": "tile"})
 		torus(4, 0.3, roof, 0, 0.1, 0)
 		sphere(0.8, roof, 0, 4, 0)
 		box(1.8, 2.5, 1.2, plaster, 0, 1.25, 3.55)   # entry: the door slab stood 0.5 m off the curve
 		box(1.4, 2.2, 0.2, mat(0x6a4a2a), 0, 1.1, 4.2)
+		model("kingkaihouse")
 
 	func _car() -> void:
 		# stand on all four wheels on sloped ground (King Kae's planetoid: ~11° where it is parked; level, one side floated)
@@ -620,9 +633,10 @@ class Builder extends RefCounted:
 		box(1.6, 0.6, 1.4, mat(0xddeeff, {"opacity": 0.5, "rough": 0.1}), -0.2, 1.3, 0)
 		for w in [[-1, -0.8], [1, -0.8], [-1, 0.8], [1, 0.8]]:
 			cyl(0.35, 0.35, 0.25, mat(0x222222), w[0], 0.35, w[1], null, 16).rotation.x = PI / 2
+		model("car")
 
 	func _namekhouse(p: Node3D = null) -> void:
-		var white := mat(0xf4f1e6, {"rough": 0.45}); var win := mat(0x3a6a5a, {"rough": 0.2})
+		var white := mat(0xf4f1e6, {"rough": 0.45, "kind": "shell"}); var win := mat(0x3a6a5a, {"rough": 0.2, "kind": "glass"})
 		dome(3.4, white, 0, 0.2, 0, p)
 		cyl(3.5, 3.6, 0.6, white, 0, 0.3, 0, p)
 		portholes(3.1, 1.5, 6, 0.45, win, Vector3.ZERO, p)
@@ -637,54 +651,57 @@ class Builder extends RefCounted:
 		_namekhouse(h)
 
 	func _friezaship() -> void:
-		var hull := mat(0xd8dbe2, {"metal": 0.7, "rough": 0.25}); var glow := mat(0xff5aa0, {"emissive": 0xff2a80, "glow": 1.5})
+		var hull := mat(0xd8dbe2, {"metal": 0.7, "rough": 0.25, "kind": "panel"}); var glow := mat(0xff5aa0, {"emissive": 0xff2a80, "glow": 1.5, "kind": "light"})
 		var s := sphere(14, hull, 0, 6, 0, null, 48); s.scale = Vector3(1, 0.42, 1)
 		torus(14, 0.6, mat(0x9aa0aa, {"metal": 0.8}), 0, 6, 0)
 		portholes(13.4, 6.4, 18, 0.6, glow)
 		for i in 6:
 			var a := float(i) / 6 * TAU
 			tilt(cyl(0.5, 0.8, 5, hull, cos(a) * 9, 2.5, sin(a) * 9, null, 10), -sin(a) * 0.3, cos(a) * 0.3)
+		model("friezaship")
 
 	func _capsuleship() -> void:
-		var hull := mat(0xeeeef0, {"metal": 0.5, "rough": 0.3}); var blue := mat(0x2e5ea8, {"metal": 0.3})
+		var hull := mat(0xeeeef0, {"metal": 0.5, "rough": 0.3, "kind": "enamel"}); var blue := mat(0x2e5ea8, {"metal": 0.3, "kind": "enamel"})
 		sphere(3, hull, 0, 3.6, 0)
 		torus(3, 0.25, blue, 0, 3.6, 0)
 		portholes(2.9, 4.4, 8, 0.32, mat(0x8fd0ff, {"emissive": 0x1a3a5a}))
 		for i in 4:
 			var a := float(i) / 4 * TAU + 0.4
 			tilt(cyl(0.15, 0.2, 2.6, blue, cos(a) * 2.6, 1.2, sin(a) * 2.6, null, 8), -sin(a) * 0.4, cos(a) * 0.4)
+		model("capsuleship")
 
 	func _timemachine() -> void:
-		var body := mat(0xf0e6c8, {"metal": 0.4, "rough": 0.35})
+		var body := mat(0xf0e6c8, {"metal": 0.4, "rough": 0.35, "kind": "enamel"})
 		cyl(1.2, 1.2, 2.2, body, 0, 1.6, 0, null, 20).rotation.z = 0.05
-		dome(1.2, mat(0xbfe6ff, {"opacity": 0.55, "rough": 0.05}), 0, 2.7, 0)
 		for i in 4:
 			var a := float(i) / 4 * TAU
 			tilt(cyl(0.08, 0.12, 1.4, body, cos(a) * 1.1, 0.5, sin(a) * 1.1, null, 6), -sin(a) * 0.5, cos(a) * 0.5)
+		model("timemachine")
+		dome(1.2, mat(0xbfe6ff, {"opacity": 0.35 if g.has_meta("kit") else 0.55, "rough": 0.05}), 0, 2.7, 0)   # you see the seat through it
 
 	func _yardrathut() -> void:
-		var shell := mat(0xd9c2f0, {"rough": 0.35}); var band := mat(0x8a6ad0)
+		var shell := mat(0xd9c2f0, {"rough": 0.35, "kind": "shell"}); var band := mat(0x8a6ad0, {"kind": "enamel"})
 		sphere(3, shell, 0, 0.8, 0).scale = Vector3(1, 0.85, 1)
 		torus(2.9, 0.2, band, 0, 1.2, 0)
 		cone(0.5, 2.6, band, 0, 4.6, 0, null, 8)
 
 	func _capsulecorp() -> void:
-		var white := mat(0xf6f3ea, {"rough": 0.35}); var yellow := mat(0xf2c94c, {"rough": 0.45}); var glass := mat(0x8fbfdf, {"rough": 0.08, "metal": 0.2})
+		var white := mat(0xf6f3ea, {"rough": 0.35, "kind": "enamel"}); var yellow := mat(0xf2c94c, {"rough": 0.45, "kind": "enamel"}); var glass := mat(0x8fbfdf, {"rough": 0.08, "metal": 0.2, "kind": "port"})
 		dome(16, white, 0, 0, 0).scale = Vector3(1, 0.72, 1)
 		torus(16, 0.6, yellow, 0, 0.6, 0)
-		portholes(14.6, 5.2, 16, 1.0, glass)  # on the dome's surface at that height (dome flattened to 0.72)
+		portholes(14.6, 5.2, 16, 1.0, glass, Vector3.ZERO, null, 0.61)  # on the dome's surface at that height (dome flattened to 0.72)
 		cyl(5, 5, 14, white, 15, 7, -6, null, 32)
 		dome(5, white, 15, 14, -6)
 		torus(5.1, 0.35, yellow, 15, 9, -6)
 		portholes(5, 11, 8, 0.6, glass, Vector3(15, 0, -6))
-		box(5, 3.4, 0.4, glass, 0, 1.7, 16.1)
+		box(5, 3.4, 0.4, mat(0x8fbfdf, {"rough": 0.08, "metal": 0.2, "kind": "glass"}), 0, 1.7, 16.1)
 
 	func _dome() -> void:
-		var white := mat(0xf2efe6, {"rough": 0.4})
-		var accent := mat([0x6aa6d8, 0xd88a6a, 0x8ac87a][rng.randi_range(0, 2)])
+		var white := mat(0xf2efe6, {"rough": 0.4, "kind": "enamel"})
+		var accent := mat([0x6aa6d8, 0xd88a6a, 0x8ac87a][rng.randi_range(0, 2)], {"kind": "enamel"})
 		dome(6, white, 0, 0, 0).scale = Vector3(1, 0.8, 1)
 		torus(6, 0.3, accent, 0, 0.4, 0)
-		portholes(5.3, 2.4, 10, 0.5, mat(0x8fbfdf, {"rough": 0.1}))
+		portholes(5.3, 2.4, 10, 0.5, mat(0x8fbfdf, {"rough": 0.1, "kind": "port"}), Vector3.ZERO, null, 0.62)
 
 	func _labdoor() -> void:
 		# in-game check 2026-11-13: the door sits against Gerro's cliff, and the drawn terrain (coarser than height_at)
@@ -692,11 +709,12 @@ class Builder extends RefCounted:
 		box(6.4, 5.6, 4.5, mat(0x8a9098, {"metal": 0.85, "rough": 0.35}), 0, 2.8, 0.25)
 		box(5.4, 4.4, 0.3, mat(0x50565e, {"metal": 0.8, "rough": 0.4}), 0, 2.3, 2.65)
 		box(0.4, 4.4, 0.4, mat(0xb03a2a), 0, 2.3, 2.85)
+		model("labdoor")
 
 	func _ruin() -> void:  # broken concrete buildings
 		# building audit: the brokentowers' concrete (the rock scan made them near-black slabs), 1 m into the ground (they stand on
 		# unflattened slopes and lean), windows on the box itself (they floated off its turned / leaning face)
-		var conc := mat(0x8e9088, {"rough": 0.9}); var dark := mat(0x3a3a3c, {"rough": 0.9})
+		var conc := mat(0x8e9088, {"rough": 0.9, "kind": "concrete"}); var dark := mat(0x3a3a3c, {"rough": 0.9, "kind": "dark"})
 		for i in 4:
 			var w := 4 + rng.randf() * 6; var h := 4 + rng.randf() * 14; var d := 4 + rng.randf() * 6
 			var b := box(w, h + 0.5, d, conc, (rng.randf() - 0.5) * 14, h / 2 - 0.75, (rng.randf() - 0.5) * 14)
@@ -708,11 +726,11 @@ class Builder extends RefCounted:
 			box(1 + rng.randf() * 2, 0.6 + rng.randf(), 1 + rng.randf() * 2, conc, (rng.randf() - 0.5) * 20, 0.3, (rng.randf() - 0.5) * 20).rotation = Vector3(rng.randf(), rng.randf(), rng.randf())
 
 	func _husk() -> void:
-		var s := sphere(1.4, mat(0x6a8a3a, {"rough": 0.5, "double": true}), 0, 1.2, 0, null, 20)
+		var s := sphere(1.4, mat(0x6a8a3a, {"rough": 0.5, "double": true, "kind": "shell"}), 0, 1.2, 0, null, 20)
 		s.scale = Vector3(0.8, 1.4, 0.8); s.rotation.x = 0.5
 
 	func _palace() -> void:  # Kamu's Palace on the Lookout
-		var white := mat(0xf4f1ea, {"rough": 0.4}); var gold := mat(0xd8b04a, {"metal": 0.6, "rough": 0.3})
+		var white := mat(0xf4f1ea, {"rough": 0.4, "kind": "plaster"}); var gold := mat(0xd8b04a, {"metal": 0.6, "rough": 0.3, "kind": "gold"})
 		cyl(9, 10, 6, white, 0, 3, 0, null, 40)
 		dome(9, white, 0, 6, 0)
 		sphere(1, gold, 0, 15.2, 0)
@@ -721,21 +739,23 @@ class Builder extends RefCounted:
 			cyl(1.6, 1.6, 10, white, cos(a) * 12, 5, sin(a) * 12, null, 20)
 			cone(1.8, 3, gold, cos(a) * 12, 11.5, sin(a) * 12, null, 20)
 		box(4, 4.4, 0.4, mat(0x7a5a3a), 0, 2.2, 9.68).rotation.x = -0.165   # flush on the tapered wall (stood off it up to 0.5 m)
+		model("palace")
 
 	func _htcdoor() -> void:
-		var white := mat(0xf7f5ef, {"rough": 0.35})
+		var white := mat(0xf7f5ef, {"rough": 0.35, "kind": "plaster"})
 		box(6, 6, 5, white, 0, 3, 0)
 		box(2.6, 4.2, 0.2, mat(0xd8d2c6), 0, 2.1, 2.55)
 		cone(4.6, 2, white, 0, 7, 0, null, 4).rotation.y = PI / 4
+		model("htcdoor")
 
 	func _htcroom() -> void:
-		var white := mat(0xfbfaf6, {"rough": 0.3})
+		var white := mat(0xfbfaf6, {"rough": 0.3, "kind": "plaster"})
 		box(16, 6, 10, white, 0, 3, 0)
 		for x in [-6, 6]:
 			cyl(1.2, 1.2, 9, white, x, 4.5, 5.2, null, 16)
 
 	func _cellarena() -> void:  # square ring of stone tiles
-		var tile := mat(0xd6d2c6, {"rough": 0.85, "stone": true}); var seam := mat(0x8c887e, {"rough": 0.9})
+		var tile := mat(0xd6d2c6, {"rough": 0.85, "stone": true, "kind": "paving"}); var seam := mat(0x8c887e, {"rough": 0.9, "kind": "paving"})
 		box(50, 1, 50, tile, 0, 0.5, 0)
 		for i in range(-20, 21, 10):
 			box(50, 0.05, 0.25, seam, 0, 1.02, i)
@@ -745,7 +765,7 @@ class Builder extends RefCounted:
 			sphere(0.7, mat(0xff4a3a, {"emissive": 0x801010}), c[0], 5.4, c[1])
 
 	func _budokai() -> void:
-		var stone := mat(0xd8cdb4, {"rough": 0.8, "stone": true}); var red := mat(0xb8322a, {"rough": 0.5}); var line := mat(0x9a8e76)
+		var stone := mat(0xd8cdb4, {"rough": 0.8, "stone": true, "kind": "paving"}); var red := mat(0xb8322a, {"rough": 0.5, "kind": "enamel"}); var line := mat(0x9a8e76, {"kind": "paving"})
 		box(40, 1.6, 40, stone, 0, 0.8, 0)
 		for i in range(-16, 17, 8):
 			box(40, 0.05, 0.2, line, 0, 1.62, i)
@@ -756,7 +776,7 @@ class Builder extends RefCounted:
 		box(26, 1.2, 4, mat(0x3a3a3a), 0, 13.6, 26)
 
 	func _babidiship() -> void:
-		var hull := mat(0xc4a87a, {"rough": 0.75, "stone": true}); var dark := mat(0x3a2a1a)
+		var hull := mat(0xc4a87a, {"rough": 0.75, "stone": true, "kind": "stone"}); var dark := mat(0x3a2a1a, {"kind": "dark"})
 		sphere(22, hull, 0, 4, 0, null, 40).scale = Vector3(1, 0.55, 1)
 		for i in 4:
 			var a := float(i) / 4 * TAU
@@ -768,31 +788,33 @@ class Builder extends RefCounted:
 		box(0.3, 4.6, 0.9, mat(0xd6dce6, {"metal": 0.95, "rough": 0.15}), 0, 3.4, 0)
 		box(1.8, 0.4, 0.5, mat(0xd8b04a, {"metal": 0.7}), 0, 5.8, 0)
 		box(0.3, 1.4, 0.3, mat(0x5a3a22), 0, 6.6, 0)
+		model("zsword")
 
 	func _crystals() -> void:
-		var c := mat(0xf0c8ff, {"rough": 0.1, "emissive": 0x8a4ad0, "glow": 0.6})
+		var c := mat(0xf0c8ff, {"rough": 0.1, "emissive": 0x8a4ad0, "glow": 0.6, "kind": "crystal"})
 		for i in 7:
 			var h := 2 + (i % 3) * 2.2
 			cone(0.6 + (i % 2) * 0.3, h, c, cos(i * 2.4) * 1.8, h / 2, sin(i * 2.4) * 1.8, null, 6).rotation = Vector3((i % 3 - 1) * 0.2, i, (i % 2 - 0.5) * 0.3)
 
 	func _pyramid() -> void:  # Beeros's temple
-		var stone := mat(0xc8b48c, {"rough": 0.7, "stone": true}); var purple := mat(0x6a3a9a, {"rough": 0.5})
+		var stone := mat(0xc8b48c, {"rough": 0.7, "stone": true, "kind": "stone"}); var purple := mat(0x6a3a9a, {"rough": 0.5, "kind": "enamel"})
 		for i in 4:
 			box(34 - i * 7, 5, 34 - i * 7, stone, 0, 2.5 + i * 5, 0)
 		cyl(2, 2.4, 6, purple, 0, 23, 0, null, 16)
 		sphere(2.6, mat(0xffe6a0, {"emissive": 0xaa7a20, "glow": 1.2}), 0, 27.5, 0)
 
 	func _stands() -> void:
-		var seat := mat(0x8a8a90, {"rough": 0.8, "stone": true})
+		var seat := mat(0x8a8a90, {"rough": 0.8, "stone": true, "kind": "concrete"})
 		for i in 5:
 			box(40, 1, 3, seat, 0, i * 1.2 + 0.5, i * 3)
 
 	func _bunker() -> void:
 		dome(5, mat(0x6a6a66, {"rough": 0.9, "stone": true}), 0, 0, 0).scale = Vector3(1, 0.5, 1)
 		box(2, 2, 2, mat(0x3a3a3a), 0, 1, 4.4)
+		model("bunker")
 
 	func _pillar() -> void:  # Tournament of Might stage pillar
-		var stone := mat(0xbab4c8, {"rough": 0.6, "stone": true}); var glow := mat(0x9a8aff, {"emissive": 0x5a4ad0, "glow": 1.4})
+		var stone := mat(0xbab4c8, {"rough": 0.6, "stone": true, "kind": "stone"}); var glow := mat(0x9a8aff, {"emissive": 0x5a4ad0, "glow": 1.4, "kind": "light"})
 		cyl(2.2, 2.6, 22, stone, 0, 11, 0, null, 12)
 		torus(2.5, 0.25, glow, 0, 16, 0)
 		torus(2.5, 0.25, glow, 0, 6, 0)
@@ -800,19 +822,21 @@ class Builder extends RefCounted:
 	func _zenobox() -> void:  # Grand Zenno's floating viewing stand
 		if g.position.y <= -399.0 or l.has("alt"):   # over the void (ground -400) it floats at "alt" (audit 2026-11-12)
 			g.position.y = float(l.get("alt", 6.5))
-		var gold := mat(0xd8c070, {"metal": 0.7, "rough": 0.3}); var white := mat(0xf2f0ff, {"rough": 0.3})
+		var gold := mat(0xd8c070, {"metal": 0.7, "rough": 0.3, "kind": "gold"}); var white := mat(0xf2f0ff, {"rough": 0.3, "kind": "enamel"})
 		cyl(12, 9, 3, white, 0, 26, 0, null, 36)
 		torus(12, 0.6, gold, 0, 27.5, 0)
 		cone(1.2, 24, white, 0, 12, 0, null, 12).rotation.x = PI
+		model("zenobox")
 
 	func _hangar() -> void:  # Crimson Ribbon base buildings
-		var wall := mat(0xa8a49a, {"rough": 0.8}); var red := mat(0xb8322a, {"rough": 0.6})
+		var wall := mat(0xa8a49a, {"rough": 0.8, "kind": "concrete"}); var red := mat(0xb8322a, {"rough": 0.6, "kind": "enamel"})
 		box(30, 10, 20, wall, 0, 5, 0)
 		var roof := cyl(10, 10, 30, wall, 0, 10, 0, null, 24); roof.rotation.z = PI / 2; roof.scale = Vector3(1, 1, 0.5)
 		box(30.2, 1.6, 0.2, red, 0, 7, 10.1)
 		box(10, 7, 0.3, mat(0x4a4a48, {"metal": 0.6}), 0, 3.5, 10.2)
 
 	func _radartower() -> void:
-		var steel := mat(0x8a8a8a, {"metal": 0.8, "rough": 0.4})
+		var steel := mat(0x8a8a8a, {"metal": 0.8, "rough": 0.4, "kind": "panel"})
 		cyl(0.5, 0.9, 24, steel, 0, 12, 0, null, 8)
 		var dish := sphere(3, steel, 0, 25, 0, null, 24, true); dish.rotation.x = 2.4
+		model("radartower")

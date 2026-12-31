@@ -27,6 +27,7 @@ var done := false
 var handed_off := ""          # the enemy the scene handed the fight to ("" none)
 var _t := 0.0
 var _serial := 700000
+var _clash_at := Vector3.ZERO
 var _fx: Array = []           # [{node, life, kind, ...}]
 var _cam_pos := Vector3.ZERO
 var _cam_look := Vector3.ZERO
@@ -189,7 +190,7 @@ func _run(s: Dictionary) -> void:
 				var c := _ki(a)
 				Burst.spawn(self, Vector3(a.pos.x, a.pos.y + 0.05, a.pos.z), c, 1.6 * float(a.scale), true)   # ground ring
 				Burst.spawn(self, head(a) - Vector3(0, 0.5, 0), c.lightened(0.3), 1.3 * float(a.scale))
-				_cue("charge", a.pos)
+				_cue("transform_build", a.pos)
 			else:
 				a.pose.erase("charging")
 		"clash":
@@ -205,9 +206,9 @@ func _run(s: Dictionary) -> void:
 			var mid: Vector3 = (head(a) + head(b)) * 0.5 - Vector3(0, 0.25, 0)
 			Burst.spawn(self, mid, Color(1.0, 0.95, 0.75), 3.2 if big else 2.0)
 			Burst.spawn(self, Vector3(mid.x, (a.pos.y + b.pos.y) * 0.5 + 0.05, mid.z), Color(1.0, 0.9, 0.6), 2.6 if big else 1.6, true)
-			flash = 0.9 if big else 0.65
+			if FxScreen.allow_flash(): flash = 0.9 if big else 0.65
 			shake = 0.9 if big else 0.6
-			_cue("hit", mid, 1.6 if big else 1.2)
+			_cue("clash", mid, 1.6 if big else 1.2)
 		"beam":
 			var a := actor(str(s.get("who", ""))); var b := actor(str(s.get("to", "")))
 			if a.is_empty() or b.is_empty(): return
@@ -281,25 +282,24 @@ func _update_actors(dt: float) -> void:
 
 ## A beam from a's hands toward b that meets the other's in the middle, with a flare where they push.
 func _beam(a: Dictionary, b: Dictionary, secs: float) -> void:
-	var m := MeshInstance3D.new()
-	var cyl := CylinderMesh.new(); cyl.top_radius = 0.22; cyl.bottom_radius = 0.22; cyl.height = 1.0; cyl.radial_segments = 12
-	m.mesh = cyl
-	var mat := StandardMaterial3D.new()
-	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	mat.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
-	mat.albedo_color = _ki(a).lightened(0.25)
-	m.material_override = mat
-	m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	var m := FxStageBeam.new()
 	add_child(m)
-	var core := MeshInstance3D.new()
-	var cc := CylinderMesh.new(); cc.top_radius = 0.09; cc.bottom_radius = 0.09; cc.height = 1.0; cc.radial_segments = 8
-	core.mesh = cc
-	var cm := StandardMaterial3D.new(); cm.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED; cm.albedo_color = Color(1, 1, 1)
-	core.material_override = cm
-	m.add_child(core)
+	m.begin(_ki(a))
 	_fx.append({"node": m, "life": secs, "max": secs, "kind": "beam", "owner": a.id, "a": a.id, "b": b.id})
 
+## The sound of two beams pushing against each other; ends in beam_end.
+func _clash_sound(at: Variant) -> void:
+	var cv: Variant = host.get("combat_view") if host != null else null
+	if cv == null or cv.get("audio") == null: return
+	var audio: CombatAudio = cv.audio
+	if at != null:
+		audio.start_loop("stage_clash", "clash_loop", at); audio.update_loop("stage_clash", at, 1.0)
+	elif audio.loops.has("stage_clash"):
+		audio.stop_loop("stage_clash"); audio.play_cue("beam_end", _clash_at)
+	if at != null: _clash_at = at
+
 func _update_fx(dt: float) -> void:
+	var met: Variant = null
 	for i in range(_fx.size() - 1, -1, -1):
 		var x: Dictionary = _fx[i]
 		x.life = float(x.life) - dt
@@ -314,23 +314,16 @@ func _update_fx(dt: float) -> void:
 			var mid := (head(a) + head(b)) * 0.5 - Vector3(0, 0.35, 0)
 			var grow := clampf((float(x.max) - float(x.life)) / 0.25, 0.0, 1.0)
 			var to := from.lerp(mid, grow)
-			var len := maxf(0.05, from.distance_to(to))
-			n.position = (from + to) * 0.5
-			var up := (to - from).normalized() if len > 0.06 else Vector3.UP
-			n.basis = Basis(_perp(up), up, _perp(up).cross(up)).orthonormalized()
-			var pulse := 1.0 + sin(_t * 40.0) * 0.12
-			n.scale = Vector3(pulse, len, pulse)
-			if grow >= 1.0 and fmod(_t, 0.18) < dt:
-				Burst.spawn(self, mid, (n.material_override as StandardMaterial3D).albedo_color, 0.9)
-				shake = maxf(shake, 0.2)
-
-static func _perp(v: Vector3) -> Vector3:
-	return v.cross(Vector3.UP if absf(v.y) < 0.9 else Vector3.RIGHT).normalized()
+			(n as FxStageBeam).hold(from, to, _t, float(x.life), grow >= 1.0, dt)
+			if grow >= 1.0:
+				shake = maxf(shake, 0.28); met = mid
+	_clash_sound(met)
 
 ## Clears every pose and effect. commit: write the staged spots back to the player / enemies (the scene played out).
 func finish(commit: bool) -> void:
 	done = true
 	line = {}
+	_clash_sound(null)
 	for a: Dictionary in cast.values():
 		var f: Fighter = a.fighter
 		if f != null and is_instance_valid(f):

@@ -192,3 +192,39 @@ func test_floor_seams_do_not_block() -> void:
 		g.free()
 		return
 	ok(false, "Echo Prison has its ring")
+
+## The painted kit (LandmarkKit) is only for the eye: with its assets missing every type still builds, and the walls and
+## surfaces are the same to the centimetre either way.
+func test_kit_never_changes_the_collision() -> void:
+	ok(LandmarkKit.on(), "the kit's assets are there")
+	var todo: Array = []   # every landmark of every zone, then the types no zone places
+	var zones: Dictionary = RuleTables.table("zones")
+	for zid: String in zones:
+		var zone := RuleZone.new(zid)
+		for l: Dictionary in zone.landmarks:
+			if str(l.type) != "town":
+				todo.append([zone, l])
+	var types := _placements()
+	for t: String in types:
+		if types[t] == "":
+			todo.append([RuleZone.new("earth_plains"), {"type": t, "x": 0.0, "z": 0.0, "scale": 1, "rot": 0}])
+	for pair: Array in todo:
+		var with_kit := _collision_text(pair[0], pair[1])
+		LandmarkKit.force_missing = true
+		var plain := _collision_text(pair[0], pair[1])
+		LandmarkKit.force_missing = false
+		ok(with_kit == plain, "%s in %s: same colliders and surfaces with and without the kit" % [pair[1].type, pair[0].id])
+
+func _collision_text(zone: RuleZone, l: Dictionary) -> PackedStringArray:
+	var g := WorldLandmarks.build_one(zone, l)
+	ok(g.get_child_count() > 0, str(l.type) + " builds")
+	var out := PackedStringArray()
+	for part: Array in LandmarkCollision.build(g):
+		for c: Dictionary in part:
+			var row := PackedStringArray()
+			for k: Variant in c:
+				row.append("%s=%s" % [k, snappedf(c[k], 0.01) if c[k] is float else c[k]])
+			out.append(" ".join(row))
+	out.sort()
+	g.free()
+	return out

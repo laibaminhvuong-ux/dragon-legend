@@ -115,3 +115,35 @@ func test_you_stand_on_roads_and_floors() -> void:
 	for i in 60:
 		g.update(1.0 / 60.0, RuleGame.empty_intents())
 	ok(float(g.player.pos.y) > land.height_at(wx, wz) + 0.05, "the player stands on the road, not in it")
+
+## Join review 2026-12-31: a tree grew through a cabin roof (small hamlets have houses outside their radius).
+func test_no_tree_reaches_a_hamlet_house() -> void:
+	for planet: String in ["earth", "nameck", "future_earth"]:
+		var p := RulePlanet.new(planet)
+		var trees: Array = p.props().trees
+		ok(not trees.is_empty(), planet + " has trees")
+		for h: Dictionary in p.landmarks.filter(func(l: Dictionary) -> bool: return l.get("hamlet", false)):
+			for b: Dictionary in RuleTown.layout(h).buildings:
+				var f := RuleTown._frame(h, b)
+				var room := Vector2(b.w, b.d).length() * 0.5 + 4.5
+				ok(not trees.any(func(t: Dictionary) -> bool: return Vector2(t.x - f.x, t.z - f.z).length() < room), "%s: no tree at the %s" % [h.name, b.kind])
+
+## Join review 2026-12-31: a crop field lay across the street in Pepper Village.
+func test_no_field_lies_on_a_street() -> void:
+	var fields := 0
+	for planet: String in RuleTables.table("planets"):
+		for l: Dictionary in RulePlanet.new(planet).landmarks:
+			if l.get("type") != "town":
+				continue
+			var lay := RuleTown.layout(l)
+			for e: Dictionary in lay.extras:
+				if e.kind != "field":
+					continue
+				fields += 1
+				var on := false
+				for i in 41:   # points all over the field, corners included
+					for k in 41:
+						var p := Vector2((i / 40.0 - 0.5) * e.w, (k / 40.0 - 0.5) * e.d).rotated(-e.rot) + Vector2(e.x, e.z)
+						on = on or RuleTown._on_road(lay, p.x, p.y, 0.0)
+				ok(not on, "%s: field on a street" % l.name)
+	ok(fields > 60, "the villages keep their other fields (%d)" % fields)

@@ -25,6 +25,19 @@ func test_builds_both_forms_as_one_skinned_body() -> void:
 		(b.root as Node).free()
 	ok(colours[0] != colours[1], "golden fur differs")
 
+func test_look_is_cel_shaded_and_affordable() -> void:
+	var b := ApeBody.build(false)
+	var mi: MeshInstance3D = b.mesh
+	var m: ShaderMaterial = mi.material_override
+	ok(m != null and m.shader == ApeBody.SHADER, "cel shader")
+	ok(m.next_pass is ShaderMaterial and (m.next_pass as ShaderMaterial).shader == Fighter.OUTLINE, "ink outline")
+	var tris := (mi.mesh as ArrayMesh).surface_get_array_index_len(0) / 3
+	ok(tris < 45000, "no heavier than a fighter (%d tris)" % tris)
+	ok((mi.mesh.get_meta("lods") as Dictionary).size() >= 3, "LODs for distance")
+	var box := mi.mesh.get_aabb()
+	ok(absf(box.position.y) < 0.06 and box.end.y > 1.9 and box.end.y < 2.3, "human-size build, feet at the origin (%s)" % box)
+	(b.root as Node).free()
+
 func test_every_clip_exists_and_plays() -> void:
 	var g := GreatApe.create(false)
 	for c: String in CLIPS:

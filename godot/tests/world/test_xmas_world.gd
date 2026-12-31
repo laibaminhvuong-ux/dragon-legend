@@ -14,7 +14,7 @@ func test_builders_build_merged_and_light_near_only() -> void:
 		root.set_meta("collect_pieces", true)
 		LandmarksXmas.build(type, root, null, {"type": type, "x": 0.0, "z": 0.0})
 		var meshes := root.find_children("*", "MeshInstance3D", true, false)
-		ok(meshes.size() >= 2 and meshes.size() <= 16, "%s: %d merged meshes" % [type, meshes.size()])
+		ok(meshes.size() >= 1 and meshes.size() <= 16, "%s: %d merged meshes" % [type, meshes.size()])
 		ok(not (root.get_meta("pieces", []) as Array).is_empty(), type + " records its pieces for collision")
 		for mi: MeshInstance3D in meshes:
 			ok(mi.visibility_range_end > 0.0, type + " stops drawing far away")

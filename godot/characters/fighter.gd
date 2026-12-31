@@ -21,7 +21,7 @@ static var _outline_mat: ShaderMaterial
 static var _toon_mats: Dictionary = {}   # [StandardMaterial3D, ink] -> its cel-shaded copy
 static var _toon_set: Dictionary = {}    # the copies themselves -> [source material, ink]
 static var _toon_hair_far: ShaderMaterial   # the cel hair without its ink line (beyond OUTLINE_RANGE)
-const FACES := {"Calm": 0, "Fierce": 1, "Smirk": 2, "Determined": 3, "Cold": 4, "Hurt": 5}
+const FACES := {"Calm": 0, "Fierce": 1, "Smirk": 2, "Determined": 3, "Cold": 4, "Hurt": 5, "Shout": 6, "Glare": 7}
 const BASE_EYES := {"FrostDemon": 0xb4142a, "Majin": 0x1a1a1a}
 static var _hair_material: ShaderMaterial
 
@@ -64,6 +64,8 @@ var hero: Dictionary = {}           # HeroBody.wear() result (empty on the origi
 var cloth: Dictionary = {}          # Cloth.params: how loose this outfit's clothes are
 var sash_tails: MeshInstance3D      # the sash knot's hanging tails (sway with movement)
 var sash_base: Transform3D
+var garments: Array[MeshInstance3D] = []   # OutfitMesh: the Blender-made clothes ...
+var garment_mats: Array = []        # ... and their [near, far] materials (with / without ink)
 var skirt: Array = []               # Skirt: the skinned skirt MeshInstance3D (follows the thighs on the GPU)
 var _sash_spring := Vector2.ZERO
 const HAIR_MOTION_RANGE := 25.0     # m from the camera: closer fighters' hair moves (Hair.Motion), farther holds still
@@ -125,12 +127,20 @@ func _build() -> void:
 	var tint := int(tints[clampi(int(look.get("outfitTint", 0)), 0, tints.size() - 1)])
 	var parts := Outfits.for_look(look, tint)
 	cloth = Cloth.params(parts, look)
+	var sculpted_outfit := OutfitMesh.available(self)
+	if sculpted_outfit:   # real clothes: the body under them stays bare and close
+		cloth.merge({"amount": 0.0, "boots": 0.0, "boot_top": Cloth.boot_top(0.0)}, true)
 	body_mesh.mesh = Cloth.dressed(body_mesh.mesh, unsculpted, cloth)
 	material.set_shader_parameter("cloth", float(cloth.amount))
 	material.set_shader_parameter("sleeve_end", float(cloth.sleeve))
 	material.set_shader_parameter("boot_top", float(cloth.boot_top))
 	material.set_shader_parameter("boot_detail", clampf(float(cloth.boots), 0.0, 1.0))
-	material.set_shader_parameter("colors", BodyRegions.colours(parts))
+	var regions := BodyRegions.colours(parts)
+	if sculpted_outfit:
+		regions.fill(Color(0, 0, 0, 0))   # skin everywhere
+		OutfitMesh.wear(self, parts)
+		parts = {"sleeves": true}   # the painted outfit's pieces (emblem, belt) are part of the mesh
+	material.set_shader_parameter("colors", regions)
 	material.set_shader_parameter("plate_gloss", 1.0 if parts.has("armor") else 0.0)
 	material.set_shader_parameter("cloth_rough", clampf(float(look.get("clothRough", parts.get("rough", 0.88))), 0.2, 1.0))
 	material.set_shader_parameter("plate_rough", clampf(float(look.get("plateRough", 0.42)), 0.2, 1.0))
@@ -176,6 +186,7 @@ func _build() -> void:
 		if not before.has(mi):   # costume pieces (turbans, hats, props) count as the robe: form_looks robeOff hides them
 			mi.set_meta("robe", true)
 	if cape != null:
+		cape.transform = cape.transform * Transform3D(Basis.IDENTITY, Vector3(0, 0, -_back_through_cape()))
 		cape_base = cape.transform
 	if sash_tails != null:
 		sash_base = sash_tails.transform
@@ -200,6 +211,18 @@ func _build() -> void:
 ## How far the body is visually lunging forward right now (metres, world scale).
 func lunge_world() -> float:
 	return body.position.z * scale.z
+
+## How far the upper back stands out through the cape (it was hung on the first mannequin's flatter back), with
+## room for the loose cloth on top; 0 when it hangs clear.
+func _back_through_cape() -> float:
+	var to_cape := (skeleton.get_bone_global_rest(skeleton.find_bone("DEF-spine.003")) * cape.transform).affine_inverse()
+	var half := cape.mesh.get_aabb().size.x * 0.5
+	var out := 0.0
+	for v: Vector3 in body_mesh.mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]:
+		var p := to_cape * v
+		if p.y < 0.0 and p.y > -0.6 and absf(p.x) < half:
+			out = maxf(out, -absf(p.x) * 0.25 + p.y * 0.08 - p.z + 0.015)   # Geo.sheet's own curve
+	return out
 
 ## Per-frame update with the JS anim contract (see AnimController); also swings the cape.
 func update(dt: float, a: Dictionary = {}) -> void:
@@ -235,7 +258,7 @@ func update(dt: float, a: Dictionary = {}) -> void:
 	if charge_aura != null:
 		charge_aura.visible = a.get("charging", false)
 		if charge_aura.visible:
-			charge_aura.scale = Vector3.ONE*(0.72+0.28*smoothstep(0,1.5,_charge_time))
+			charge_aura.scale = Vector3.ONE*(0.72+0.28*smoothstep(0,1.5,_charge_time)) * (GreatApe.VISUAL_SCALE if ape != null else 1.0)
 			charge_aura.update(dt)
 	var kk: bool = bool(a.get("kaioken", false))
 	if kk and kaioken_aura == null:
@@ -261,7 +284,9 @@ func update(dt: float, a: Dictionary = {}) -> void:
 	if _cam_d2 > HAIR_MOTION_RANGE * HAIR_MOTION_RANGE:
 		return   # cape and sash tails hold still beyond the motion range
 	if cape != null:
-		var target := minf(0.9,float(a.get("speed",0))*0.08)+sin(_t*(14 if _charge_time>0 else 3))*(0.07 if _charge_time>0 else 0.03)
+		# the cape hangs from the chest: what the body already leans forward is not lifted again (it stood up like a board)
+		var chest := (cape.get_parent() as Node3D).basis * skeleton.get_bone_global_rest(skeleton.find_bone("DEF-spine.003")).basis.inverse() * Vector3.UP
+		var target := maxf(0.0,minf(0.9,float(a.get("speed",0))*0.08)-maxf(0.0,atan2(chest.z,chest.y)))+sin(_t*(14 if _charge_time>0 else 3))*(0.07 if _charge_time>0 else 0.03)
 		target += _wind_lift(0.05, 3.1)   # a headwind lifts the cape back, a tailwind presses it forward
 		_cape_spring = MotionStyle.spring(_cape_spring.x,_cape_spring.y,target,dt,10)
 		cape.transform = cape_base*Transform3D(Basis.from_euler(Vector3(_cape_spring.x,0,0)),Vector3.ZERO)
@@ -315,6 +340,8 @@ func _outline_lod() -> void:
 		return
 	_ink_on = on
 	material.next_pass = outline_material() if on else null
+	for g in garments:
+		g.material_override = garment_mats[0 if on else 1]
 	if hair != null and (hair.material_override == _toon_hair or hair.material_override == _toon_hair_far):
 		hair.material_override = _toon_hair if on else _toon_hair_far
 	for mi: MeshInstance3D in find_children("*", "MeshInstance3D", true, false):
@@ -325,13 +352,16 @@ func _outline_lod() -> void:
 ## Runtime expressions (2026-12-13): blinking, the mouth moving while talking, fierce in combat, pained when hit,
 ## determined while transforming or powering up. Within FACE_RANGE only; uniforms are written when they change.
 func _update_face(dt: float, a: Dictionary) -> void:
+	_head_light(_cam_d2 <= FACE_RANGE * FACE_RANGE)
 	if _cam_d2 > FACE_RANGE * FACE_RANGE:
 		return
 	var want := _face_base
 	if a.has("face"): want = int(a.face)   # a staged expression (SceneStage)
 	elif a.get("dead", false): want = 5
 	elif a.get("hurt", false): want = 5
-	elif anim.transforming() or a.get("charging", false) or float(a.get("beamCharge", 0.0)) > 0.05: want = 3
+	elif anim.transforming() or _charge_time > 0.35 or float(a.get("beamCharge", 0.0)) > 0.6: want = 6   # the power-up shout
+	elif a.get("charging", false) or float(a.get("beamCharge", 0.0)) > 0.05: want = 3
+	elif form_id != "" and _face_base != 4: want = 7
 	elif a.get("inCombat", false) or a.get("blocking", false) or anim.current_move != "" or anim.one_shot != "": want = 1 if _face_base != 4 else 4
 	if want != _face_now:
 		_face_now = want
@@ -353,6 +383,25 @@ func _update_face(dt: float, a: Dictionary) -> void:
 	if mouth != _mouth:
 		_mouth = mouth
 		material.set_shader_parameter("mouth_open", mouth)
+
+## The cel light on the head works in the head's own frame (shaders/cel_light.gdshaderinc): where the head points and a
+## point before the face for the sun / shade test. Near the camera only.
+var _head_bone := -1
+var _head_lit := false
+func _head_light(on: bool) -> void:
+	on = on and is_anime() and is_inside_tree()
+	if on != _head_lit:
+		_head_lit = on
+		material.set_shader_parameter("head_lit", 1.0 if on else 0.0)
+	if not on:
+		return
+	if _head_bone < 0:
+		_head_bone = skeleton.find_bone("DEF-head")
+		material.set_shader_parameter("cel_soft_face", 1.0 if look.get("female", false) or str(look.get("age", "")) == "child" else 0.0)
+	var pose := skeleton.global_transform * skeleton.get_bone_global_pose(_head_bone)
+	var b := (pose.basis * skeleton.get_bone_global_rest(_head_bone).basis.inverse()).orthonormalized()
+	material.set_shader_parameter("head_basis", b)
+	material.set_shader_parameter("head_point", pose.origin + b * Vector3(0, 0.12, 0.26) * absf(body.scale.y * scale.y))
 
 ## Cape / sash lift from the wind along the fighter's back (radians): `k` per m/s, fluttering at `rate`.
 func _wind_lift(k: float, rate: float) -> float:
@@ -426,7 +475,8 @@ func add_piece(bone: String, frame: Transform3D, mesh: Mesh, mat: Material) -> M
 
 ## The hair piece for a style, refitted to a hairless race's own skull (_hair_fit, model space) when it has one.
 func _add_hair(style: String) -> MeshInstance3D:
-	var mi := add_piece("DEF-head", Hair.HEAD_SPACE, Hair.mesh(style), hair_material())
+	var mi := add_piece("DEF-head", Hair.HEAD_SPACE, Hair.mesh_for(look, style), hair_material())
+	mi.lod_bias = OutfitMesh.LOD_BIAS
 	if _hair_fit != Transform3D.IDENTITY:
 		var rest := skeleton.get_bone_global_rest(skeleton.find_bone("DEF-head"))
 		var h: Transform3D = hero.head if not hero.is_empty() else Transform3D.IDENTITY
@@ -484,6 +534,7 @@ static func outline_material() -> ShaderMaterial:
 	if _outline_mat == null:
 		_outline_mat = ShaderMaterial.new()
 		_outline_mat.shader = OUTLINE
+		_outline_mat.render_priority = Material.RENDER_PRIORITY_MIN   # before auras, water and effects
 	return _outline_mat
 
 ## Anime look: the body and hair switch to the cel shaders, every plain piece (belt, bands, tail, armour...) gets a
@@ -535,6 +586,7 @@ func _set_eyes(hex: int) -> void:
 	material.set_shader_parameter("eye_color", Parts.hx(hex))
 
 func _set_hair(c: Color, glow: float) -> void:
+	material.set_shader_parameter("scalp", Color(c, 0.0 if hair_base in ["", "mohawk", "topknot"] else 1.0))
 	if hair != null:
 		hair.set_instance_shader_parameter("hair_color", c)
 		hair.set_instance_shader_parameter("glow", glow)
@@ -585,7 +637,7 @@ func set_form(id: String) -> void:
 			hair = _add_hair(style)
 			_form_nodes.append(hair)
 		elif hair != null:
-			hair.mesh = Hair.mesh(style)
+			hair.mesh = Hair.mesh_for(look, style)
 		_set_hair(Parts.hx(fh.color), float(fh.get("glow", 0.3)))
 	if F.get("eyes") != null:
 		_set_eyes(int(F.eyes))
@@ -625,6 +677,8 @@ func set_form(id: String) -> void:
 	if F.get("aura") is Dictionary:
 		form_aura = Aura.create(F.aura)
 		form_aura.name = "FormAura"
+		if ape != null:   # the ape is drawn larger than its form's scale: its aura too
+			form_aura.scale = Vector3.ONE * GreatApe.VISUAL_SCALE
 		body.add_child(form_aura)
 		form_aura.flare()
 		_form_nodes.append(form_aura)
@@ -656,7 +710,7 @@ func _clear_form() -> void:
 	ape = null
 	skeleton.visible = true
 	if hair != null:
-		hair.mesh = Hair.mesh(hair_base)
+		hair.mesh = Hair.mesh_for(look, hair_base)
 		_set_hair(hair_color, 0.0)
 	_set_skin(skin, 0.0)
 	_set_eyes(base_eyes())

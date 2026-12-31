@@ -4,6 +4,8 @@ extends TestCase
 func _count(root: Node) -> int:
 	var n := 0
 	for c in root.find_children("*", "", true, false):
+		if str(c.name).ends_with("_far"):   # the light copy of the same plants beyond the swap distance
+			continue
 		if c is MultiMeshInstance3D:
 			n += c.multimesh.instance_count
 		elif c is MeshInstance3D:

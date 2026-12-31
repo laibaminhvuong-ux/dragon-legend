@@ -12,7 +12,7 @@ func test_kaiorb_band_and_top_stay_on_the_sphere() -> void:
 	ok(not l.is_empty(), "snake_way has the orb")
 	if l.is_empty():
 		return
-	var g := WorldLandmarks.build_one(zone, l)
+	var g := WorldLandmarks.build_one(zone, l, false)   # undressed: the kit tags all its merged meshes no_collision too
 	var r := float(l.get("radius", 34.0))
 	var worst := 0.0
 	for mi: MeshInstance3D in g.find_children("*", "MeshInstance3D", true, false):

@@ -46,6 +46,17 @@ static func _on_road(out: Dictionary, x: float, z: float, margin: float) -> bool
 			return true
 	return false
 
+## Adds a crop field unless it would lie across a street (left out, not moved: the random draws and all else stay the same).
+static func _add_field(out: Dictionary, f: Dictionary) -> void:
+	for rd: Dictionary in out.roads:   # in the field's own frame: does the street's centre line cross the field, grown by half the street?
+		var m := float(rd.w) * 0.5 + 0.5
+		var a := Vector2(float(rd.x1) - float(f.x), float(rd.z1) - float(f.z)).rotated(float(f.rot))
+		var b := Vector2(float(rd.x2) - float(f.x), float(rd.z2) - float(f.z)).rotated(float(f.rot))
+		var box := AABB(Vector3(-float(f.w) * 0.5 - m, -1.0, -float(f.d) * 0.5 - m), Vector3(float(f.w) + m * 2.0, 2.0, float(f.d) + m * 2.0))
+		if box.intersects_segment(Vector3(a.x, 0.0, a.y), Vector3(b.x, 0.0, b.y)) != null:
+			return
+	out.extras.append(f)
+
 static func _free(out: Dictionary, x: float, z: float, size: float, spacing: float) -> bool:
 	for b: Dictionary in out.buildings:
 		if Vector2(x - float(b.x), z - float(b.z)).length() < (maxf(float(b.w), float(b.d)) + size) * 0.5 + spacing:
@@ -109,7 +120,7 @@ static func _village(out: Dictionary, r: NoiseRules.Random32, radius: float, sty
 		for i in 5:
 			var a := r.next_float() * TAU
 			var d := radius * (0.55 + r.next_float() * 0.35)
-			out.extras.append({"kind": "field", "x": cos(a) * d, "z": sin(a) * d, "w": 18.0 + r.next_float() * 14.0, "d": 12.0 + r.next_float() * 10.0, "rot": r.next_float() * PI})
+			_add_field(out, {"kind": "field", "x": cos(a) * d, "z": sin(a) * d, "w": 18.0 + r.next_float() * 14.0, "d": 12.0 + r.next_float() * 10.0, "rot": r.next_float() * PI})
 		for attempt in 50:
 			var a := r.next_float() * TAU
 			var x := cos(a) * radius * 0.6; var z := sin(a) * radius * 0.6
@@ -192,7 +203,7 @@ static func _garden(out: Dictionary, r: NoiseRules.Random32, radius: float) -> v
 		out.buildings.append({"kind": "shrine", "x": x, "z": z, "w": 7.0, "d": 7.0, "h": 6.0, "rot": r.next_float() * TAU, "color": 0xcfc0a0})
 	for i in 4:
 		var a: float = r.next_float() * TAU
-		out.extras.append({"kind": "field", "x": cos(a) * radius * 0.6, "z": sin(a) * radius * 0.6, "w": 16.0, "d": 10.0, "rot": r.next_float() * PI})
+		_add_field(out, {"kind": "field", "x": cos(a) * radius * 0.6, "z": sin(a) * radius * 0.6, "w": 16.0, "d": 10.0, "rot": r.next_float() * PI})
 
 # ---------------------------------------------------------------------------------------- solid and enterable
 ## Houses, cabins and dome houses are hollow: four walls with a doorway on the front (+z) side, so you walk in.

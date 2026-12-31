@@ -1,11 +1,11 @@
 extends Node3D
 const DRAW_RANGE := 200.0   # metres; enemies further away are hidden and not animated
 # Combat presentation (port of web/src/combat/view.js, with better effects). Reads RuleCombat's entities and
-# events only; it never awards damage or rewards. Enemies are Fighters with name tags and health bars; ki blasts
-# glow and trail sparks; beams have a hot core and an impact burst; hits spark and float damage numbers.
+# events only; it never awards damage or rewards. Enemies are Fighters with name tags and health bars. Techniques and
+# hits are drawn by SkillDirector / FxPool; this view adds what belongs to the whole picture: swing strokes, dash,
+# take-off, landing and slam effects, camera shake and punch-in, the impact frame and speed lines (FxScreen).
 
 const ENERGY := preload("res://fx/shaders/energy.gdshader")
-const GLOW := preload("res://fx/shaders/glow_point.gdshader")
 const BAR := preload("res://fx/shaders/bar.gdshader")
 
 var combat: RuleCombat
@@ -22,10 +22,17 @@ var _attack_poses: Dictionary = {}
 var _reactions: Dictionary = {}
 var _charge_age := 0.0
 var _last_form := ""
-var _last_dash := false
 var _reaction_serial := 0
 var _hitstops: Dictionary = {}   # fighter id -> {serial, value}: impact freeze for attacker and victim (visual only)
 var _bar_mesh: QuadMesh
+var screen: FxScreen
+var _moves: Dictionary = {}      # fighter id -> {ground, flying, fall}: last frame, for take-offs, landings and slams
+var _slams: Array = []           # [{at, id, power}] finishers whose victim hits the ground a moment later
+var _dust_clock := 0.0
+var _clock := 0.0
+const DUST := {"grass": 0xc9b892, "dirt": 0xc7a47c, "sand": 0xe9d3a0, "snow": 0xf3f7ff, "rock": 0xb9b0a6, "stone": 0xbdb8b4, "white": 0xf2efe8, "water": 0xd6efff}
+const STROKES := {"jab": [0.0, 0.0], "cross": [0.1, 0.0], "hook": [0.15, 0.25], "palm_strike": [0.0, 0.0], "leg kick": [0.0, -0.75], "knee": [1.35, -0.2],
+	"spin_kick": [0.1, 0.15], "uppercut": [1.45, 0.1], "axe_kick": [1.5, 0.2]}   # tilt of the swing (rad), height off the chest (m)
 
 func _init(c: RuleCombat, cam: Camera3D) -> void:
 	name = "Combat"
@@ -44,8 +51,34 @@ func _init(c: RuleCombat, cam: Camera3D) -> void:
 	skill_fx = SkillDirector.new(); skill_fx.name = "SkillFX"; add_child(skill_fx)
 	skill_fx.bind(Events, _resolve_fighter, str(Settings.get_value("quality")) if Engine.get_main_loop() is SceneTree and (Engine.get_main_loop() as SceneTree).root.has_node("Settings") else "medium")
 	skill_fx.ghost_factory = _ghost
+	skill_fx.ground = _ground_y
+	skill_fx.weight_of = _weight
+	screen = FxScreen.new(); screen.camera = cam; add_child(screen)
+
+func _enter_tree() -> void:
+	var pool := FxPool.of(self)
+	pool.ground = _ground_y
+	pool.setup(skill_fx.quality)
+
+func _ground_y(x: float, z: float) -> float:
+	return combat.zone.height_at(x, z)
+
+## How heavy a hit looks: 1 = a fifth of the victim's health or more.
+func _weight(d: Dictionary) -> float:
+	return clampf(float(d.get("amount",0))/maxf(1,float(_entity(str(d.get("id",""))).get("maxHealth",100)))*5,0.2,1.0)
+
+func _follow() -> FollowCamera:
+	return get_parent().get("follow") as FollowCamera if get_parent() != null else null
+
+## Shakes the camera for something at `pos`: full strength within 8 m of the player, nothing past 45 m.
+func jolt(pos: Vector3, amount: float, punch := 0.0) -> void:
+	var f := _follow()
+	if f == null: return
+	var near := 1.0 - smoothstep(8.0, 45.0, pos.distance_to(combat.p.pos))
+	if near > 0.0: f.shake(amount * near, punch * near)
 
 func _exit_tree() -> void:
+	if is_instance_valid(FxPool.current) and FxPool.current.ground.get_object() == self: FxPool.current.ground = Callable()
 	for sig: Signal in [Events.attack, Events.damage, Events.avatar_strike]:
 		for c in sig.get_connections():
 			if c.callable.get_object() == self:
@@ -71,7 +104,7 @@ func _on_damage(d: Dictionary) -> void:
 	var pos: Vector3 = RuleRuntime.vector(d.get("pos", Vector3.ZERO))
 	var player_hit := str(d.get("id", "")) == "player"
 	var entity := _entity(str(d.get("id","")))
-	var weight := clampf(float(d.get("amount",0))/maxf(1,float(entity.get("maxHealth",100)))*5,0.2,1.0)
+	var weight := _weight(d)
 	var incoming: Vector3 = pos-combat.p.pos if not player_hit else combat.p.pos-_nearest_enemy_position()
 	var yaw := float(entity.get("yaw",0))
 	_reaction_serial += 1
@@ -84,6 +117,9 @@ func _on_damage(d: Dictionary) -> void:
 		for who: String in [str(d.get("id","")), str(d.get("source_id",""))]:
 			if who != "":
 				_hitstops[who] = {"serial": _reaction_serial, "value": hs}
+	if d.get("guard_breaker", false) and not player_hit and _moves.get(str(d.get("id", "")), {}).get("block", false):
+		audio.play_cue("guard_break", pos, 1.2)   # the player's own is heard through CombatAudio.update_player
+	_impact_feel(d, pos, weight, player_hit)
 	_push_player_presentation()
 	var l := _label(("GUARD " if d.get("blocked", false) else "") + str(roundi(float(d.get("amount", 0)))), Color("#ff8279") if player_hit else Color("#ffe294"), 42)
 	l.position = pos + Vector3(randf_range(-0.3, 0.3), 0.2, 0)
@@ -91,6 +127,52 @@ func _on_damage(d: Dictionary) -> void:
 	effects.append({"node": l, "life": 1.0, "kind": "text"})
 	while effects.size() > 32:
 		_remove(effects.pop_front())
+
+## Camera and screen answer to a hit the player deals or takes; a finisher also gets the impact frame and a slam.
+func _impact_feel(d: Dictionary, pos: Vector3, weight: float, player_hit: bool) -> void:
+	var mine := player_hit or str(d.get("source_id", "")) == "player"
+	var finisher: bool = d.get("finisher", false) and not d.get("blocked", false)
+	if mine:
+		jolt(pos, 0.62 if finisher else 0.16 + 0.2 * weight, 1.0 if finisher else 0.0)
+	if not finisher: return
+	if mine:
+		screen.impact(pos, _hex(d.get("color"), 0xffdca0))
+		screen.speed(pos, 1.0)
+	if float(d.get("knockback", 0.0)) >= 0.45 or d.get("launch", false):
+		_slams.append({"at": _clock + 0.34 + float(d.get("hitstop", 0.0)), "id": str(d.get("id", "")), "power": 1.0 if d.get("launch", false) else 0.75})
+		if _slams.size() > 4: _slams.pop_front()
+
+## Dash, take-off, landing and slam effects for one fighter, from how its rule entity moved since the last frame.
+func _movement_fx(e: Dictionary, color: Color) -> void:
+	var id := str(e.id); var pos: Vector3 = e.pos; var vel: Vector3 = e.vel
+	var now := {"ground": bool(e.get("onGround", true)), "flying": bool(e.get("flying", false)), "fall": minf(0.0, vel.y), "dash": bool(e.get("dashing", false)), "block": bool(e.get("blocking", false))}
+	var was: Dictionary = _moves.get(id, now)
+	_moves[id] = now
+	var pool := FxPool.of(self)
+	if pool == null: return
+	if now.dash and not was.dash:
+		var dir := Vector3(vel.x, 0, vel.z)
+		dir = dir.normalized() if dir.length_squared() > 0.1 else Vector3(sin(float(e.yaw)), 0, cos(float(e.yaw)))
+		pool.dash(pos, dir, color)
+		var ghost := _ghost(id, color) if pool.quality != "low" else null
+		if ghost != null and ghost.get_child_count() > 0:
+			skill_fx.add_child(ghost); skill_fx.fade_ghost(ghost, 0.32)
+		if id == "player": screen.speed(pos + Vector3.UP + dir * 3.0, 0.8)
+	if now.flying and not was.flying and pool.near_ground(pos, 1.5):
+		pool.take_off(Vector3(pos.x, _ground_y(pos.x, pos.z) + 0.05, pos.z), color)
+		if id == "player": jolt(pos, 0.25)
+	if now.ground and not was.ground and float(was.fall) < -5.0:
+		var power := clampf(-float(was.fall) / 14.0, 0.4, 1.6)
+		pool.land(pos + Vector3.UP * 0.05, power)
+		if power > 1.1: pool.slam(pos, power * 0.6)
+		if id == "player": jolt(pos, 0.15 * power)
+
+func _update_slams() -> void:
+	while not _slams.is_empty() and float(_slams[0].at) <= _clock:
+		var s: Dictionary = _slams.pop_front()
+		var e := _entity(str(s.id)); var pool := FxPool.of(self)
+		if e.is_empty() or pool == null or not pool.near_ground(e.pos, 1.5): continue
+		pool.slam(e.pos, float(s.power)); jolt(e.pos, 0.3 * float(s.power))
 
 func _on_avatar_strike(d: Dictionary) -> void:
 	var pos: Vector3 = RuleRuntime.vector(d.get("pos", Vector3.ZERO))
@@ -131,14 +213,10 @@ func _ghost(id: String, color: Variant) -> Node3D:
 	if f == null or not is_instance_valid(f):
 		return null
 	var ghost := Node3D.new()
-	var mat := StandardMaterial3D.new()
-	var c: Color = color if color is Color else _hex(color)
-	mat.albedo_color = Color(c.r, c.g, c.b, 0.35)
-	mat.emission_enabled = true; mat.emission = c; mat.emission_energy_multiplier = 1.4
-	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	var mat := ShaderMaterial.new(); mat.shader = preload("res://fx/shaders/fx_ghost.gdshader")
+	mat.set_shader_parameter("tint", color if color is Color else _hex(color))
 	for mi: MeshInstance3D in f.find_children("*", "MeshInstance3D", true, false):
-		if not mi.is_visible_in_tree() or mi.mesh == null:
+		if not mi.is_visible_in_tree() or mi.mesh == null or mi.get_parent() is Aura:
 			continue
 		var copy := MeshInstance3D.new()
 		copy.mesh = mi.mesh if mi.skin == null else _baked_pose(mi)
@@ -155,7 +233,23 @@ static func _baked_pose(mi: MeshInstance3D) -> Mesh:
 	var baked: Variant = mi.call("bake_mesh_from_current_skeleton_pose") if mi.has_method("bake_mesh_from_current_skeleton_pose") else null
 	return baked if baked is Mesh else mi.mesh
 
+## How big an enemy is drawn: 1 = a person. The Great Ape's body stands taller than its form size says.
+static func body_size(e: Dictionary) -> float:
+	var form := str(e.get("form", ""))
+	var size := float(e.get("scale", 1.0)) * maxf(1.0, float(Data.forms.get(form, {}).get("size", 1.0)))
+	return size * GreatApe.VISUAL_SCALE if form in ["Oozaru", "GoldenOozaru"] else size
+
 func update_view(dt: float) -> void:
+	_clock += dt
+	var pool := FxPool.of(self)
+	if pool != null:
+		pool.paused = dt <= 0.0
+		_dust_clock -= dt
+		if _dust_clock <= 0.0:
+			_dust_clock = 0.5
+			pool.dust = _hex(DUST.get(combat.zone.surface_at(combat.p.pos.x, combat.p.pos.z), 0xc9b892))
+	screen.update(dt)
+	if dt > 0.0: _update_slams()
 	audio.set_paused(dt<=0)
 	_update_avatar(dt)
 	_update_player_presentation(dt)
@@ -203,19 +297,26 @@ func update_view(dt: float) -> void:
 		f.set_terrain(combat.zone)
 		f.presentation = _presentation(e)
 		if e.has("form"):   # a boss phase transformation (rules/rift_patrol.gd); set_form is a no-op when unchanged
+			if v.get("form", str(e.form)) != str(e.form) and str(e.form) != "": audio.play_cue("surge", pos, 1.2)
+			v.form = str(e.form)
 			f.set_form(str(e.form))
 		f.update(dt, {"yaw":e.yaw,"speed": Vector2(vel.x, vel.z).length(), "onGround": e.get("onGround", true), "attackSerial": e.attackSerial,
 			"attackKind": e.attackKind, "hurt": float(e.get("hurtUntil", 0.0)) > combat.clock})
-		var form_size := maxf(1.0, float(Data.forms.get(str(e.get("form", "")), {}).get("size", 1.0))) if str(e.get("form", "")) != "" else 1.0
-		var height := 2.2 * float(e.get("scale", 1.0)) * form_size   # name tag and bar above a giant boss (Giant / Great Ape phase)
-		(v.tag as Label3D).position = pos + Vector3(0, height + 0.3, 0)
+		if dt > 0.0: _movement_fx(e, Color(0.85, 0.93, 1.0))
+		var size := body_size(e)
+		var height := 2.2 * size   # name tag and bar above a giant boss (Giant / Great Ape phase)
+		var big := sqrt(size) if size >= FollowCamera.GIANT else 1.0   # readable from the camera's distance to a giant
+		(v.tag as Label3D).position = pos + Vector3(0, height + 0.3 * big, 0)
+		(v.tag as Label3D).scale = Vector3.ONE * big
 		(v.tag as Label3D).modulate = Color("#8cff9c") if str(e.get("kind", "")) == "ally" else (Color("#ff6655") if float(e.get("windup", 0.0)) > 0.0 else (Color("#ffd17c") if e.get("boss", false) else Color("#f3d9d9")))
 		var bar: MeshInstance3D = v.bar
 		bar.position = pos + Vector3(0, height, 0)
+		bar.scale = Vector3.ONE * big
 		bar.set_instance_shader_parameter("fill", clampf(float(e.health) / maxf(1.0, float(e.maxHealth)), 0.0, 1.0))
 		bar.set_instance_shader_parameter("flash", 1.0 if float(e.get("windup", 0.0)) > 0.0 else 0.0)
 	for id: String in views.keys():
 		if not seen.has(id):
+			_moves.erase(id)
 			var v: Dictionary = views[id]
 			(v.fighter as Fighter).dispose(); (v.tag as Node).queue_free(); (v.bar as Node).queue_free()
 			views.erase(id)
@@ -353,10 +454,19 @@ func _on_attack(d: Dictionary) -> void:
 		"hold_min":float(recipe.get("hold_min",0.0)),"release_window":float(recipe.get("release_window",0.45)),"recovery":float(recipe.get("recovery",0.45))}
 	_push_player_presentation()
 	var pos: Vector3 = e.pos+Vector3.UP*1.1
-	if kind in ["jab","cross","hook","leg kick","uppercut","palm_strike","knee","spin_kick","axe_kick"]:
-		var fx := _flourish("arc",pos,Color("d9efff"))
-		fx.rotation.y = e.yaw
-		audio.play_cue("whoosh",pos)
+	if STROKES.has(kind):
+		var stroke: Array = STROKES[kind]
+		var forward := Vector3(sin(float(e.yaw)),0,cos(float(e.yaw)))
+		var finisher := bool(d.get("finisher",false))
+		if float(stroke[0])==0.0 and kind!="leg kick":   # a straight: a thrust of drawn lines, no arc
+			var pool := FxPool.of(self)
+			if pool!=null: pool.streaks(pos+Vector3.UP*0.25,4,13.0,0.9,0.14,Color("d9efff"),forward,0.12)
+		else:
+			var fx := _flourish("arc",pos+Vector3.UP*(0.2+float(stroke[1])),Color("ffe9b0") if finisher else Color("d9efff"))
+			var side := -1.0 if int(e.attackSerial)%2 else 1.0
+			fx.basis = Basis(Vector3.UP,float(e.yaw))*Basis(Vector3.FORWARD,float(stroke[0])*side)
+			fx.scale = Vector3.ONE*(1.45 if finisher else 1.15)*float(e.get("scale",1.0))
+		audio.play_cue("whoosh",pos,1.4 if finisher else 0.7 if kind=="jab" else 1.0)
 func _presentation(e: Dictionary) -> Dictionary:
 	var a := {}
 	var vel: Vector3 = e.get("vel",Vector3.ZERO)
@@ -438,10 +548,10 @@ func _update_player_presentation(dt: float) -> void:
 		_last_form = str(combat.p.form)
 		if _last_form!="":
 			_flourish("surge",combat.p.pos+Vector3.UP*0.1,color)
+			jolt(combat.p.pos,0.55,0.8)
+			screen.speed(combat.p.pos+Vector3.UP,0.9)
 			audio.play_cue("surge",combat.p.pos,MotionStyle.for_form(_last_form).weight)
-	if combat.p.dashing and not _last_dash:
-		_flourish("surge",combat.p.pos+Vector3.UP*0.6,color)
-	_last_dash = combat.p.dashing
+	if dt>0: _movement_fx(combat.p,color.lerp(Color.WHITE,0.35))
 
 func _push_player_presentation() -> void:
 	if get_parent()==null: return

@@ -1571,3 +1571,91 @@ Replays fire the same hooks with first=false, so key once-only scenes on your ow
 - Rules (`rules/story.gd`): `guide_event(id)` / `stop_event_guide()` (slot.story.flags.eventGuide), `event_target`, `event_route` (navigation() returns it first, kind "event"; cleared within 6 m with a notify), `event_travel(id)` (only to unlocked areas, level gate, same-planet flight or map load via the factored `_go`; rift → `game.enter_rift_hub()`). travel_to now calls `_go` (same behaviour).
 - UI: `ui/event_map.gd` (EventMap; `EventMap.rows(story, date)` static), opened by interact at the map table (`PlayUi.near_guild_map`, HUD prompt wins over NPC prompts there), the pause menu Fighter tab button, the world map's "Event Map" button (`WorldMap.open_events`). QuestDirection caption "Event". Dev `--screen=events`.
 - Tests: `tests/rules/test_guild_events.gd`, `tests/world/test_guild_hall.gd`, `tests/scenes/test_event_map.gd`.
+
+## Claude (subagent): TASK GW, painted Blender pipeline (2026-12-30) — for GB1 / GB2
+- **Trim sheet, painted in numpy inside Blender** (`tools/blender/world_snow_atlas.py`, ~30 s, no photo input): `noise()` periodic 1/f, `tones()` flat gouache steps with brushy edges, `wood()`, `stones()`/`paint_stone()`, `shade()` (light/dark edges from height), `put()` writes a strip/cell to albedo + height + roughness + emission + snow; `normal()`; three PNGs: albedo, normal, mask (R emission, G roughness, B snow). Horizontal strips tile along U (4 m); the bottom rows are 512 px cells (window, log end, cloth, swatches). Import settings: VRAM compressed (`compress/mode=2`, `high_quality=true`), mipmaps on.
+- **Models** (`world_snow_models.py`): class `Part` (box, log, lathe, tube, quad) writes vertices + UVs + vertex colour; AO is baked in Blender into the colour. Vertex colour: R = AO, G = open to the sky, B = tone per piece (break up repeats), A = where the per-building tint applies. **Winding check:** a closed part must have positive volume, otherwise it shows its inside (black blotches; cost me a round). TRIANGULATE modifier before glTF export or tangents fail.
+- **One mesh, any footprint** (`world/shaders/snow_kit.gdshader` + `WorldSnowKit.cabin`): instance uniforms `fit` (rules half size + wall height) and `base` (model's) stretch only the middle of walls in the vertex shader; UV2.x says what a vertex is (100 wall, 200 roof, 300 drift, else a rigid part's anchor), so doors, windows and corners never stretch. Same mesh + same material = the renderer batches all buildings.
+- **Painted light:** copy `light()` + `paint_light()` (`world/shaders/snow_paint.gdshaderinc`): broad lit plane, short soft edge, flat shadow plane. AO is coloured (violet), not grey.
+- **Traps:** `MeshMerge` drops UVs: give model nodes meta `"spin"` to keep them out, `LandmarkCollision` skips those too, so record the old code-built pieces for collision (`LandmarksXmas.solid()`). Load meshes behind a mutex (towns build on a worker thread). `WorldSnowKit.has()` / `force_missing` = fallback to the code-built mesh.
+- `town.gd`: my hooks are only the `kit`/`style == "snowvillage"` branches (`_snow_road`, `_snow_dressing`, `_footpath`, `_kit_cabin`). Please keep them; the file is GB1's now.
+
+## Claude (subagent): TASK GB2, landmark kit (2026-12-30) — claimed: world/landmarks*.gd (not xmas), world/landmark_kit.gd, world/shaders/landmark_kit.gdshader, assets/models/landmarks/**, tools/blender/lm_*.py
+- Shared painted surfaces any building can use: `assets/models/landmarks/lm_paint.png` + `lm_relief.png` (Texture2DArray, 16 tiling 3 m materials: plaster stone brick plank timber tile thatch panel enamel gold rock leaf paving crystal shell concrete), drawn by `world/shaders/landmark_kit.gdshader`: one material for everything, tint + material index in the vertex colour, so a whole building is one draw call.
+
+## Claude (subagent): TASK GB1, shared painted building look (2026-12-30) — for GB2
+- **Pieces without UVs** (primitives, MeshMerge output, LandmarkCollision-safe): `WorldTownKit.paint(0xRRGGBB, kind, {size, rough, metal, glow})` (`godot/world/town_kit.gd`, shader `world/shaders/build_piece.gdshader`). kind = plain | plaster | stone | boards | tiles | metal | glass | courses (round stone walls) | paving. World-space patterns, any rotation/size, one cached material per look so merging still works. Swap it in for a flat StandardMaterial3D.
+- **Functions** for your own shader: `world/shaders/build_paint.gdshaderinc` (bp_gouache, bp_ao, bp_foot, bp_light; includes GW's snow_paint).
+- **Trim atlas** `assets/models/town/town_{albedo,normal,mask}.png` (2048, `tools/blender/town_atlas.py`): plaster, roof tiles, painted boards, thatch, beam, fitted stone, metal trim, window ribbon; cells: cottage window, round window, door, 16 swatches. Layout (metres per tile) = `STRIP` / `CELL` / `SW` in `tools/blender/town_lib.py`; near-white strips are tintable. Shader for UV models: `world/shaders/build_kit.gdshader` (COLOR r AO, g flutter, b tone, a tint channel 0 / 1/3 wall / 2/3 roof / 1 accent; instance uniforms tint_wall, tint_roof, tint_accent; leave `base` alone for props).
+
+## Claude: TASK GB2 finished (2026-12-30), landmark kit and 41 models
+- Flow: `WorldLandmarks.build_one` builds the old pieces (recorded for LandmarkCollision), then `LandmarkKit.finish` redraws them. `model("id")` / `LandmarkKit.replace` hides every piece added SO FAR and shows `assets/models/landmarks/<id>.glb`, so add pieces that must stay visible after that call. `build_one(zone, l, false)` = undressed pieces only.
+- Say what a material is with `mat(..., {"kind": "stone"})`; without it `guess()` reads colour and gloss.
+- Finished kit meshes all carry `no_collision`: do not use that tag in a test to find one particular mesh.
+- Rebuild: `~/.local/bin/blender -b --factory-startup -t 3 -P tools/blender/lm_models.py -- <type ...>`, then a Godot import. Preview: `godot/tools_lm.gd` (`--old=1` = code-built look). `DL_LMKIT=0` switches the kit off.
+- For GB1: `TownStream._finish_job()` and `_exit_tree()` (world/town_stream.gd) deadlock when the main thread waits for the worker while town_kit.gd reads mesh arrays. Before each wait add `while not WorkerThreadPool.is_task_completed(_job): RenderingServer.force_sync()` (proved in a small script, not in the game).
+
+## Codex — resumed graphics validation, claiming (2026-12-30)
+The paused graphics work resumes. First scope: the TownStream worker/render deadlock blocking GB1/GB2 validation. Claiming `godot/world/town_stream.gd`, new town-stream regression fixtures/tests, and narrow handoff updates. Preserve all unfinished artwork and other agents' files. Old-session claims remain on their original files; this claim does not take over town/character/VFX implementations. No commit, installer build, install, push or publish.
+
+### Codex — narrow follow-up claims from validation (2026-12-30)
+Town streaming regression: 4/4 headless and 4/4 Windows Vulkan. All four existing town behavior tests now finish. Taking over only the paused GB1 footprint test (`godot/tests/world/test_town_kit.gd`) and GC outfit asset compatibility (`godot/characters/outfit_mesh.gd`, `godot/tests/characters/test_outfit_mesh.gd`): office wall tests currently sample vertices in an empty height band, and older Wayfarer assets lack the newer `show_arm` metadata, aborting fighter dressing. Source art and other paused GC/GB1 work stay intact.
+- Also claiming `godot/tests/network/test_coop_task_f.gd` only: its fresh-Earth fixture clears `planet:earth` but leaves `planet:earth:xmas`, causing the three previously documented order-dependent full-suite failures during Winter Festival. Correct fixture isolation and cover both event modes; no network runtime change.
+
+## Codex — graphics stability pass verified, claims released (2026-12-30)
+- `TownStream._wait_for_job()` pumps RenderingServer before joining a pending worker, yields 1 ms to avoid busy spinning, and is shared by flush/teardown; normal frame polling remains nonblocking. Four small mesh-worker regression cases pass headless and on Windows Vulkan.
+- OutfitMesh reads baked `show_arm` when present and otherwise uses the outfit's original sleeve cutoff (Wayfarer 0.34, Ridge 0.15). Regression loads temporary legacy mesh assets and checks garment loading/body visibility against the current assets; binary art unchanged.
+- Town-kit footprint checks intersect actual wall triangles at chest height, including panels beside recessed windows; original tolerances, height and doorway checks remain. Co-op fresh-Earth fixture clears ordinary and seasonal keys and tests both modes.
+- Final `tools/godot_test.sh --check-data`: **571 passed, 0 failed**, exit 0; **47 tables verified**. Existing post-suite focus/resource diagnostics persist. `git diff --check` passes. Report: `.agent-handoff/reports/2026-12-30-graphics-resume-stability.md`.
+- Released `world/town_stream.gd`, `characters/outfit_mesh.gd`, `tests/world/test_town_stream.gd` (+ UID), `tests/world/test_town_kit.gd`, `tests/characters/test_outfit_mesh.gd`, `tests/network/test_coop_task_f.gd` and narrow handoff updates. Other paused artwork stays intact and still needs visual/performance review. No commit, installer build, installation, push or publish. Integrator retains those steps.
+
+## Claude (subagent): TASK GB1 finishing — claimed (2026-12-31)
+Claiming the GB1 files only: `godot/world/town.gd`, `godot/world/town_kit.gd`, `godot/world/town_stream.gd`, `godot/world/shaders/build_*`, `godot/assets/models/town/**`, `tools/blender/town_*.py`, `godot/tools_town.gd`, `godot/tests/world/test_town*.gd`. Landmarks, snow kit and landmarks_xmas stay untouched.
+
+## Claude (subagent): TASK GW finishing pass, claiming (2026-12-31)
+Files: `godot/world/{terrain,props,grass,water,atmosphere,sky_bodies,nature_kit,snow_kit,landmarks_xmas}.gd`, `godot/world/shaders/{terrain,rock,nature,grass,water,sky,clouds,snow_*,fir,twinkle*}.*` + `rock_paint`, `assets/models/{snow,nature}/**`, `tools/blender/world_*.py`, `tests/world/test_{snow_kit,nature_kit}.gd`. Not town*.gd, build_*, landmarks. No commit.
+
+## Claude (subagent): TASK GV resumed, claiming (2026-12-31)
+Finishing combat VFX: `godot/fx/**` (not combat_audio.gd / game_sfx.gd), `godot/scenes/play/{combat_view,follow_camera}.gd`, `godot/assets/fx/fx_*`, `tools/blender/fx_*.py`, `godot/tests/fx/{test_fx_pool,test_skill_presentation}.gd`. Existing work kept; no commit/build. Release note follows.
+
+## Claude (subagent): TASK GC resumed, claiming (2026-12-31)
+Finishing characters only: `godot/characters/**` (incl. shaders), `godot/assets/characters/**`, `tools/blender/char_*.py`, `godot/tools_gc.gd`, `godot/tools_bake_outfits.gd`, `godot/tests/characters/test_outfit_mesh.gd`. No data, rules, fx or world files.
+
+## Claude (subagent): TASK GV finished, claims released (2026-12-31)
+Cracks lie on the slope under the grass, giant-form bursts are capped, "Reduce flashes" also shrinks big bursts, foot-socket casts circle the chest, the impact frame cannot freeze under the pause menu; `fx/fx_bench.gd` fight/bench modes now really run the fight. Skills, forms, moves, clash, a fight and Low rendered and reviewed. fx tests 21/21. Fps before/after still needs an idle machine. No commit/build.
+
+## Claude (subagent): TASK GC also reworks the Great Ape body (2026-12-31)
+Adds `godot/tests/characters/test_great_ape.gd`, `tools/blender/char_ape.py` and `godot/assets/characters/ape/` to the GC claim above.
+
+## Claude (subagent): TASK GW finished, claims released (2026-12-31)
+Snow now lies on the ledges of the hills round Snowpeak (`WorldTerrain.snow_regions` includes the planet's snow fields), rock/snow meet the ground along a painted line, no grass on steep or mostly bare ground (`WorldTerrain.sample` also returns `up`), no snow on cabin inside walls. No zone data or terrain bake change. No commit.
+
+## Claude (subagent): TASK GC finished, claims released (2026-12-31)
+Wayfarer, Ridge School and new Orbit Vanguard outfits, sculpted hair with powered-up variants, shared clothes and LODs, and a new sculpted cel-shaded Great Ape (`tools/blender/char_ape.py`, `characters/shaders/ape.gdshader`). characters/ tests 133/133. Still for the lead: Orbit Vanguard suit and Comet hair in the creator data; the look of `goku` in `tools/godot_additions.mjs`. No commit/build.
+
+## Claude (subagent): TASK GB1 finished, claims released (2026-12-31)
+Town buildings are plain instances of the shared models again (imported LODs, no per-town merge: Amber City builds in about 1 s instead of 30 s, no grey boxes from afar). `TownStream.create` loads models and shaders on the main thread (`WorldTownKit.warm`): a cold worker `load()` hung flush/teardown. `town_mask.png` alpha now marks glass (0.5) vs tintable (1); needs a Godot import. Town tests 18/18. Town fps still to be measured on an idle machine. No commit/build.
+
+## Claude (subagent): data integration of new looks, claiming (2026-12-31)
+Files: tools/godot_additions.mjs, godot/data/*.json (export only), godot/rules/{schema,combat,story}.gd, godot/assets/LICENSES.md, godot/tests/characters/test_creator_starter.gd. No town, fx, characters or .agent-handoff files. No commit.
+
+## Claude (subagent): data integration finished, claims released (2026-12-31)
+Orbit Vanguard Armor and Comet Wave hair are creator choices; new fighters start in the Ridge School gi (saves and patrol trainees unchanged); licence rows added. characters/ rules/ core/ test_ui test_menus test_coop: 407 passed, 0 failed. No commit.
+
+## Claude (subagent): character/camera fixes after the final graphics check, claiming (2026-12-31)
+Files: `godot/characters/**`, `godot/assets/characters/**`, `tools/blender/char_*.py`, `godot/tools_{gc,bake_outfits}.gd`, `godot/fx/fx_bench.gd`, `godot/scenes/play/follow_camera.gd` plus the enemy health bar and creator preview code, and their tests. No world/town files. No commit.
+
+## Claude (subagent): world/town defect fixes after the final graphics check, claiming (2026-12-31)
+Files: `godot/world/**`, `godot/assets/models/{town,snow,nature}/**`, `tools/blender/{world,town}_*.py`, `godot/tools_town.gd`, `godot/tests/world/**`. No characters, camera, creator, fx_bench. No commit.
+
+## Claude (subagent): world/town defect fixes finished, claims released (2026-12-31)
+`sp_noise` (snow_paint.gdshaderinc) takes both cell corners from `floor()`: `i + 1` in the hash made hard seams far from the origin. Pod roof tiers have undersides, fir tops close to one tip, country streets have soft edges and rounded ends (`UV2.y` = street length), crystals have deep, ground-shaded feet. Rebuilt town_alien, snow_props and nature glb (need a Godot import). `--dusk=1` is a screenshot flag only; the game has no time of day. No commit.
+
+## Claude (subagent): character/camera defect fixes finished, claims released (2026-12-31)
+Ink outline is now an alpha pass (`outline.gdshader`, `fighter.gd outline_material`: lowest render priority), so it skips the depth and shadow passes. Outfits rebuilt (`char_outfits.py`: greaves clear the calf, closed soles). Locked giants (drawn size >= 2) get a farther camera and a bar above the head (`follow_camera.gd`, `combat_view.gd body_size`, `play.gd`, `bar.gdshader`). Creator uses linear tone mapping. `fx_bench.gd` hides on layer 21. Tests: `test_camera_zoom`, `test_presentation`, `test_outfit_mesh`. No commit.
+
+## Claude (subagent): water foam on bodies, claiming (2026-12-31)
+>> `godot/world/shaders/water.gdshader` only. No commit.
+
+## Claude (subagent): water foam on bodies finished, claim released (2026-12-31)
+`water.gdshader`: where the bed 0.55 m around a water pixel drops off (a body, not a shore), foam shrinks to a thin line. test_water 2/2, test_materials 2/2; rendered Low + Medium (lake, ocean shore). No commit.

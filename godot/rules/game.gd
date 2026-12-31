@@ -174,9 +174,11 @@ func update(dt: float,intents: Dictionary = {}) -> void:
 	time += dt
 	slot.playTime += dt
 	var previous: Vector3 = player.pos
+	zone.begin_motion_queries()
 	if player.health>0:
 		movement.step(player,intents,dt,zone)
 	RuleCollision.resolve(player,zone,previous)
+	zone.end_motion_queries()
 	if intents.get("transform",false) and player.health>0 and player.stun<=0:
 		var unlocked: Array = form_order()
 		var i: int = (unlocked.find(player.form)+1) % (unlocked.size()+1)

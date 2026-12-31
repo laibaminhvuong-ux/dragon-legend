@@ -121,8 +121,8 @@ static func gear(f: Fighter, id: String) -> void:
 				g.tube(PackedVector3Array([Vector3(0.04, 1.47, 0.09), Vector3(0.055, 1.4, 0.115), Vector3(0.06, 1.32, 0.12)]), 0.024, 0.02, 8, 8)), Parts.material(Color.hex((col << 8) | 0xff), 0.8))
 		"eyepatch":   # Commander Rudd: a black patch over the right eye and its strap
 			f.add_piece("DEF-head", Hair.HEAD_SPACE, Parts._mesh("eyepatch", func(g: Geo) -> void:
-				g.sphere(Transform3D(Basis.from_scale(Vector3(1.0, 0.85, 0.35)), Vector3(-0.038, 0.04, 0.104)), 0.024, 8, 12)
-				g.torus(Transform3D(Basis.from_euler(Vector3(0.2, 0, 0.25)), Vector3(0, 0.05, 0.0)), 0.108, 0.003, 32, 4)), Parts.material(Color.hex(0x121214ff), 0.6))
+				g.sphere(Transform3D(Basis.from_scale(Vector3(1.0, 0.85, 0.35)), Vector3(-0.040, 0.018, 0.104)), 0.029, 8, 12)
+				g.torus(Transform3D(Basis.from_euler(Vector3(0.2, 0, 0.25)), Vector3(0, 0.035, 0.0)), 0.110, 0.003, 32, 4)), Parts.material(Color.hex(0x121214ff), 0.6))
 		"gero_beard":   # Dr. Gerro: a white beard and moustache
 			f.add_piece("DEF-head", Hair.HEAD_SPACE, Parts._mesh("gero_beard", func(g: Geo) -> void:
 				g.sphere(Transform3D(Basis.from_scale(Vector3(1.0, 1.15, 0.7)), Vector3(0, -0.06, 0.07)), 0.06, 10, 14)

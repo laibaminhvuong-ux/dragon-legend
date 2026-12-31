@@ -61,7 +61,7 @@ func _init(owner_game: RefCounted,bus: Object = null) -> void:
 		if str(RuleTables.table("zones").get(area,{}).get("kind",""))=="interior":continue   # no trainees inside a building (in-game check 2026-11-13)
 		var base: Dictionary = camp_in(zone,area)
 		for i in 3:
-			spawn({"key":"patrol_"+area,"name":"Hostile Trainee","level":rpg.ZONE_LEVELS.get(area,1),"look":game.schema.default_look("Human").merged({"outfitTint":3},true),
+			spawn({"key":"patrol_"+area,"name":"Hostile Trainee","level":rpg.ZONE_LEVELS.get(area,1),"look":game.schema.default_look("Human").merged({"outfit":"Wayfarer","outfitTint":3},true),
 				"x":base.x+(0 if zone.def.terrain.has("path") else (i-1)*4),"z":base.z+i*4,"boss":false},i)
 	if technique not in available_techniques():
 		technique = "EnergyWave"
@@ -641,5 +641,7 @@ func update(dt: float,it: Dictionary) -> void:
 			e.cooldown = c.enemyCooldown
 		var previous: Vector3 = e.pos
 		var moving: bool = (planar>0.5 if returning else distance>reach*0.85) and e.windup<=0
+		zone.begin_motion_queries()
 		movement.step(e,{"move_x":delta.x/planar if moving else 0,"move_z":delta.z/planar if moving else 0},dt,zone)
 		RuleCollision.resolve(e,zone,previous)
+		zone.end_motion_queries()

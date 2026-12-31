@@ -96,7 +96,7 @@ extends RefCounted
 # cloth: how loose the clothes are (Cloth: 0 skin-tight suit/armour .. 1 very baggy gi); boot_trim / laces: the boots'
 # cuff trim line and wrap laces (defaults in BodyRegions.colours; laces the boot colour = plain boots).
 
-const ALL := ["Wayfarer", "TurtleGi", "WeightedGi", "CraneGi", "SaiyanArmor", "EliteArmor", "SaiyanSuit", "FrostArmor",
+const ALL := ["Wayfarer", "RidgeGi", "VanguardSuit", "TurtleGi", "WeightedGi", "CraneGi", "SaiyanArmor", "EliteArmor", "SaiyanSuit", "FrostArmor",
 	"PrideTrooper", "NamekRobe", "GiantsRobe", "AngelRobe", "CapsuleCorp", "MajinVest", "FriezaForce",
 	"FestiveGi", "CozySweater", "WinterCloak", "RibbonVest", "SnowflakeRobe"]
 ## A region colour that shows the skin instead of cloth (BodyRegions.colours).
@@ -128,7 +128,11 @@ static func parts(outfit: String, tint: int) -> Dictionary:
 			return {"top": tint, "pants": 0x2a3a5a, "shoes": 0x2a2a2a, "sleeves": true, "cloth": 0.35, "boot_trim": 0xf2f2f2, "laces": 0x2a2a2a, "rough": 0.7}
 		"Wayfarer":   # 2026-12-13 original starter: cropped travel jacket (tint) over a shirt, slate trousers, leather belt + boots, compass emblem
 			var inner := 0xd9cfb8 if Color.hex((tint << 8) | 0xff).get_luminance() < 0.15 else 0x46403a   # dark shirt (light one under a black jacket)
-			return {"top": tint, "inner": inner, "undershirt": inner, "pants": 0x2c2e34, "shoes": 0x5a3a26, "belt": 0x4a3020, "sleeves": true, "cloth": 0.35, "boot_trim": 0xd8b26a, "laces": 0x5a3a26, "emblem": 0xd8b26a, "rough": 0.72}
+			return {"top": tint, "inner": inner, "undershirt": inner, "pants": 0x4a4f62, "shoes": 0x5a3a26, "belt": 0x4a3020, "sleeves": true, "cloth": 0.35, "boot_trim": 0xd8b26a, "laces": 0x5a3a26, "emblem": 0xd8b26a, "rough": 0.72}
+		"RidgeGi":   # 2026-12-30 Ridge School training gi (Blender mesh: OutfitMesh): sleeveless wrap (tint), bone border, charcoal high-neck undershirt and trousers
+			return {"top": tint, "inner": 0x34323c, "undershirt": 0x34323c, "pants": 0x3b3947, "shoes": _shade(tint, 0.62), "sash": 0xe6dabf, "wrist": 0xe9e0cb, "belt": 0x34323c, "cloth": 0.6, "boot_trim": 0xf0e6cf, "laces": 0xe9e0cb, "rough": 0.8}
+		"VanguardSuit":   # 2026-12-31 Orbit Vanguard armour (Blender mesh: OutfitMesh): slanted plate (tint), gunmetal lames, ink-blue suit, mint edges, one shoulder guard
+			return {"top": tint, "inner": 0x2c3145, "undershirt": 0x2c3145, "pants": 0x2c3145, "shoes": 0x474e63, "sash": _shade(tint, 0.62), "wrist": 0x5d6880, "belt": 0x5d6880, "sleeves": true, "cloth": 0.0, "boot_trim": 0x9fe0cf, "laces": 0x474e63, "rough": 0.5}
 		# Winter Festival outfits (0.0.9; unlocked by the festival quests, tools/xmas_looks.mjs). Fixed colours (no tint);
 		# "gear" = XmasParts / Parts.gear ids worn with the outfit (Parts.dress).
 		"FestiveGi":   # red gi, white fur trim, floppy festive hat

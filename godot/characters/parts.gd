@@ -136,24 +136,36 @@ static func dress(f: Fighter, parts: Dictionary, race_id: String, skin: Color) -
 		f.add_skin_piece(f.add_piece("DEF-head", Hair.HEAD_SPACE, _mesh("namek_ears", func(g: Geo) -> void:
 			for s in [1, -1]:
 				g.tube(_offset([Vector3(0, 0, 0), Vector3(s * 0.04, 0.018, -0.015), Vector3(s * 0.085, 0.045, -0.04)], Vector3(s * 0.088, 0.03, -0.005)), 0.022, 0.002, 12, 10)), material(skin, 0.55)), 1.0)
-	if rp.patches:
+	var clothed := OutfitMesh.available(f)   # real clothes: what they cover would stand out through the cloth
+	var sleeved := clothed and str(f.look.outfit) != "RidgeGi"
+	if rp.patches and not sleeved:
 		for s in [1, -1]:
 			f.add_piece("DEF-upper_arm." + ("L" if s > 0 else "R"), Transform3D.IDENTITY, _mesh("namek_patch%d" % s, func(g: Geo) -> void:
 				g.sphere(Transform3D(Basis.from_scale(Vector3(1.6, 0.55, 0.95)), Vector3(s * 0.33, 1.47, -0.062)), 0.05)), material(Color.hex(0xd88a9aff), 0.5))
 	if rp.dome:
 		f.dome = f.add_piece("DEF-head", Hair.HEAD_SPACE, _mesh("dome", func(g: Geo) -> void:
 			g.cap(Transform3D(Basis.from_scale(Vector3(1.04, 0.95, 1.12)), Vector3(0, 0.075, -0.01)), 0.108, PI * 0.36, PI * 0.46)), material(hx(dome_colour(f.look)), 0.15, 0.1))
+		var sk := Hair.skull(f.body_mesh.mesh)
+		if not sk.is_empty():   # sits close on this head's own skull: its size was made for the first mannequin's wider head
+			var size := Vector3(sk.w * 1.2, sk.w * 1.45, (sk.z1 - sk.z0) * 0.55)
+			var made := Vector3(1.04, 0.95, 1.12) * 0.108
+			var fit := Basis.from_scale(size / made)
+			f.dome.transform = f.skeleton.get_bone_global_rest(f.skeleton.find_bone("DEF-head")).affine_inverse() * Transform3D(fit, Vector3(0, sk.top + 0.012 - size.y, (sk.z0 + sk.z1) * 0.5) - fit * Vector3(0, 0.075, -0.01))
 	if rp.shells:
 		# bone-white shoulder domes and a chest plate: the armoured carapace of the Frost race (look.shellRgb / form shells)
 		var shell := material(hx(shell_colour(f.look)), 0.25, 0.05)
 		var shells: Array = []
-		for s in [1, -1]:
+		for s in ([] if sleeved else [1, -1]):
 			var dc := Vector3(s * 0.2, 1.455, -0.06)
 			shells.append(f.add_piece("DEF-upper_arm." + ("L" if s > 0 else "R"), Transform3D(Basis.from_scale(Vector3.ONE * pad), Vector3(dc.x * _sc(f, "shoulders"), dc.y, dc.z) - Basis.from_scale(Vector3.ONE * pad) * dc), _mesh("frost_dome%d" % s, func(g: Geo) -> void:
 				var h := SphereMesh.new(); h.radius = 0.075; h.height = 0.075; h.is_hemisphere = true; h.radial_segments = 24; h.rings = 8
 				g.add_primitive(h, Transform3D(Basis.from_euler(Vector3(0, 0, -s * 0.5)) * Basis.from_scale(Vector3(1.15, 0.9, 1.1)), Vector3(s * 0.2, 1.455, -0.06)))), shell))
-		shells.append(f.add_piece("DEF-spine.003", _fit(f, Vector3(0, 1.36, 0.0), _sc(f, "shoulders"), _sc(f, "chest")), _mesh("frost_chest", func(g: Geo) -> void:
-			g.sphere(Transform3D(Basis.from_scale(Vector3(1.5, 0.75, 0.42)), Vector3(0, 1.36, 0.075)), 0.09, 10, 18)), shell))
+		var chest_fit := _fit(f, Vector3(0, 1.36, 0.0), _sc(f, "shoulders"), _sc(f, "chest"))
+		if str(f.look.get("outfit", "")) == "FrostBody" and f.hero_body_kind() != "":   # this body's chest is deeper: the bare plate only showed as scraps (clothes hide it)
+			chest_fit.origin.z += 0.014
+		if not clothed:
+			shells.append(f.add_piece("DEF-spine.003", chest_fit, _mesh("frost_chest", func(g: Geo) -> void:
+				g.sphere(Transform3D(Basis.from_scale(Vector3(1.5, 0.75, 0.42)), Vector3(0, 1.36, 0.075)), 0.09, 10, 18)), shell))
 		f.set_meta("shells", shells)
 	if rp.tail == "frost":
 		f.add_skin_piece(f.add_piece("DEF-hips", Transform3D.IDENTITY, _mesh("frost_tail", func(g: Geo) -> void:

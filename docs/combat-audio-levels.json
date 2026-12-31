@@ -1,6 +1,6 @@
 {
   "metric": "full-clip PCM peak/RMS dBFS, not LUFS or perceptual loudness",
-  "source": "ElevenLabs Sound Effects (eleven_text_to_sound_v2) generated for this project on the owner's paid plan; one take per family from tools/sfx_prompts.json, variants _2/_3 derived by pitch/speed shift and EQ.",
+  "source": "ElevenLabs Sound Effects (eleven_text_to_sound_v2) generated for this project on the owner's paid plan; one take per family from tools/sfx_prompts.json, variants _2/_3 derived by pitch/speed shift and EQ. Families listed in layered are mixed from those takes and synthesized parts by tools/sfx_layers.py.",
   "generator": "tools/elevenlabs_sfx.py",
   "targets": {
     "metric": "full-clip RMS dBFS (not LUFS)",
@@ -9,11 +9,23 @@
     "one_shot_peak_ceiling": 0.7,
     "loop_peak_ceiling": 0.42
   },
-  "bank_count": 86,
-  "clip_count": 258,
+  "bank_count": 103,
+  "clip_count": 317,
   "seam_review_flags": [
     {
+      "file": "rush_charge_1.wav",
+      "flags": [
+        "head/tail energy differs > 6 dB"
+      ]
+    },
+    {
       "file": "rush_charge_2.wav",
+      "flags": [
+        "head/tail energy differs > 6 dB"
+      ]
+    },
+    {
+      "file": "rush_charge_3.wav",
       "flags": [
         "head/tail energy differs > 6 dB"
       ]
@@ -110,31 +122,31 @@
       ]
     },
     "wave_impact": {
-      "peak_dbfs_max": -10.055,
+      "peak_dbfs_max": -11.749,
       "rms_dbfs_min": -22.0,
       "rms_dbfs_max": -22.0,
       "clips": [
         {
           "file": "wave_impact_1.wav",
-          "peak_dbfs": -10.055,
+          "peak_dbfs": -12.796,
           "rms_dbfs": -22.0,
-          "seconds": 1.27,
+          "seconds": 1.14,
           "loop": false,
           "review_flags": []
         },
         {
           "file": "wave_impact_2.wav",
-          "peak_dbfs": -10.055,
+          "peak_dbfs": -11.749,
           "rms_dbfs": -22.0,
-          "seconds": 1.2153,
+          "seconds": 1.0909,
           "loop": false,
           "review_flags": []
         },
         {
           "file": "wave_impact_3.wav",
-          "peak_dbfs": -10.092,
+          "peak_dbfs": -12.365,
           "rms_dbfs": -22.0,
-          "seconds": 1.3298,
+          "seconds": 1.1937,
           "loop": false,
           "review_flags": []
         }
@@ -212,31 +224,39 @@
       ]
     },
     "blast_impact": {
-      "peak_dbfs_max": -3.161,
-      "rms_dbfs_min": -22.0,
-      "rms_dbfs_max": -22.0,
+      "peak_dbfs_max": -1.012,
+      "rms_dbfs_min": -16.722,
+      "rms_dbfs_max": -14.956,
       "clips": [
         {
           "file": "blast_impact_1.wav",
-          "peak_dbfs": -3.205,
-          "rms_dbfs": -22.0,
-          "seconds": 0.8,
+          "peak_dbfs": -1.012,
+          "rms_dbfs": -16.722,
+          "seconds": 0.6,
           "loop": false,
           "review_flags": []
         },
         {
           "file": "blast_impact_2.wav",
-          "peak_dbfs": -3.161,
-          "rms_dbfs": -22.0,
-          "seconds": 0.7655,
+          "peak_dbfs": -1.012,
+          "rms_dbfs": -16.185,
+          "seconds": 0.6,
           "loop": false,
           "review_flags": []
         },
         {
           "file": "blast_impact_3.wav",
-          "peak_dbfs": -3.239,
-          "rms_dbfs": -22.0,
-          "seconds": 0.8377,
+          "peak_dbfs": -1.012,
+          "rms_dbfs": -15.135,
+          "seconds": 0.6,
+          "loop": false,
+          "review_flags": []
+        },
+        {
+          "file": "blast_impact_4.wav",
+          "peak_dbfs": -1.012,
+          "rms_dbfs": -14.956,
+          "seconds": 0.6,
           "loop": false,
           "review_flags": []
         }
@@ -314,31 +334,31 @@
       ]
     },
     "disc_impact": {
-      "peak_dbfs_max": -3.182,
+      "peak_dbfs_max": -3.174,
       "rms_dbfs_min": -22.0,
       "rms_dbfs_max": -22.0,
       "clips": [
         {
           "file": "disc_impact_1.wav",
-          "peak_dbfs": -3.182,
+          "peak_dbfs": -3.174,
           "rms_dbfs": -22.0,
-          "seconds": 1.07,
+          "seconds": 0.7797,
           "loop": false,
           "review_flags": []
         },
         {
           "file": "disc_impact_2.wav",
-          "peak_dbfs": -3.226,
+          "peak_dbfs": -3.188,
           "rms_dbfs": -22.0,
-          "seconds": 1.0239,
+          "seconds": 0.7461,
           "loop": false,
           "review_flags": []
         },
         {
           "file": "disc_impact_3.wav",
-          "peak_dbfs": -3.212,
+          "peak_dbfs": -3.216,
           "rms_dbfs": -22.0,
-          "seconds": 1.1204,
+          "seconds": 0.8164,
           "loop": false,
           "review_flags": []
         }
@@ -518,55 +538,57 @@
       ]
     },
     "triad_impact": {
-      "peak_dbfs_max": -10.997,
+      "peak_dbfs_max": -10.799,
       "rms_dbfs_min": -22.0,
       "rms_dbfs_max": -22.0,
       "clips": [
         {
           "file": "triad_impact_1.wav",
-          "peak_dbfs": -11.894,
+          "peak_dbfs": -11.955,
           "rms_dbfs": -22.0,
-          "seconds": 0.92,
+          "seconds": 0.76,
           "loop": false,
           "review_flags": []
         },
         {
           "file": "triad_impact_2.wav",
-          "peak_dbfs": -10.997,
+          "peak_dbfs": -10.799,
           "rms_dbfs": -22.0,
-          "seconds": 0.8803,
+          "seconds": 0.7272,
           "loop": false,
           "review_flags": []
         },
         {
           "file": "triad_impact_3.wav",
-          "peak_dbfs": -12.191,
+          "peak_dbfs": -11.578,
           "rms_dbfs": -22.0,
-          "seconds": 0.9633,
+          "seconds": 0.7958,
           "loop": false,
           "review_flags": []
         }
       ]
     },
     "rush_charge": {
-      "peak_dbfs_max": -13.313,
+      "peak_dbfs_max": -13.355,
       "rms_dbfs_min": -24.0,
       "rms_dbfs_max": -24.0,
       "clips": [
         {
           "file": "rush_charge_1.wav",
-          "peak_dbfs": -13.313,
+          "peak_dbfs": -13.356,
           "rms_dbfs": -24.0,
           "seconds": 2.0,
           "loop": true,
-          "review_flags": [],
+          "review_flags": [
+            "head/tail energy differs > 6 dB"
+          ],
           "seam_step_dbfs": -90.309,
           "seam_slope_delta_dbfs": -90.309,
-          "boundary_rms_delta_db": 5.401
+          "boundary_rms_delta_db": 6.581
         },
         {
           "file": "rush_charge_2.wav",
-          "peak_dbfs": -13.314,
+          "peak_dbfs": -13.355,
           "rms_dbfs": -24.0,
           "seconds": 1.9139,
           "loop": true,
@@ -575,120 +597,122 @@
           ],
           "seam_step_dbfs": -90.309,
           "seam_slope_delta_dbfs": -90.309,
-          "boundary_rms_delta_db": 6.141
+          "boundary_rms_delta_db": 7.134
         },
         {
           "file": "rush_charge_3.wav",
-          "peak_dbfs": -13.313,
+          "peak_dbfs": -13.356,
           "rms_dbfs": -24.0,
           "seconds": 2.0942,
           "loop": true,
-          "review_flags": [],
+          "review_flags": [
+            "head/tail energy differs > 6 dB"
+          ],
           "seam_step_dbfs": -90.309,
           "seam_slope_delta_dbfs": -90.309,
-          "boundary_rms_delta_db": 5.331
+          "boundary_rms_delta_db": 6.716
         }
       ]
     },
     "rush_release": {
-      "peak_dbfs_max": -6.82,
+      "peak_dbfs_max": -7.371,
       "rms_dbfs_min": -22.0,
       "rms_dbfs_max": -22.0,
       "clips": [
         {
           "file": "rush_release_1.wav",
-          "peak_dbfs": -6.82,
+          "peak_dbfs": -7.371,
           "rms_dbfs": -22.0,
-          "seconds": 0.85,
+          "seconds": 0.7443,
           "loop": false,
           "review_flags": []
         },
         {
           "file": "rush_release_2.wav",
-          "peak_dbfs": -6.826,
+          "peak_dbfs": -7.383,
           "rms_dbfs": -22.0,
-          "seconds": 0.8134,
+          "seconds": 0.7122,
           "loop": false,
           "review_flags": []
         },
         {
           "file": "rush_release_3.wav",
-          "peak_dbfs": -6.858,
+          "peak_dbfs": -7.413,
           "rms_dbfs": -22.0,
-          "seconds": 0.89,
+          "seconds": 0.7793,
           "loop": false,
           "review_flags": []
         }
       ]
     },
     "rush_impact": {
-      "peak_dbfs_max": -6.904,
+      "peak_dbfs_max": -8.497,
       "rms_dbfs_min": -22.0,
       "rms_dbfs_max": -22.0,
       "clips": [
         {
           "file": "rush_impact_1.wav",
-          "peak_dbfs": -7.151,
+          "peak_dbfs": -8.977,
           "rms_dbfs": -22.0,
-          "seconds": 0.59,
+          "seconds": 0.22,
           "loop": false,
           "review_flags": []
         },
         {
           "file": "rush_impact_2.wav",
-          "peak_dbfs": -6.904,
+          "peak_dbfs": -8.497,
           "rms_dbfs": -22.0,
-          "seconds": 0.5646,
+          "seconds": 0.2105,
           "loop": false,
           "review_flags": []
         },
         {
           "file": "rush_impact_3.wav",
-          "peak_dbfs": -7.253,
+          "peak_dbfs": -8.874,
           "rms_dbfs": -22.0,
-          "seconds": 0.6178,
+          "seconds": 0.2303,
           "loop": false,
           "review_flags": []
         }
       ]
     },
     "transform_charge": {
-      "peak_dbfs_max": -12.215,
+      "peak_dbfs_max": -13.387,
       "rms_dbfs_min": -24.0,
       "rms_dbfs_max": -24.0,
       "clips": [
         {
           "file": "transform_charge_1.wav",
-          "peak_dbfs": -12.227,
+          "peak_dbfs": -13.391,
           "rms_dbfs": -24.0,
           "seconds": 2.0,
           "loop": true,
           "review_flags": [],
           "seam_step_dbfs": -90.309,
           "seam_slope_delta_dbfs": -78.268,
-          "boundary_rms_delta_db": 1.913
+          "boundary_rms_delta_db": 2.204
         },
         {
           "file": "transform_charge_2.wav",
-          "peak_dbfs": -12.233,
+          "peak_dbfs": -13.396,
           "rms_dbfs": -24.0,
           "seconds": 1.9139,
           "loop": true,
           "review_flags": [],
           "seam_step_dbfs": -90.309,
-          "seam_slope_delta_dbfs": -76.33,
-          "boundary_rms_delta_db": 0.435
+          "seam_slope_delta_dbfs": -74.746,
+          "boundary_rms_delta_db": 0.626
         },
         {
           "file": "transform_charge_3.wav",
-          "peak_dbfs": -12.215,
+          "peak_dbfs": -13.387,
           "rms_dbfs": -24.0,
           "seconds": 2.0942,
           "loop": true,
           "review_flags": [],
           "seam_step_dbfs": -90.309,
           "seam_slope_delta_dbfs": -78.268,
-          "boundary_rms_delta_db": 4.242
+          "boundary_rms_delta_db": 4.925
         }
       ]
     },
@@ -724,133 +748,133 @@
       ]
     },
     "transform_impact": {
-      "peak_dbfs_max": -13.031,
+      "peak_dbfs_max": -15.698,
       "rms_dbfs_min": -22.0,
       "rms_dbfs_max": -22.0,
       "clips": [
         {
           "file": "transform_impact_1.wav",
-          "peak_dbfs": -13.085,
+          "peak_dbfs": -16.216,
           "rms_dbfs": -22.0,
-          "seconds": 1.62,
+          "seconds": 1.54,
           "loop": false,
           "review_flags": []
         },
         {
           "file": "transform_impact_2.wav",
-          "peak_dbfs": -13.031,
+          "peak_dbfs": -15.698,
           "rms_dbfs": -22.0,
-          "seconds": 1.5502,
+          "seconds": 1.4737,
           "loop": false,
           "review_flags": []
         },
         {
           "file": "transform_impact_3.wav",
-          "peak_dbfs": -13.109,
+          "peak_dbfs": -16.149,
           "rms_dbfs": -22.0,
-          "seconds": 1.6963,
+          "seconds": 1.6125,
           "loop": false,
           "review_flags": []
         }
       ]
     },
     "spirit_charge": {
-      "peak_dbfs_max": -12.801,
+      "peak_dbfs_max": -13.346,
       "rms_dbfs_min": -24.0,
       "rms_dbfs_max": -24.0,
       "clips": [
         {
           "file": "spirit_charge_1.wav",
-          "peak_dbfs": -12.815,
+          "peak_dbfs": -13.35,
           "rms_dbfs": -24.0,
           "seconds": 2.0,
           "loop": true,
           "review_flags": [],
           "seam_step_dbfs": -90.309,
           "seam_slope_delta_dbfs": -70.309,
-          "boundary_rms_delta_db": 1.663
+          "boundary_rms_delta_db": 2.454
         },
         {
           "file": "spirit_charge_2.wav",
-          "peak_dbfs": -12.801,
+          "peak_dbfs": -13.354,
           "rms_dbfs": -24.0,
           "seconds": 1.9139,
           "loop": true,
           "review_flags": [],
           "seam_step_dbfs": -90.309,
-          "seam_slope_delta_dbfs": -68.725,
-          "boundary_rms_delta_db": 1.12
+          "seam_slope_delta_dbfs": -68.03,
+          "boundary_rms_delta_db": 2.006
         },
         {
           "file": "spirit_charge_3.wav",
-          "peak_dbfs": -12.818,
+          "peak_dbfs": -13.346,
           "rms_dbfs": -24.0,
           "seconds": 2.0942,
           "loop": true,
           "review_flags": [],
           "seam_step_dbfs": -90.309,
           "seam_slope_delta_dbfs": -72.247,
-          "boundary_rms_delta_db": 2.006
+          "boundary_rms_delta_db": 2.688
         }
       ]
     },
     "spirit_release": {
-      "peak_dbfs_max": -10.219,
+      "peak_dbfs_max": -10.654,
       "rms_dbfs_min": -22.0,
       "rms_dbfs_max": -22.0,
       "clips": [
         {
           "file": "spirit_release_1.wav",
-          "peak_dbfs": -10.253,
+          "peak_dbfs": -10.685,
           "rms_dbfs": -22.0,
-          "seconds": 1.53,
+          "seconds": 1.3764,
           "loop": false,
           "review_flags": []
         },
         {
           "file": "spirit_release_2.wav",
-          "peak_dbfs": -10.219,
+          "peak_dbfs": -10.654,
           "rms_dbfs": -22.0,
-          "seconds": 1.4641,
+          "seconds": 1.3171,
           "loop": false,
           "review_flags": []
         },
         {
           "file": "spirit_release_3.wav",
-          "peak_dbfs": -10.291,
+          "peak_dbfs": -10.723,
           "rms_dbfs": -22.0,
-          "seconds": 1.6021,
+          "seconds": 1.4412,
           "loop": false,
           "review_flags": []
         }
       ]
     },
     "spirit_impact": {
-      "peak_dbfs_max": -9.036,
+      "peak_dbfs_max": -9.749,
       "rms_dbfs_min": -22.0,
       "rms_dbfs_max": -22.0,
       "clips": [
         {
           "file": "spirit_impact_1.wav",
-          "peak_dbfs": -9.112,
+          "peak_dbfs": -10.707,
           "rms_dbfs": -22.0,
-          "seconds": 2.04,
+          "seconds": 1.78,
           "loop": false,
           "review_flags": []
         },
         {
           "file": "spirit_impact_2.wav",
-          "peak_dbfs": -9.036,
+          "peak_dbfs": -9.749,
           "rms_dbfs": -22.0,
-          "seconds": 1.9521,
+          "seconds": 1.7033,
           "loop": false,
           "review_flags": []
         },
         {
           "file": "spirit_impact_3.wav",
-          "peak_dbfs": -9.166,
+          "peak_dbfs": -10.41,
           "rms_dbfs": -22.0,
-          "seconds": 2.1361,
+          "seconds": 1.8638,
           "loop": false,
           "review_flags": []
         }
@@ -959,42 +983,42 @@
       ]
     },
     "lance_charge": {
-      "peak_dbfs_max": -12.446,
+      "peak_dbfs_max": -10.702,
       "rms_dbfs_min": -24.0,
-      "rms_dbfs_max": -23.999,
+      "rms_dbfs_max": -23.998,
       "clips": [
         {
           "file": "lance_charge_1.wav",
-          "peak_dbfs": -12.773,
+          "peak_dbfs": -11.318,
           "rms_dbfs": -23.999,
           "seconds": 2.0,
           "loop": true,
           "review_flags": [],
           "seam_step_dbfs": -90.309,
-          "seam_slope_delta_dbfs": -34.364,
-          "boundary_rms_delta_db": 1.797
+          "seam_slope_delta_dbfs": -28.96,
+          "boundary_rms_delta_db": 0.681
         },
         {
           "file": "lance_charge_2.wav",
-          "peak_dbfs": -12.446,
-          "rms_dbfs": -23.999,
+          "peak_dbfs": -10.702,
+          "rms_dbfs": -23.998,
           "seconds": 1.9139,
           "loop": true,
           "review_flags": [],
           "seam_step_dbfs": -90.309,
-          "seam_slope_delta_dbfs": -33.57,
-          "boundary_rms_delta_db": 1.708
+          "seam_slope_delta_dbfs": -28.798,
+          "boundary_rms_delta_db": 0.488
         },
         {
           "file": "lance_charge_3.wav",
-          "peak_dbfs": -13.512,
+          "peak_dbfs": -11.251,
           "rms_dbfs": -24.0,
           "seconds": 2.0942,
           "loop": true,
           "review_flags": [],
           "seam_step_dbfs": -90.309,
-          "seam_slope_delta_dbfs": -35.71,
-          "boundary_rms_delta_db": 1.962
+          "seam_slope_delta_dbfs": -28.93,
+          "boundary_rms_delta_db": 0.977
         }
       ]
     },
@@ -1061,42 +1085,42 @@
       ]
     },
     "galick_charge": {
-      "peak_dbfs_max": -14.899,
+      "peak_dbfs_max": -13.296,
       "rms_dbfs_min": -24.0,
       "rms_dbfs_max": -24.0,
       "clips": [
         {
           "file": "galick_charge_1.wav",
-          "peak_dbfs": -14.939,
+          "peak_dbfs": -13.302,
           "rms_dbfs": -24.0,
           "seconds": 2.0,
           "loop": true,
           "review_flags": [],
           "seam_step_dbfs": -90.309,
-          "seam_slope_delta_dbfs": -80.767,
-          "boundary_rms_delta_db": 1.154
+          "seam_slope_delta_dbfs": -73.407,
+          "boundary_rms_delta_db": 5.59
         },
         {
           "file": "galick_charge_2.wav",
-          "peak_dbfs": -14.899,
+          "peak_dbfs": -13.301,
           "rms_dbfs": -24.0,
           "seconds": 1.9139,
           "loop": true,
           "review_flags": [],
           "seam_step_dbfs": -90.309,
-          "seam_slope_delta_dbfs": -80.767,
-          "boundary_rms_delta_db": 1.12
+          "seam_slope_delta_dbfs": -72.247,
+          "boundary_rms_delta_db": 5.688
         },
         {
           "file": "galick_charge_3.wav",
-          "peak_dbfs": -14.973,
+          "peak_dbfs": -13.296,
           "rms_dbfs": -24.0,
           "seconds": 2.0942,
           "loop": true,
           "review_flags": [],
           "seam_step_dbfs": -90.309,
-          "seam_slope_delta_dbfs": -80.767,
-          "boundary_rms_delta_db": 0.988
+          "seam_slope_delta_dbfs": -76.33,
+          "boundary_rms_delta_db": 5.533
         }
       ]
     },
@@ -1132,31 +1156,31 @@
       ]
     },
     "galick_impact": {
-      "peak_dbfs_max": -10.088,
+      "peak_dbfs_max": -11.075,
       "rms_dbfs_min": -22.0,
       "rms_dbfs_max": -22.0,
       "clips": [
         {
           "file": "galick_impact_1.wav",
-          "peak_dbfs": -10.17,
+          "peak_dbfs": -11.501,
           "rms_dbfs": -22.0,
-          "seconds": 1.28,
+          "seconds": 1.14,
           "loop": false,
           "review_flags": []
         },
         {
           "file": "galick_impact_2.wav",
-          "peak_dbfs": -10.088,
+          "peak_dbfs": -11.075,
           "rms_dbfs": -22.0,
-          "seconds": 1.2249,
+          "seconds": 1.0909,
           "loop": false,
           "review_flags": []
         },
         {
           "file": "galick_impact_3.wav",
-          "peak_dbfs": -10.27,
+          "peak_dbfs": -11.14,
           "rms_dbfs": -22.0,
-          "seconds": 1.3403,
+          "seconds": 1.1937,
           "loop": false,
           "review_flags": []
         }
@@ -1203,104 +1227,104 @@
       ]
     },
     "flash_release": {
-      "peak_dbfs_max": -6.56,
+      "peak_dbfs_max": -6.776,
       "rms_dbfs_min": -22.0,
       "rms_dbfs_max": -22.0,
       "clips": [
         {
           "file": "flash_release_1.wav",
-          "peak_dbfs": -6.87,
+          "peak_dbfs": -7.288,
           "rms_dbfs": -22.0,
-          "seconds": 1.33,
+          "seconds": 1.1554,
           "loop": false,
           "review_flags": []
         },
         {
           "file": "flash_release_2.wav",
-          "peak_dbfs": -6.56,
+          "peak_dbfs": -6.776,
           "rms_dbfs": -22.0,
-          "seconds": 1.2727,
+          "seconds": 1.1056,
           "loop": false,
           "review_flags": []
         },
         {
           "file": "flash_release_3.wav",
-          "peak_dbfs": -7.092,
+          "peak_dbfs": -7.651,
           "rms_dbfs": -22.0,
-          "seconds": 1.3926,
+          "seconds": 1.2098,
           "loop": false,
           "review_flags": []
         }
       ]
     },
     "flash_impact": {
-      "peak_dbfs_max": -7.576,
+      "peak_dbfs_max": -9.133,
       "rms_dbfs_min": -22.0,
       "rms_dbfs_max": -22.0,
       "clips": [
         {
           "file": "flash_impact_1.wav",
-          "peak_dbfs": -7.827,
+          "peak_dbfs": -10.045,
           "rms_dbfs": -22.0,
-          "seconds": 2.17,
+          "seconds": 1.94,
           "loop": false,
           "review_flags": []
         },
         {
           "file": "flash_impact_2.wav",
-          "peak_dbfs": -7.576,
+          "peak_dbfs": -9.133,
           "rms_dbfs": -22.0,
-          "seconds": 2.0765,
+          "seconds": 1.8564,
           "loop": false,
           "review_flags": []
         },
         {
           "file": "flash_impact_3.wav",
-          "peak_dbfs": -8.03,
+          "peak_dbfs": -9.86,
           "rms_dbfs": -22.0,
-          "seconds": 2.2722,
+          "seconds": 2.0314,
           "loop": false,
           "review_flags": []
         }
       ]
     },
     "heavy_charge": {
-      "peak_dbfs_max": -13.068,
+      "peak_dbfs_max": -13.746,
       "rms_dbfs_min": -24.0,
       "rms_dbfs_max": -24.0,
       "clips": [
         {
           "file": "heavy_charge_1.wav",
-          "peak_dbfs": -13.07,
+          "peak_dbfs": -13.747,
           "rms_dbfs": -24.0,
           "seconds": 2.0,
           "loop": true,
           "review_flags": [],
           "seam_step_dbfs": -90.309,
           "seam_slope_delta_dbfs": -90.309,
-          "boundary_rms_delta_db": 3.796
+          "boundary_rms_delta_db": 4.006
         },
         {
           "file": "heavy_charge_2.wav",
-          "peak_dbfs": -13.068,
+          "peak_dbfs": -13.746,
           "rms_dbfs": -24.0,
           "seconds": 1.9139,
           "loop": true,
           "review_flags": [],
           "seam_step_dbfs": -90.309,
           "seam_slope_delta_dbfs": -90.309,
-          "boundary_rms_delta_db": 4.919
+          "boundary_rms_delta_db": 4.797
         },
         {
           "file": "heavy_charge_3.wav",
-          "peak_dbfs": -13.076,
+          "peak_dbfs": -13.751,
           "rms_dbfs": -24.0,
           "seconds": 2.0942,
           "loop": true,
           "review_flags": [],
           "seam_step_dbfs": -90.309,
           "seam_slope_delta_dbfs": -90.309,
-          "boundary_rms_delta_db": 2.308
+          "boundary_rms_delta_db": 2.761
         }
       ]
     },
@@ -1336,31 +1360,31 @@
       ]
     },
     "heavy_impact": {
-      "peak_dbfs_max": -9.945,
+      "peak_dbfs_max": -10.299,
       "rms_dbfs_min": -22.0,
       "rms_dbfs_max": -22.0,
       "clips": [
         {
           "file": "heavy_impact_1.wav",
-          "peak_dbfs": -10.506,
+          "peak_dbfs": -11.399,
           "rms_dbfs": -22.0,
-          "seconds": 1.46,
+          "seconds": 1.31,
           "loop": false,
           "review_flags": []
         },
         {
           "file": "heavy_impact_2.wav",
-          "peak_dbfs": -9.945,
+          "peak_dbfs": -10.299,
           "rms_dbfs": -22.0,
-          "seconds": 1.3971,
+          "seconds": 1.2536,
           "loop": false,
           "review_flags": []
         },
         {
           "file": "heavy_impact_3.wav",
-          "peak_dbfs": -10.607,
+          "peak_dbfs": -11.023,
           "rms_dbfs": -22.0,
-          "seconds": 1.5288,
+          "seconds": 1.3717,
           "loop": false,
           "review_flags": []
         }
@@ -1469,42 +1493,42 @@
       ]
     },
     "eclipse_charge": {
-      "peak_dbfs_max": -11.215,
+      "peak_dbfs_max": -14.548,
       "rms_dbfs_min": -24.0,
       "rms_dbfs_max": -24.0,
       "clips": [
         {
           "file": "eclipse_charge_1.wav",
-          "peak_dbfs": -11.229,
+          "peak_dbfs": -14.553,
           "rms_dbfs": -24.0,
           "seconds": 2.0,
           "loop": true,
           "review_flags": [],
           "seam_step_dbfs": -90.309,
           "seam_slope_delta_dbfs": -78.268,
-          "boundary_rms_delta_db": 0.78
+          "boundary_rms_delta_db": 0.64
         },
         {
           "file": "eclipse_charge_2.wav",
-          "peak_dbfs": -11.243,
+          "peak_dbfs": -14.558,
           "rms_dbfs": -24.0,
           "seconds": 1.9139,
           "loop": true,
           "review_flags": [],
           "seam_step_dbfs": -90.309,
-          "seam_slope_delta_dbfs": -78.268,
-          "boundary_rms_delta_db": 0.879
+          "seam_slope_delta_dbfs": -76.33,
+          "boundary_rms_delta_db": 0.557
         },
         {
           "file": "eclipse_charge_3.wav",
-          "peak_dbfs": -11.215,
+          "peak_dbfs": -14.548,
           "rms_dbfs": -24.0,
           "seconds": 2.0942,
           "loop": true,
           "review_flags": [],
           "seam_step_dbfs": -90.309,
           "seam_slope_delta_dbfs": -84.288,
-          "boundary_rms_delta_db": 0.705
+          "boundary_rms_delta_db": 0.643
         }
       ]
     },
@@ -1540,31 +1564,31 @@
       ]
     },
     "eclipse_impact": {
-      "peak_dbfs_max": -8.643,
+      "peak_dbfs_max": -11.071,
       "rms_dbfs_min": -22.0,
       "rms_dbfs_max": -22.0,
       "clips": [
         {
           "file": "eclipse_impact_1.wav",
-          "peak_dbfs": -8.653,
+          "peak_dbfs": -11.58,
           "rms_dbfs": -22.0,
-          "seconds": 2.1,
+          "seconds": 1.84,
           "loop": false,
           "review_flags": []
         },
         {
           "file": "eclipse_impact_2.wav",
-          "peak_dbfs": -8.643,
+          "peak_dbfs": -11.071,
           "rms_dbfs": -22.0,
-          "seconds": 2.0095,
+          "seconds": 1.7607,
           "loop": false,
           "review_flags": []
         },
         {
           "file": "eclipse_impact_3.wav",
-          "peak_dbfs": -8.66,
+          "peak_dbfs": -11.619,
           "rms_dbfs": -22.0,
-          "seconds": 2.1989,
+          "seconds": 1.9267,
           "loop": false,
           "review_flags": []
         }
@@ -1673,42 +1697,42 @@
       ]
     },
     "sweet_charge": {
-      "peak_dbfs_max": -7.791,
+      "peak_dbfs_max": -9.452,
       "rms_dbfs_min": -24.0,
-      "rms_dbfs_max": -24.0,
+      "rms_dbfs_max": -23.999,
       "clips": [
         {
           "file": "sweet_charge_1.wav",
-          "peak_dbfs": -7.867,
-          "rms_dbfs": -24.0,
+          "peak_dbfs": -9.452,
+          "rms_dbfs": -23.999,
           "seconds": 2.0,
           "loop": true,
           "review_flags": [],
           "seam_step_dbfs": -90.309,
-          "seam_slope_delta_dbfs": -29.641,
-          "boundary_rms_delta_db": 1.276
+          "seam_slope_delta_dbfs": -26.402,
+          "boundary_rms_delta_db": 0.451
         },
         {
           "file": "sweet_charge_2.wav",
-          "peak_dbfs": -7.952,
-          "rms_dbfs": -24.0,
+          "peak_dbfs": -9.583,
+          "rms_dbfs": -23.999,
           "seconds": 1.9139,
           "loop": true,
           "review_flags": [],
           "seam_step_dbfs": -90.309,
-          "seam_slope_delta_dbfs": -28.99,
-          "boundary_rms_delta_db": 1.204
+          "seam_slope_delta_dbfs": -25.736,
+          "boundary_rms_delta_db": 0.359
         },
         {
           "file": "sweet_charge_3.wav",
-          "peak_dbfs": -7.791,
+          "peak_dbfs": -9.595,
           "rms_dbfs": -24.0,
           "seconds": 2.0942,
           "loop": true,
           "review_flags": [],
           "seam_step_dbfs": -90.309,
-          "seam_slope_delta_dbfs": -30.01,
-          "boundary_rms_delta_db": 1.266
+          "seam_slope_delta_dbfs": -26.701,
+          "boundary_rms_delta_db": 0.463
         }
       ]
     },
@@ -1846,31 +1870,31 @@
       ]
     },
     "transfer_impact": {
-      "peak_dbfs_max": -9.447,
+      "peak_dbfs_max": -14.187,
       "rms_dbfs_min": -22.0,
       "rms_dbfs_max": -22.0,
       "clips": [
         {
           "file": "transfer_impact_1.wav",
-          "peak_dbfs": -9.678,
+          "peak_dbfs": -14.781,
           "rms_dbfs": -22.0,
-          "seconds": 0.5,
+          "seconds": 0.29,
           "loop": false,
           "review_flags": []
         },
         {
           "file": "transfer_impact_2.wav",
-          "peak_dbfs": -9.447,
+          "peak_dbfs": -14.187,
           "rms_dbfs": -22.0,
-          "seconds": 0.4784,
+          "seconds": 0.2775,
           "loop": false,
           "review_flags": []
         },
         {
           "file": "transfer_impact_3.wav",
-          "peak_dbfs": -9.915,
+          "peak_dbfs": -14.325,
           "rms_dbfs": -22.0,
-          "seconds": 0.5235,
+          "seconds": 0.3036,
           "loop": false,
           "review_flags": []
         }
@@ -1917,62 +1941,62 @@
       ]
     },
     "evade_release": {
-      "peak_dbfs_max": -7.657,
+      "peak_dbfs_max": -8.051,
       "rms_dbfs_min": -22.0,
       "rms_dbfs_max": -22.0,
       "clips": [
         {
           "file": "evade_release_1.wav",
-          "peak_dbfs": -7.684,
+          "peak_dbfs": -8.079,
           "rms_dbfs": -22.0,
-          "seconds": 0.39,
+          "seconds": 0.3511,
           "loop": false,
           "review_flags": []
         },
         {
           "file": "evade_release_2.wav",
-          "peak_dbfs": -7.677,
+          "peak_dbfs": -8.054,
           "rms_dbfs": -22.0,
-          "seconds": 0.3732,
+          "seconds": 0.336,
           "loop": false,
           "review_flags": []
         },
         {
           "file": "evade_release_3.wav",
-          "peak_dbfs": -7.657,
+          "peak_dbfs": -8.051,
           "rms_dbfs": -22.0,
-          "seconds": 0.4083,
+          "seconds": 0.3676,
           "loop": false,
           "review_flags": []
         }
       ]
     },
     "evade_impact": {
-      "peak_dbfs_max": -5.042,
+      "peak_dbfs_max": -5.283,
       "rms_dbfs_min": -22.0,
       "rms_dbfs_max": -22.0,
       "clips": [
         {
           "file": "evade_impact_1.wav",
-          "peak_dbfs": -5.053,
+          "peak_dbfs": -5.283,
           "rms_dbfs": -22.0,
-          "seconds": 0.46,
+          "seconds": 0.4301,
           "loop": false,
           "review_flags": []
         },
         {
           "file": "evade_impact_2.wav",
-          "peak_dbfs": -5.119,
+          "peak_dbfs": -5.344,
           "rms_dbfs": -22.0,
-          "seconds": 0.4402,
+          "seconds": 0.4115,
           "loop": false,
           "review_flags": []
         },
         {
           "file": "evade_impact_3.wav",
-          "peak_dbfs": -5.042,
+          "peak_dbfs": -5.316,
           "rms_dbfs": -22.0,
-          "seconds": 0.4816,
+          "seconds": 0.4503,
           "loop": false,
           "review_flags": []
         }
@@ -2050,73 +2074,73 @@
       ]
     },
     "demon_impact": {
-      "peak_dbfs_max": -8.104,
+      "peak_dbfs_max": -8.669,
       "rms_dbfs_min": -22.0,
       "rms_dbfs_max": -22.0,
       "clips": [
         {
           "file": "demon_impact_1.wav",
-          "peak_dbfs": -8.38,
+          "peak_dbfs": -9.115,
           "rms_dbfs": -22.0,
-          "seconds": 1.76,
+          "seconds": 1.4,
           "loop": false,
           "review_flags": []
         },
         {
           "file": "demon_impact_2.wav",
-          "peak_dbfs": -8.104,
+          "peak_dbfs": -8.8,
           "rms_dbfs": -22.0,
-          "seconds": 1.6842,
+          "seconds": 1.3397,
           "loop": false,
           "review_flags": []
         },
         {
           "file": "demon_impact_3.wav",
-          "peak_dbfs": -8.645,
+          "peak_dbfs": -8.669,
           "rms_dbfs": -22.0,
-          "seconds": 1.8429,
+          "seconds": 1.4659,
           "loop": false,
           "review_flags": []
         }
       ]
     },
     "chime_charge": {
-      "peak_dbfs_max": -12.845,
+      "peak_dbfs_max": -15.837,
       "rms_dbfs_min": -24.0,
       "rms_dbfs_max": -24.0,
       "clips": [
         {
           "file": "chime_charge_1.wav",
-          "peak_dbfs": -12.848,
+          "peak_dbfs": -15.981,
           "rms_dbfs": -24.0,
           "seconds": 2.0,
           "loop": true,
           "review_flags": [],
           "seam_step_dbfs": -90.309,
           "seam_slope_delta_dbfs": -66.787,
-          "boundary_rms_delta_db": 1.654
+          "boundary_rms_delta_db": 0.497
         },
         {
           "file": "chime_charge_2.wav",
-          "peak_dbfs": -12.845,
+          "peak_dbfs": -15.837,
           "rms_dbfs": -24.0,
           "seconds": 1.9139,
           "loop": true,
           "review_flags": [],
           "seam_step_dbfs": -90.309,
-          "seam_slope_delta_dbfs": -64.288,
-          "boundary_rms_delta_db": 1.737
+          "seam_slope_delta_dbfs": -64.734,
+          "boundary_rms_delta_db": 0.505
         },
         {
           "file": "chime_charge_3.wav",
-          "peak_dbfs": -12.853,
+          "peak_dbfs": -16.117,
           "rms_dbfs": -24.0,
           "seconds": 2.0942,
           "loop": true,
           "review_flags": [],
           "seam_step_dbfs": -90.309,
           "seam_slope_delta_dbfs": -69.481,
-          "boundary_rms_delta_db": 1.46
+          "boundary_rms_delta_db": 0.372
         }
       ]
     },
@@ -2254,73 +2278,73 @@
       ]
     },
     "destroy_impact": {
-      "peak_dbfs_max": -9.528,
+      "peak_dbfs_max": -10.52,
       "rms_dbfs_min": -22.0,
       "rms_dbfs_max": -22.0,
       "clips": [
         {
           "file": "destroy_impact_1.wav",
-          "peak_dbfs": -10.348,
+          "peak_dbfs": -11.432,
           "rms_dbfs": -22.0,
-          "seconds": 2.39,
+          "seconds": 1.89,
           "loop": false,
           "review_flags": []
         },
         {
           "file": "destroy_impact_2.wav",
-          "peak_dbfs": -9.528,
+          "peak_dbfs": -10.52,
           "rms_dbfs": -22.0,
-          "seconds": 2.2871,
+          "seconds": 1.8086,
           "loop": false,
           "review_flags": []
         },
         {
           "file": "destroy_impact_3.wav",
-          "peak_dbfs": -10.755,
+          "peak_dbfs": -10.698,
           "rms_dbfs": -22.0,
-          "seconds": 2.5026,
+          "seconds": 1.979,
           "loop": false,
           "review_flags": []
         }
       ]
     },
     "focus_charge": {
-      "peak_dbfs_max": -14.332,
+      "peak_dbfs_max": -14.844,
       "rms_dbfs_min": -24.0,
       "rms_dbfs_max": -24.0,
       "clips": [
         {
           "file": "focus_charge_1.wav",
-          "peak_dbfs": -14.348,
+          "peak_dbfs": -14.873,
           "rms_dbfs": -24.0,
           "seconds": 2.0,
           "loop": true,
           "review_flags": [],
           "seam_step_dbfs": -90.309,
-          "seam_slope_delta_dbfs": -80.767,
-          "boundary_rms_delta_db": 3.388
+          "seam_slope_delta_dbfs": -78.268,
+          "boundary_rms_delta_db": 3.299
         },
         {
           "file": "focus_charge_2.wav",
-          "peak_dbfs": -14.332,
+          "peak_dbfs": -14.844,
           "rms_dbfs": -24.0,
           "seconds": 1.9139,
           "loop": true,
           "review_flags": [],
           "seam_step_dbfs": -90.309,
-          "seam_slope_delta_dbfs": -90.309,
-          "boundary_rms_delta_db": 3.57
+          "seam_slope_delta_dbfs": -80.767,
+          "boundary_rms_delta_db": 3.482
         },
         {
           "file": "focus_charge_3.wav",
-          "peak_dbfs": -14.361,
+          "peak_dbfs": -14.896,
           "rms_dbfs": -24.0,
           "seconds": 2.0942,
           "loop": true,
           "review_flags": [],
           "seam_step_dbfs": -90.309,
-          "seam_slope_delta_dbfs": -78.268,
-          "boundary_rms_delta_db": 3.279
+          "seam_slope_delta_dbfs": -80.767,
+          "boundary_rms_delta_db": 3.189
         }
       ]
     },
@@ -2387,144 +2411,144 @@
       ]
     },
     "avatar_charge": {
-      "peak_dbfs_max": -12.503,
+      "peak_dbfs_max": -13.996,
       "rms_dbfs_min": -24.0,
       "rms_dbfs_max": -24.0,
       "clips": [
         {
           "file": "avatar_charge_1.wav",
-          "peak_dbfs": -12.503,
+          "peak_dbfs": -13.997,
           "rms_dbfs": -24.0,
           "seconds": 2.0,
           "loop": true,
           "review_flags": [],
           "seam_step_dbfs": -90.309,
-          "seam_slope_delta_dbfs": -73.407,
-          "boundary_rms_delta_db": 2.416
+          "seam_slope_delta_dbfs": -71.224,
+          "boundary_rms_delta_db": 2.47
         },
         {
           "file": "avatar_charge_2.wav",
-          "peak_dbfs": -12.505,
+          "peak_dbfs": -13.996,
           "rms_dbfs": -24.0,
           "seconds": 1.9139,
           "loop": true,
           "review_flags": [],
           "seam_step_dbfs": -90.309,
-          "seam_slope_delta_dbfs": -71.224,
-          "boundary_rms_delta_db": 2.242
+          "seam_slope_delta_dbfs": -70.309,
+          "boundary_rms_delta_db": 2.236
         },
         {
           "file": "avatar_charge_3.wav",
-          "peak_dbfs": -12.503,
+          "peak_dbfs": -14.004,
           "rms_dbfs": -24.0,
           "seconds": 2.0942,
           "loop": true,
           "review_flags": [],
           "seam_step_dbfs": -90.309,
-          "seam_slope_delta_dbfs": -76.33,
-          "boundary_rms_delta_db": 2.512
+          "seam_slope_delta_dbfs": -71.224,
+          "boundary_rms_delta_db": 2.481
         }
       ]
     },
     "avatar_release": {
-      "peak_dbfs_max": -10.888,
+      "peak_dbfs_max": -11.316,
       "rms_dbfs_min": -22.0,
       "rms_dbfs_max": -22.0,
       "clips": [
         {
           "file": "avatar_release_1.wav",
-          "peak_dbfs": -10.984,
+          "peak_dbfs": -11.413,
           "rms_dbfs": -22.0,
-          "seconds": 1.61,
+          "seconds": 1.4504,
           "loop": false,
           "review_flags": []
         },
         {
           "file": "avatar_release_2.wav",
-          "peak_dbfs": -10.888,
+          "peak_dbfs": -11.316,
           "rms_dbfs": -22.0,
-          "seconds": 1.5406,
+          "seconds": 1.3879,
           "loop": false,
           "review_flags": []
         },
         {
           "file": "avatar_release_3.wav",
-          "peak_dbfs": -11.077,
+          "peak_dbfs": -11.502,
           "rms_dbfs": -22.0,
-          "seconds": 1.6858,
+          "seconds": 1.5187,
           "loop": false,
           "review_flags": []
         }
       ]
     },
     "avatar_impact": {
-      "peak_dbfs_max": -10.061,
+      "peak_dbfs_max": -9.682,
       "rms_dbfs_min": -22.0,
       "rms_dbfs_max": -22.0,
       "clips": [
         {
           "file": "avatar_impact_1.wav",
-          "peak_dbfs": -10.084,
+          "peak_dbfs": -10.677,
           "rms_dbfs": -22.0,
-          "seconds": 2.15,
+          "seconds": 1.7,
           "loop": false,
           "review_flags": []
         },
         {
           "file": "avatar_impact_2.wav",
-          "peak_dbfs": -10.061,
+          "peak_dbfs": -9.682,
           "rms_dbfs": -22.0,
-          "seconds": 2.0574,
+          "seconds": 1.6268,
           "loop": false,
           "review_flags": []
         },
         {
           "file": "avatar_impact_3.wav",
-          "peak_dbfs": -10.1,
+          "peak_dbfs": -10.468,
           "rms_dbfs": -22.0,
-          "seconds": 2.2513,
+          "seconds": 1.7801,
           "loop": false,
           "review_flags": []
         }
       ]
     },
     "shield_charge": {
-      "peak_dbfs_max": -12.304,
+      "peak_dbfs_max": -13.483,
       "rms_dbfs_min": -24.0,
       "rms_dbfs_max": -24.0,
       "clips": [
         {
           "file": "shield_charge_1.wav",
-          "peak_dbfs": -12.311,
+          "peak_dbfs": -13.487,
           "rms_dbfs": -24.0,
           "seconds": 2.0,
           "loop": true,
           "review_flags": [],
           "seam_step_dbfs": -90.309,
-          "seam_slope_delta_dbfs": -84.288,
-          "boundary_rms_delta_db": 4.974
+          "seam_slope_delta_dbfs": -78.268,
+          "boundary_rms_delta_db": 2.317
         },
         {
           "file": "shield_charge_2.wav",
-          "peak_dbfs": -12.304,
+          "peak_dbfs": -13.489,
           "rms_dbfs": -24.0,
           "seconds": 1.9139,
           "loop": true,
           "review_flags": [],
           "seam_step_dbfs": -90.309,
-          "seam_slope_delta_dbfs": -80.767,
-          "boundary_rms_delta_db": 5.236
+          "seam_slope_delta_dbfs": -76.33,
+          "boundary_rms_delta_db": 2.826
         },
         {
           "file": "shield_charge_3.wav",
-          "peak_dbfs": -12.321,
+          "peak_dbfs": -13.483,
           "rms_dbfs": -24.0,
           "seconds": 2.0942,
           "loop": true,
           "review_flags": [],
           "seam_step_dbfs": -90.309,
-          "seam_slope_delta_dbfs": -84.288,
-          "boundary_rms_delta_db": 4.86
+          "seam_slope_delta_dbfs": -80.767,
+          "boundary_rms_delta_db": 2.217
         }
       ]
     },
@@ -2592,47 +2616,47 @@
     },
     "impact_charge": {
       "peak_dbfs_max": -7.536,
-      "rms_dbfs_min": -24.014,
-      "rms_dbfs_max": -24.003,
+      "rms_dbfs_min": -24.035,
+      "rms_dbfs_max": -24.016,
       "clips": [
         {
           "file": "impact_charge_1.wav",
           "peak_dbfs": -7.536,
-          "rms_dbfs": -24.012,
+          "rms_dbfs": -24.035,
           "seconds": 2.0,
           "loop": true,
           "review_flags": [
             "head/tail energy differs > 6 dB"
           ],
           "seam_step_dbfs": -90.309,
-          "seam_slope_delta_dbfs": -44.032,
-          "boundary_rms_delta_db": 9.91
+          "seam_slope_delta_dbfs": -42.144,
+          "boundary_rms_delta_db": 13.711
         },
         {
           "file": "impact_charge_2.wav",
           "peak_dbfs": -7.536,
-          "rms_dbfs": -24.014,
+          "rms_dbfs": -24.035,
           "seconds": 1.9139,
           "loop": true,
           "review_flags": [
             "head/tail energy differs > 6 dB"
           ],
           "seam_step_dbfs": -90.309,
-          "seam_slope_delta_dbfs": -41.335,
-          "boundary_rms_delta_db": 9.732
+          "seam_slope_delta_dbfs": -39.782,
+          "boundary_rms_delta_db": 12.902
         },
         {
           "file": "impact_charge_3.wav",
           "peak_dbfs": -7.536,
-          "rms_dbfs": -24.003,
+          "rms_dbfs": -24.016,
           "seconds": 2.0942,
           "loop": true,
           "review_flags": [
             "head/tail energy differs > 6 dB"
           ],
           "seam_step_dbfs": -90.309,
-          "seam_slope_delta_dbfs": -46.845,
-          "boundary_rms_delta_db": 8.988
+          "seam_slope_delta_dbfs": -44.202,
+          "boundary_rms_delta_db": 12.932
         }
       ]
     },
@@ -2668,217 +2692,297 @@
       ]
     },
     "impact_impact": {
-      "peak_dbfs_max": -8.946,
-      "rms_dbfs_min": -22.0,
-      "rms_dbfs_max": -22.0,
+      "peak_dbfs_max": -1.012,
+      "rms_dbfs_min": -17.519,
+      "rms_dbfs_max": -14.74,
       "clips": [
         {
           "file": "impact_impact_1.wav",
-          "peak_dbfs": -9.022,
-          "rms_dbfs": -22.0,
-          "seconds": 0.43,
+          "peak_dbfs": -1.012,
+          "rms_dbfs": -15.496,
+          "seconds": 0.24,
           "loop": false,
           "review_flags": []
         },
         {
           "file": "impact_impact_2.wav",
-          "peak_dbfs": -8.946,
-          "rms_dbfs": -22.0,
-          "seconds": 0.4115,
+          "peak_dbfs": -1.012,
+          "rms_dbfs": -15.666,
+          "seconds": 0.24,
           "loop": false,
           "review_flags": []
         },
         {
           "file": "impact_impact_3.wav",
-          "peak_dbfs": -9.122,
-          "rms_dbfs": -22.0,
-          "seconds": 0.4502,
+          "peak_dbfs": -1.012,
+          "rms_dbfs": -17.519,
+          "seconds": 0.24,
+          "loop": false,
+          "review_flags": []
+        },
+        {
+          "file": "impact_impact_4.wav",
+          "peak_dbfs": -1.012,
+          "rms_dbfs": -14.74,
+          "seconds": 0.24,
+          "loop": false,
+          "review_flags": []
+        },
+        {
+          "file": "impact_impact_5.wav",
+          "peak_dbfs": -1.012,
+          "rms_dbfs": -15.911,
+          "seconds": 0.24,
           "loop": false,
           "review_flags": []
         }
       ]
     },
     "impact_light": {
-      "peak_dbfs_max": -8.262,
-      "rms_dbfs_min": -22.0,
-      "rms_dbfs_max": -22.0,
+      "peak_dbfs_max": -1.012,
+      "rms_dbfs_min": -16.0,
+      "rms_dbfs_max": -15.226,
       "clips": [
         {
           "file": "impact_light_1.wav",
-          "peak_dbfs": -8.543,
-          "rms_dbfs": -22.0,
-          "seconds": 0.4,
+          "peak_dbfs": -1.012,
+          "rms_dbfs": -15.424,
+          "seconds": 0.2,
           "loop": false,
           "review_flags": []
         },
         {
           "file": "impact_light_2.wav",
-          "peak_dbfs": -8.262,
-          "rms_dbfs": -22.0,
-          "seconds": 0.3827,
+          "peak_dbfs": -1.012,
+          "rms_dbfs": -15.989,
+          "seconds": 0.2,
           "loop": false,
           "review_flags": []
         },
         {
           "file": "impact_light_3.wav",
-          "peak_dbfs": -8.595,
-          "rms_dbfs": -22.0,
-          "seconds": 0.4188,
+          "peak_dbfs": -1.012,
+          "rms_dbfs": -15.226,
+          "seconds": 0.2,
+          "loop": false,
+          "review_flags": []
+        },
+        {
+          "file": "impact_light_4.wav",
+          "peak_dbfs": -1.012,
+          "rms_dbfs": -16.0,
+          "seconds": 0.2,
           "loop": false,
           "review_flags": []
         }
       ]
     },
     "impact_heavy": {
-      "peak_dbfs_max": -11.698,
-      "rms_dbfs_min": -22.0,
-      "rms_dbfs_max": -22.0,
+      "peak_dbfs_max": -1.012,
+      "rms_dbfs_min": -14.902,
+      "rms_dbfs_max": -13.904,
       "clips": [
         {
           "file": "impact_heavy_1.wav",
-          "peak_dbfs": -11.969,
-          "rms_dbfs": -22.0,
-          "seconds": 0.55,
+          "peak_dbfs": -1.012,
+          "rms_dbfs": -14.204,
+          "seconds": 0.6,
           "loop": false,
           "review_flags": []
         },
         {
           "file": "impact_heavy_2.wav",
-          "peak_dbfs": -11.698,
-          "rms_dbfs": -22.0,
-          "seconds": 0.5263,
+          "peak_dbfs": -1.012,
+          "rms_dbfs": -13.904,
+          "seconds": 0.6,
           "loop": false,
           "review_flags": []
         },
         {
           "file": "impact_heavy_3.wav",
-          "peak_dbfs": -12.049,
-          "rms_dbfs": -22.0,
-          "seconds": 0.5759,
+          "peak_dbfs": -1.012,
+          "rms_dbfs": -14.733,
+          "seconds": 0.6,
+          "loop": false,
+          "review_flags": []
+        },
+        {
+          "file": "impact_heavy_4.wav",
+          "peak_dbfs": -1.012,
+          "rms_dbfs": -14.087,
+          "seconds": 0.6,
+          "loop": false,
+          "review_flags": []
+        },
+        {
+          "file": "impact_heavy_5.wav",
+          "peak_dbfs": -1.012,
+          "rms_dbfs": -14.902,
+          "seconds": 0.6,
           "loop": false,
           "review_flags": []
         }
       ]
     },
     "kick": {
-      "peak_dbfs_max": -9.197,
-      "rms_dbfs_min": -22.0,
-      "rms_dbfs_max": -22.0,
+      "peak_dbfs_max": -1.012,
+      "rms_dbfs_min": -17.297,
+      "rms_dbfs_max": -15.616,
       "clips": [
         {
           "file": "kick_1.wav",
-          "peak_dbfs": -9.299,
-          "rms_dbfs": -22.0,
-          "seconds": 0.28,
+          "peak_dbfs": -1.012,
+          "rms_dbfs": -15.616,
+          "seconds": 0.26,
           "loop": false,
           "review_flags": []
         },
         {
           "file": "kick_2.wav",
-          "peak_dbfs": -9.197,
-          "rms_dbfs": -22.0,
-          "seconds": 0.2679,
+          "peak_dbfs": -1.012,
+          "rms_dbfs": -16.127,
+          "seconds": 0.26,
           "loop": false,
           "review_flags": []
         },
         {
           "file": "kick_3.wav",
-          "peak_dbfs": -9.388,
-          "rms_dbfs": -22.0,
-          "seconds": 0.2932,
+          "peak_dbfs": -1.012,
+          "rms_dbfs": -17.297,
+          "seconds": 0.26,
+          "loop": false,
+          "review_flags": []
+        },
+        {
+          "file": "kick_4.wav",
+          "peak_dbfs": -1.012,
+          "rms_dbfs": -16.567,
+          "seconds": 0.26,
           "loop": false,
           "review_flags": []
         }
       ]
     },
     "guard": {
-      "peak_dbfs_max": -6.587,
-      "rms_dbfs_min": -22.0,
-      "rms_dbfs_max": -22.0,
+      "peak_dbfs_max": -1.012,
+      "rms_dbfs_min": -21.943,
+      "rms_dbfs_max": -19.293,
       "clips": [
         {
           "file": "guard_1.wav",
-          "peak_dbfs": -6.677,
-          "rms_dbfs": -22.0,
-          "seconds": 0.57,
+          "peak_dbfs": -1.012,
+          "rms_dbfs": -21.943,
+          "seconds": 0.38,
           "loop": false,
           "review_flags": []
         },
         {
           "file": "guard_2.wav",
-          "peak_dbfs": -6.62,
-          "rms_dbfs": -22.0,
-          "seconds": 0.5454,
+          "peak_dbfs": -1.012,
+          "rms_dbfs": -19.627,
+          "seconds": 0.38,
           "loop": false,
           "review_flags": []
         },
         {
           "file": "guard_3.wav",
-          "peak_dbfs": -6.587,
-          "rms_dbfs": -22.0,
-          "seconds": 0.5968,
+          "peak_dbfs": -1.012,
+          "rms_dbfs": -19.293,
+          "seconds": 0.38,
+          "loop": false,
+          "review_flags": []
+        },
+        {
+          "file": "guard_4.wav",
+          "peak_dbfs": -1.012,
+          "rms_dbfs": -20.878,
+          "seconds": 0.38,
           "loop": false,
           "review_flags": []
         }
       ]
     },
     "swing": {
-      "peak_dbfs_max": -7.341,
-      "rms_dbfs_min": -22.0,
-      "rms_dbfs_max": -22.0,
+      "peak_dbfs_max": -1.012,
+      "rms_dbfs_min": -14.484,
+      "rms_dbfs_max": -13.3,
       "clips": [
         {
           "file": "swing_1.wav",
-          "peak_dbfs": -7.411,
-          "rms_dbfs": -22.0,
-          "seconds": 0.16,
+          "peak_dbfs": -1.012,
+          "rms_dbfs": -13.3,
+          "seconds": 0.2,
           "loop": false,
           "review_flags": []
         },
         {
           "file": "swing_2.wav",
-          "peak_dbfs": -7.341,
-          "rms_dbfs": -22.0,
-          "seconds": 0.1531,
+          "peak_dbfs": -1.012,
+          "rms_dbfs": -14.484,
+          "seconds": 0.2,
           "loop": false,
           "review_flags": []
         },
         {
           "file": "swing_3.wav",
-          "peak_dbfs": -7.51,
-          "rms_dbfs": -22.0,
-          "seconds": 0.1675,
+          "peak_dbfs": -1.012,
+          "rms_dbfs": -13.441,
+          "seconds": 0.2,
+          "loop": false,
+          "review_flags": []
+        },
+        {
+          "file": "swing_4.wav",
+          "peak_dbfs": -1.012,
+          "rms_dbfs": -13.577,
+          "seconds": 0.2,
+          "loop": false,
+          "review_flags": []
+        },
+        {
+          "file": "swing_5.wav",
+          "peak_dbfs": -1.012,
+          "rms_dbfs": -13.698,
+          "seconds": 0.2,
           "loop": false,
           "review_flags": []
         }
       ]
     },
     "landing": {
-      "peak_dbfs_max": -3.264,
-      "rms_dbfs_min": -22.0,
-      "rms_dbfs_max": -22.0,
+      "peak_dbfs_max": -1.012,
+      "rms_dbfs_min": -18.631,
+      "rms_dbfs_max": -17.611,
       "clips": [
         {
           "file": "landing_1.wav",
-          "peak_dbfs": -3.269,
-          "rms_dbfs": -22.0,
-          "seconds": 0.61,
+          "peak_dbfs": -1.012,
+          "rms_dbfs": -18.631,
+          "seconds": 0.5,
           "loop": false,
           "review_flags": []
         },
         {
           "file": "landing_2.wav",
-          "peak_dbfs": -3.268,
-          "rms_dbfs": -22.0,
-          "seconds": 0.5837,
+          "peak_dbfs": -1.012,
+          "rms_dbfs": -18.502,
+          "seconds": 0.5,
           "loop": false,
           "review_flags": []
         },
         {
           "file": "landing_3.wav",
-          "peak_dbfs": -3.264,
-          "rms_dbfs": -22.0,
-          "seconds": 0.6387,
+          "peak_dbfs": -1.012,
+          "rms_dbfs": -18.471,
+          "seconds": 0.5,
+          "loop": false,
+          "review_flags": []
+        },
+        {
+          "file": "landing_4.wav",
+          "peak_dbfs": -1.012,
+          "rms_dbfs": -17.611,
+          "seconds": 0.5,
           "loop": false,
           "review_flags": []
         }
@@ -2916,42 +3020,557 @@
       ]
     },
     "charge_loop": {
-      "peak_dbfs_max": -13.572,
+      "peak_dbfs_max": -10.54,
       "rms_dbfs_min": -24.0,
       "rms_dbfs_max": -24.0,
       "clips": [
         {
           "file": "charge_loop_1.wav",
-          "peak_dbfs": -13.585,
+          "peak_dbfs": -10.54,
           "rms_dbfs": -24.0,
-          "seconds": 2.0,
+          "seconds": 5.0,
           "loop": true,
           "review_flags": [],
           "seam_step_dbfs": -90.309,
-          "seam_slope_delta_dbfs": -62.705,
-          "boundary_rms_delta_db": 1.336
+          "seam_slope_delta_dbfs": -41.243,
+          "boundary_rms_delta_db": 3.885
+        }
+      ]
+    },
+    "hit_crack": {
+      "peak_dbfs_max": -1.012,
+      "rms_dbfs_min": -21.113,
+      "rms_dbfs_max": -18.694,
+      "clips": [
+        {
+          "file": "hit_crack_1.wav",
+          "peak_dbfs": -1.012,
+          "rms_dbfs": -18.789,
+          "seconds": 0.14,
+          "loop": false,
+          "review_flags": []
         },
         {
-          "file": "charge_loop_2.wav",
-          "peak_dbfs": -13.572,
-          "rms_dbfs": -24.0,
-          "seconds": 1.9139,
-          "loop": true,
-          "review_flags": [],
-          "seam_step_dbfs": -90.309,
-          "seam_slope_delta_dbfs": -60.767,
-          "boundary_rms_delta_db": 1.221
+          "file": "hit_crack_2.wav",
+          "peak_dbfs": -1.012,
+          "rms_dbfs": -21.113,
+          "seconds": 0.14,
+          "loop": false,
+          "review_flags": []
         },
         {
-          "file": "charge_loop_3.wav",
-          "peak_dbfs": -13.594,
+          "file": "hit_crack_3.wav",
+          "peak_dbfs": -1.012,
+          "rms_dbfs": -19.224,
+          "seconds": 0.14,
+          "loop": false,
+          "review_flags": []
+        },
+        {
+          "file": "hit_crack_4.wav",
+          "peak_dbfs": -1.012,
+          "rms_dbfs": -20.142,
+          "seconds": 0.14,
+          "loop": false,
+          "review_flags": []
+        },
+        {
+          "file": "hit_crack_5.wav",
+          "peak_dbfs": -1.012,
+          "rms_dbfs": -19.802,
+          "seconds": 0.14,
+          "loop": false,
+          "review_flags": []
+        },
+        {
+          "file": "hit_crack_6.wav",
+          "peak_dbfs": -1.012,
+          "rms_dbfs": -18.694,
+          "seconds": 0.14,
+          "loop": false,
+          "review_flags": []
+        }
+      ]
+    },
+    "finisher_boom": {
+      "peak_dbfs_max": -1.012,
+      "rms_dbfs_min": -15.884,
+      "rms_dbfs_max": -14.978,
+      "clips": [
+        {
+          "file": "finisher_boom_1.wav",
+          "peak_dbfs": -1.012,
+          "rms_dbfs": -15.484,
+          "seconds": 1.5,
+          "loop": false,
+          "review_flags": []
+        },
+        {
+          "file": "finisher_boom_2.wav",
+          "peak_dbfs": -1.012,
+          "rms_dbfs": -15.884,
+          "seconds": 1.5,
+          "loop": false,
+          "review_flags": []
+        },
+        {
+          "file": "finisher_boom_3.wav",
+          "peak_dbfs": -1.012,
+          "rms_dbfs": -14.978,
+          "seconds": 1.5,
+          "loop": false,
+          "review_flags": []
+        },
+        {
+          "file": "finisher_boom_4.wav",
+          "peak_dbfs": -1.012,
+          "rms_dbfs": -15.221,
+          "seconds": 1.5,
+          "loop": false,
+          "review_flags": []
+        }
+      ]
+    },
+    "hit_tail": {
+      "peak_dbfs_max": -1.012,
+      "rms_dbfs_min": -18.971,
+      "rms_dbfs_max": -17.364,
+      "clips": [
+        {
+          "file": "hit_tail_1.wav",
+          "peak_dbfs": -1.012,
+          "rms_dbfs": -18.971,
+          "seconds": 0.9,
+          "loop": false,
+          "review_flags": []
+        },
+        {
+          "file": "hit_tail_2.wav",
+          "peak_dbfs": -1.012,
+          "rms_dbfs": -17.453,
+          "seconds": 0.9,
+          "loop": false,
+          "review_flags": []
+        },
+        {
+          "file": "hit_tail_3.wav",
+          "peak_dbfs": -1.012,
+          "rms_dbfs": -18.235,
+          "seconds": 0.9,
+          "loop": false,
+          "review_flags": []
+        },
+        {
+          "file": "hit_tail_4.wav",
+          "peak_dbfs": -1.012,
+          "rms_dbfs": -17.364,
+          "seconds": 0.9,
+          "loop": false,
+          "review_flags": []
+        }
+      ]
+    },
+    "guard_break": {
+      "peak_dbfs_max": -1.012,
+      "rms_dbfs_min": -18.392,
+      "rms_dbfs_max": -17.187,
+      "clips": [
+        {
+          "file": "guard_break_1.wav",
+          "peak_dbfs": -1.012,
+          "rms_dbfs": -17.187,
+          "seconds": 1.1,
+          "loop": false,
+          "review_flags": []
+        },
+        {
+          "file": "guard_break_2.wav",
+          "peak_dbfs": -1.012,
+          "rms_dbfs": -17.457,
+          "seconds": 1.1,
+          "loop": false,
+          "review_flags": []
+        },
+        {
+          "file": "guard_break_3.wav",
+          "peak_dbfs": -1.012,
+          "rms_dbfs": -17.385,
+          "seconds": 1.1,
+          "loop": false,
+          "review_flags": []
+        },
+        {
+          "file": "guard_break_4.wav",
+          "peak_dbfs": -1.012,
+          "rms_dbfs": -18.392,
+          "seconds": 1.1,
+          "loop": false,
+          "review_flags": []
+        }
+      ]
+    },
+    "ground_slam": {
+      "peak_dbfs_max": -1.012,
+      "rms_dbfs_min": -16.603,
+      "rms_dbfs_max": -15.484,
+      "clips": [
+        {
+          "file": "ground_slam_1.wav",
+          "peak_dbfs": -1.012,
+          "rms_dbfs": -15.876,
+          "seconds": 1.4,
+          "loop": false,
+          "review_flags": []
+        },
+        {
+          "file": "ground_slam_2.wav",
+          "peak_dbfs": -1.012,
+          "rms_dbfs": -16.603,
+          "seconds": 1.4,
+          "loop": false,
+          "review_flags": []
+        },
+        {
+          "file": "ground_slam_3.wav",
+          "peak_dbfs": -1.012,
+          "rms_dbfs": -15.484,
+          "seconds": 1.4,
+          "loop": false,
+          "review_flags": []
+        },
+        {
+          "file": "ground_slam_4.wav",
+          "peak_dbfs": -1.012,
+          "rms_dbfs": -15.693,
+          "seconds": 1.4,
+          "loop": false,
+          "review_flags": []
+        }
+      ]
+    },
+    "swing_heavy": {
+      "peak_dbfs_max": -1.012,
+      "rms_dbfs_min": -14.808,
+      "rms_dbfs_max": -13.631,
+      "clips": [
+        {
+          "file": "swing_heavy_1.wav",
+          "peak_dbfs": -1.012,
+          "rms_dbfs": -13.631,
+          "seconds": 0.36,
+          "loop": false,
+          "review_flags": []
+        },
+        {
+          "file": "swing_heavy_2.wav",
+          "peak_dbfs": -1.012,
+          "rms_dbfs": -14.643,
+          "seconds": 0.36,
+          "loop": false,
+          "review_flags": []
+        },
+        {
+          "file": "swing_heavy_3.wav",
+          "peak_dbfs": -1.012,
+          "rms_dbfs": -14.598,
+          "seconds": 0.36,
+          "loop": false,
+          "review_flags": []
+        },
+        {
+          "file": "swing_heavy_4.wav",
+          "peak_dbfs": -1.012,
+          "rms_dbfs": -14.808,
+          "seconds": 0.36,
+          "loop": false,
+          "review_flags": []
+        }
+      ]
+    },
+    "dash": {
+      "peak_dbfs_max": -1.012,
+      "rms_dbfs_min": -14.032,
+      "rms_dbfs_max": -13.126,
+      "clips": [
+        {
+          "file": "dash_1.wav",
+          "peak_dbfs": -1.012,
+          "rms_dbfs": -13.126,
+          "seconds": 0.42,
+          "loop": false,
+          "review_flags": []
+        },
+        {
+          "file": "dash_2.wav",
+          "peak_dbfs": -1.012,
+          "rms_dbfs": -13.882,
+          "seconds": 0.42,
+          "loop": false,
+          "review_flags": []
+        },
+        {
+          "file": "dash_3.wav",
+          "peak_dbfs": -1.012,
+          "rms_dbfs": -13.546,
+          "seconds": 0.42,
+          "loop": false,
+          "review_flags": []
+        },
+        {
+          "file": "dash_4.wav",
+          "peak_dbfs": -1.012,
+          "rms_dbfs": -14.032,
+          "seconds": 0.42,
+          "loop": false,
+          "review_flags": []
+        }
+      ]
+    },
+    "vanish": {
+      "peak_dbfs_max": -1.012,
+      "rms_dbfs_min": -19.998,
+      "rms_dbfs_max": -16.993,
+      "clips": [
+        {
+          "file": "vanish_1.wav",
+          "peak_dbfs": -1.012,
+          "rms_dbfs": -17.987,
+          "seconds": 0.3,
+          "loop": false,
+          "review_flags": []
+        },
+        {
+          "file": "vanish_2.wav",
+          "peak_dbfs": -1.012,
+          "rms_dbfs": -16.993,
+          "seconds": 0.3,
+          "loop": false,
+          "review_flags": []
+        },
+        {
+          "file": "vanish_3.wav",
+          "peak_dbfs": -1.012,
+          "rms_dbfs": -19.998,
+          "seconds": 0.3,
+          "loop": false,
+          "review_flags": []
+        },
+        {
+          "file": "vanish_4.wav",
+          "peak_dbfs": -1.012,
+          "rms_dbfs": -18.518,
+          "seconds": 0.3,
+          "loop": false,
+          "review_flags": []
+        }
+      ]
+    },
+    "beam_end": {
+      "peak_dbfs_max": -1.012,
+      "rms_dbfs_min": -19.377,
+      "rms_dbfs_max": -18.097,
+      "clips": [
+        {
+          "file": "beam_end_1.wav",
+          "peak_dbfs": -1.012,
+          "rms_dbfs": -18.79,
+          "seconds": 0.8,
+          "loop": false,
+          "review_flags": []
+        },
+        {
+          "file": "beam_end_2.wav",
+          "peak_dbfs": -1.012,
+          "rms_dbfs": -19.377,
+          "seconds": 0.8,
+          "loop": false,
+          "review_flags": []
+        },
+        {
+          "file": "beam_end_3.wav",
+          "peak_dbfs": -1.012,
+          "rms_dbfs": -18.097,
+          "seconds": 0.8,
+          "loop": false,
+          "review_flags": []
+        },
+        {
+          "file": "beam_end_4.wav",
+          "peak_dbfs": -1.012,
+          "rms_dbfs": -18.539,
+          "seconds": 0.8,
+          "loop": false,
+          "review_flags": []
+        }
+      ]
+    },
+    "clash": {
+      "peak_dbfs_max": -1.012,
+      "rms_dbfs_min": -17.761,
+      "rms_dbfs_max": -16.541,
+      "clips": [
+        {
+          "file": "clash_1.wav",
+          "peak_dbfs": -1.012,
+          "rms_dbfs": -16.541,
+          "seconds": 1.2,
+          "loop": false,
+          "review_flags": []
+        },
+        {
+          "file": "clash_2.wav",
+          "peak_dbfs": -1.012,
+          "rms_dbfs": -17.761,
+          "seconds": 1.2,
+          "loop": false,
+          "review_flags": []
+        },
+        {
+          "file": "clash_3.wav",
+          "peak_dbfs": -1.012,
+          "rms_dbfs": -16.615,
+          "seconds": 1.2,
+          "loop": false,
+          "review_flags": []
+        },
+        {
+          "file": "clash_4.wav",
+          "peak_dbfs": -1.012,
+          "rms_dbfs": -16.895,
+          "seconds": 1.2,
+          "loop": false,
+          "review_flags": []
+        }
+      ]
+    },
+    "transform_build": {
+      "peak_dbfs_max": -1.012,
+      "rms_dbfs_min": -16.049,
+      "rms_dbfs_max": -15.876,
+      "clips": [
+        {
+          "file": "transform_build_1.wav",
+          "peak_dbfs": -1.012,
+          "rms_dbfs": -16.049,
+          "seconds": 1.8,
+          "loop": false,
+          "review_flags": []
+        },
+        {
+          "file": "transform_build_2.wav",
+          "peak_dbfs": -1.012,
+          "rms_dbfs": -15.876,
+          "seconds": 1.8,
+          "loop": false,
+          "review_flags": []
+        }
+      ]
+    },
+    "charge_high": {
+      "peak_dbfs_max": -10.329,
+      "rms_dbfs_min": -24.0,
+      "rms_dbfs_max": -24.0,
+      "clips": [
+        {
+          "file": "charge_high_1.wav",
+          "peak_dbfs": -10.329,
           "rms_dbfs": -24.0,
-          "seconds": 2.0942,
+          "seconds": 5.0,
           "loop": true,
           "review_flags": [],
           "seam_step_dbfs": -90.309,
-          "seam_slope_delta_dbfs": -64.288,
-          "boundary_rms_delta_db": 1.624
+          "seam_slope_delta_dbfs": -19.616,
+          "boundary_rms_delta_db": 0.382
+        }
+      ]
+    },
+    "aura_calm": {
+      "peak_dbfs_max": -11.274,
+      "rms_dbfs_min": -24.0,
+      "rms_dbfs_max": -24.0,
+      "clips": [
+        {
+          "file": "aura_calm_1.wav",
+          "peak_dbfs": -11.274,
+          "rms_dbfs": -24.0,
+          "seconds": 5.0,
+          "loop": true,
+          "review_flags": [],
+          "seam_step_dbfs": -90.309,
+          "seam_slope_delta_dbfs": -31.71,
+          "boundary_rms_delta_db": 0.344
+        }
+      ]
+    },
+    "aura_strong": {
+      "peak_dbfs_max": -8.736,
+      "rms_dbfs_min": -24.0,
+      "rms_dbfs_max": -24.0,
+      "clips": [
+        {
+          "file": "aura_strong_1.wav",
+          "peak_dbfs": -8.736,
+          "rms_dbfs": -24.0,
+          "seconds": 5.0,
+          "loop": true,
+          "review_flags": [],
+          "seam_step_dbfs": -90.309,
+          "seam_slope_delta_dbfs": -45.649,
+          "boundary_rms_delta_db": 0.843
+        }
+      ]
+    },
+    "beam_loop": {
+      "peak_dbfs_max": -10.569,
+      "rms_dbfs_min": -24.001,
+      "rms_dbfs_max": -24.001,
+      "clips": [
+        {
+          "file": "beam_loop_1.wav",
+          "peak_dbfs": -10.569,
+          "rms_dbfs": -24.001,
+          "seconds": 5.0,
+          "loop": true,
+          "review_flags": [],
+          "seam_step_dbfs": -90.309,
+          "seam_slope_delta_dbfs": -54.892,
+          "boundary_rms_delta_db": 0.444
+        }
+      ]
+    },
+    "clash_loop": {
+      "peak_dbfs_max": -9.241,
+      "rms_dbfs_min": -23.999,
+      "rms_dbfs_max": -23.999,
+      "clips": [
+        {
+          "file": "clash_loop_1.wav",
+          "peak_dbfs": -9.241,
+          "rms_dbfs": -23.999,
+          "seconds": 5.0,
+          "loop": true,
+          "review_flags": [],
+          "seam_step_dbfs": -90.309,
+          "seam_slope_delta_dbfs": -32.501,
+          "boundary_rms_delta_db": 0.096
+        }
+      ]
+    },
+    "wind_loop": {
+      "peak_dbfs_max": -10.282,
+      "rms_dbfs_min": -24.0,
+      "rms_dbfs_max": -24.0,
+      "clips": [
+        {
+          "file": "wind_loop_1.wav",
+          "peak_dbfs": -10.282,
+          "rms_dbfs": -24.0,
+          "seconds": 5.0,
+          "loop": true,
+          "review_flags": [],
+          "seam_step_dbfs": -90.309,
+          "seam_slope_delta_dbfs": -32.193,
+          "boundary_rms_delta_db": 0.39
         }
       ]
     }
@@ -2993,9 +3612,9 @@
       },
       "ui_back": {
         "file": "ui_back.wav",
-        "peak_dbfs": -4.223,
+        "peak_dbfs": -4.587,
         "rms_dbfs": -26.0,
-        "seconds": 0.34,
+        "seconds": 0.3051,
         "loop": false,
         "review_flags": []
       },
@@ -3057,9 +3676,9 @@
       },
       "travel_whoosh": {
         "file": "travel_whoosh.wav",
-        "peak_dbfs": -7.191,
+        "peak_dbfs": -7.643,
         "rms_dbfs": -22.0,
-        "seconds": 1.02,
+        "seconds": 0.8943,
         "loop": false,
         "review_flags": []
       }

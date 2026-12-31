@@ -31,6 +31,35 @@ var _glide_from := Vector3.ZERO
 var _glide_look := Vector3.ZERO
 var _look := Vector3.ZERO
 
+## Impact feel: trauma 0..1 shakes (squared, smooth noise, a little roll) and dies out; a punch pulls the camera in for
+## a blink. "Reduce flashes" halves both. Neither moves _pos, so the follow itself stays steady.
+const TRAUMA_DECAY := 1.9
+const SHAKE_REACH := 0.42   # m at full trauma
+const PUNCH_REACH := 0.2    # share of the way to the fighter
+var trauma := 0.0
+var _punch := 0.0
+var _shake_t := 0.0
+static var _shake_noise: FastNoiseLite
+
+func shake(amount: float, punch := 0.0) -> void:
+	var k := 0.5 if FxScreen.reduced() else 1.0
+	trauma = clampf(trauma + maxf(0.0, amount) * k, 0.0, 1.0)
+	_punch = maxf(_punch, clampf(punch, 0.0, 1.0) * k)
+
+func _apply_shake(dt: float) -> void:
+	if trauma <= 0.0 and _punch <= 0.0: return
+	if _shake_noise == null:
+		_shake_noise = FastNoiseLite.new(); _shake_noise.frequency = 1.0
+	_shake_t += dt
+	var tr := trauma * trauma; var n := _shake_t * 26.0
+	var at := cam.position.lerp(_look, PUNCH_REACH * _punch)
+	at += cam.basis * Vector3(_shake_noise.get_noise_2d(1.0, n), _shake_noise.get_noise_2d(37.0, n), 0.0) * tr * SHAKE_REACH
+	at.y = maxf(at.y, _ground(at.x, at.z) + 0.25)
+	cam.position = at
+	cam.rotate_object_local(Vector3.FORWARD, _shake_noise.get_noise_2d(151.0, n) * tr * 0.07)
+	trauma = maxf(0.0, trauma - dt * TRAUMA_DECAY)
+	_punch = maxf(0.0, _punch - dt * 5.5)
+
 func _init(camera: Camera3D, z: RefCounted, cfg: Dictionary) -> void:
 	cam = camera
 	zone = z
@@ -72,8 +101,20 @@ func _ground(x: float, z: float) -> float:
 	var h: float = zone.height_at(x, z)
 	return h if is_finite(h) else -1e9
 
-## target = interpolated feet; lock_target = an enemy's feet or null; scale = form size.
-func update(target: Vector3, frame_dt: float, lock_target: Variant = null, scale := 1.0) -> void:
+## A giant (body size GIANT or more, 1 = a person) locked on to, or near and ahead: the camera eases back and aims
+## higher, so both the player and the giant's head stay in view. Only a lock-on turns the view.
+const GIANT := 2.0
+const GIANT_BACK := 0.12    # share of the distance added per body size
+const GIANT_LIFT := 1.15    # m the aim rises at the giant, per body size
+const WATCH_RANGE := 25.0   # an unlocked giant further away fits the normal framing well enough
+var _giant := 0.0           # body sizes above a person, eased; 0 in every other fight
+var _watch := 0.0           # 0..1, how much an unlocked giant is framed
+var _watch_ahead := 0.0     # where it was last seen: metres ahead of the player and above their feet
+var _watch_rise := 0.0
+
+## target = interpolated feet; lock_target = an enemy's feet or null; scale = form size; lock_size = the size of the
+## enemy locked on to, or of near_foe (the feet of a giant nearby, used only without a lock).
+func update(target: Vector3, frame_dt: float, lock_target: Variant = null, scale := 1.0, lock_size := 1.0, near_foe: Variant = null) -> void:
 	scale = maxf(1.0, scale) if is_finite(scale) else 1.0
 	if scale != _last_scale:
 		_first = true
@@ -81,6 +122,18 @@ func update(target: Vector3, frame_dt: float, lock_target: Variant = null, scale
 	zoom = lerpf(zoom, zoom_target, _blend(frame_dt, 12.0))
 	var look := Vector3(target.x, target.y + float(C.height) * scale, target.z)
 	var distance := float(C.distance) * scale * zoom
+	var forward := Vector3(sin(yaw), 0.0, cos(yaw))
+	var seen := false
+	if not lock_target is Vector3 and near_foe is Vector3 and lock_size >= GIANT:
+		var to: Vector3 = (near_foe as Vector3) - target
+		var ahead := to.dot(forward)
+		var side := absf(to.x * forward.z - to.z * forward.x)
+		seen = ahead > 0.0 and side <= ahead + lock_size and Vector2(to.x, to.z).length() <= WATCH_RANGE
+		if seen:
+			_watch_ahead = ahead
+			_watch_rise = to.y
+	_giant = lerpf(_giant, lock_size - 1.0 if (lock_target is Vector3 or seen) and lock_size >= GIANT else 0.0, _blend(frame_dt, 4.0))
+	if _giant < 0.001: _giant = 0.0
 	if lock_target is Vector3:
 		var lt: Vector3 = lock_target
 		var dx := lt.x - target.x
@@ -89,8 +142,16 @@ func update(target: Vector3, frame_dt: float, lock_target: Variant = null, scale
 			var angle := atan2(dx, dz)
 			var delta := atan2(sin(angle - yaw), cos(angle - yaw))
 			yaw += delta * _blend(frame_dt, float(C.lockTurnRate))
-		distance = minf(float(C.maxLockDistance) * scale, float(C.distance) * scale + Vector2(dx, dz).length() * float(C.lockDistanceScale)) * zoom
-		look = look.lerp(Vector3(lt.x, lt.y + float(C.lockHeight), lt.z), 0.5)
+		distance = _foe_distance(Vector2(dx, dz).length(), scale)
+		look = _foe_look(look, lt)
+		_watch = 1.0 if lock_size >= GIANT else 0.0   # letting go of a giant keeps it framed
+	else:
+		_watch = lerpf(_watch, 1.0 if seen else 0.0, _blend(frame_dt, 4.0))
+		if _watch < 0.001: _watch = 0.0
+		if _watch > 0.0:   # framed as if straight ahead, so the view never turns by itself
+			var at := target + forward * _watch_ahead + Vector3.UP * _watch_rise
+			distance = lerpf(distance, _foe_distance(_watch_ahead, scale), _watch)
+			look = look.lerp(_foe_look(look, at), _watch)
 	distance = minf(distance, max_distance)
 	var cp := cos(pitch)
 	var want := Vector3(target.x - sin(yaw) * cp * distance, target.y + float(C.height) * scale + sin(pitch) * distance, target.z - cos(yaw) * cp * distance)
@@ -129,6 +190,15 @@ func update(target: Vector3, frame_dt: float, lock_target: Variant = null, scale
 	_look = look
 	if not _pos.is_equal_approx(look):
 		cam.transform = cam.transform.looking_at(look, Vector3.UP)
+	_apply_shake(frame_dt)
+
+## Framing of a foe `gap` metres away whose feet are at `foe`: how far back, and where to aim.
+func _foe_distance(gap: float, scale: float) -> float:
+	var d := minf(float(C.maxLockDistance) * scale, float(C.distance) * scale + gap * float(C.lockDistanceScale)) * zoom
+	return maxf(d, d / scale * (1.0 + GIANT_BACK * _giant))   # a giant player already stands far back
+
+func _foe_look(look: Vector3, foe: Vector3) -> Vector3:
+	return look.lerp(Vector3(foe.x, foe.y + float(C.lockHeight) + GIANT_LIFT * _giant, foe.z), 0.5)
 
 ## Walls between the player and the camera (oriented-box colliders): the camera stops just in front of them, so
 ## you see your fighter inside a building instead of the outside of its wall.

@@ -1,28 +1,36 @@
 class_name Aura
 extends Node3D
-# Transformation auras (port of the JS aura): two shells of rising, flickering flame hugging the body (drawn only
-# at their silhouette, so the fighter stays clear), optional lightning that crackles around the body (sparks 1 or 2)
-# and rising glitter (motes). Looks come from form_looks / kaioken / KI_CHARGE_LOOK. Sits at a model's feet; call
-# update(dt) every frame. A transformation (flare) also throws a ground ring and lights the fighter's rim.
-# style "ice" (Winter Festival crystal giant): no flame shells; a slow ring of standing ice crystals round the body
+# Transformation / charge auras, drawn like cel animation: a flame flipbook (12 drawings a second, hard colour bands) on a
+# card behind the fighter and a second one in front that shows only the feet licks, so the body stays readable; wisps
+# that tear off and rise, lifted pebbles and a dust ring while charging, optional lightning (sparks 1 or 2) and rising
+# glitter (motes), and a soft light on the ground. Looks come from form_looks / kaioken / KI_CHARGE_LOOK. Sits at a
+# model's feet; call update(dt) every frame. "calm" styles use their own smooth, slow sheet. flare(): transforming.
+# style "ice" (Winter Festival crystal giant): no flame; a slow ring of standing ice crystals round the body
 # and a frost ring on the ground (fx/shaders/ice_crystal.gdshader: spin and breath on the GPU, no per-frame script),
 # both hidden beyond ICE_RANGE.
 
-const SHELL := preload("res://fx/shaders/aura.gdshader")
+const SHELL := preload("res://fx/shaders/fx_aura.gdshader")
+const FLAME := preload("res://assets/fx/fx_aura.png")
+const FLAME_CALM := preload("res://assets/fx/fx_aura_calm.png")
 const GLOW := preload("res://fx/shaders/glow_point.gdshader")
 const BOLT := preload("res://fx/shaders/bolt.gdshader")
 const SEG := 5
-const BOLT_WIDTH := 0.012   # m, half width of a lightning ribbon
+const BOLT_WIDTH := 0.014   # m, half width of a lightning ribbon
 const RIM_GLOW := 30.0     # body rim light in the aura colour while transformed (outfit_body rim_color)
 const ICE_RANGE := 120.0   # m: the ice aura's crystals and frost ring are not drawn further away
-static var _sphere: SphereMesh
+const LOOSE_RANGE := 30.0  # m from the camera: wisps, pebbles, dust
+static var _card: QuadMesh
 static var _shell_mat: ShaderMaterial
+static var _calm_mat: ShaderMaterial
 
 var look: Dictionary
 var t := 0.0
 var burst := 1.0
-var outer: MeshInstance3D
-var inner: MeshInstance3D
+var outer: MeshInstance3D   # the flame behind the body
+var inner: MeshInstance3D   # licks in front of it
+var glow_light: OmniLight3D
+var _loose_clock := 0.0
+var _dust_clock := 0.0
 var bolts: MeshInstance3D
 var motes: CPUParticles3D
 var ice_crystals: MeshInstance3D   # style "ice" only
@@ -43,15 +51,17 @@ static func hx(v: Variant) -> Color:
 	return Color.hex((int(v) << 8) | 0xff)
 
 func _build() -> void:
-	if _sphere == null:
-		_sphere = SphereMesh.new(); _sphere.radius = 1.0; _sphere.height = 2.0; _sphere.radial_segments = 40; _sphere.rings = 32
-		_shell_mat = ShaderMaterial.new(); _shell_mat.shader = SHELL
+	if _card == null:
+		_card = QuadMesh.new(); _card.size = Vector2(2.2, 4.4); _card.center_offset = Vector3(0, 2.0, 0)
+		_shell_mat = ShaderMaterial.new(); _shell_mat.shader = SHELL; _shell_mat.set_shader_parameter("sheet", FLAME)
+		_calm_mat = ShaderMaterial.new(); _calm_mat.shader = SHELL; _calm_mat.set_shader_parameter("sheet", FLAME_CALM)
+		_calm_mat.set_shader_parameter("cells", Vector2(4, 2))
 	t = _rng.randf() * 10.0
 	if look.get("style", "") == "ice":
 		_build_ice()
 	else:
-		outer = _shell(1.0, 1.0, false)
-		inner = _shell(0.84, 0.45, true)
+		outer = _shell(false)
+		inner = _shell(true)
 	if int(look.get("sparks", 0)) > 0:
 		bolts = MeshInstance3D.new()
 		bolts.mesh = ImmediateMesh.new()
@@ -121,37 +131,34 @@ func _ice_piece(mi: MeshInstance3D, c: Color, spin: float, alpha: float) -> void
 	mi.set_instance_shader_parameter("spin", spin)
 	mi.set_instance_shader_parameter("alpha", alpha)
 
-func _shell(scale_k: float, intensity: float, is_core: bool) -> MeshInstance3D:
+func _shell(front: bool) -> MeshInstance3D:
 	var mi := MeshInstance3D.new()
-	mi.mesh = _sphere
-	mi.material_override = _shell_mat
-	var s := float(look.get("size", 1.0))
-	mi.scale = Vector3(0.47 * s * scale_k, 0.98 * s * scale_k, 0.38 * s * scale_k)   # close round the body: less overdraw
-	mi.position.y = 0.9
+	mi.mesh = _card
+	mi.material_override = _calm_mat if look.get("style", "") == "calm" else _shell_mat
+	mi.scale = Vector3.ONE * float(look.get("size", 1.0)) * 0.94
 	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	mi.extra_cull_margin = 1.5   # the vertex shader stretches it past its bounds
-	mi.sorting_offset = 1.0
+	mi.extra_cull_margin = 2.0   # the vertex shader turns it to the camera
+	mi.sorting_offset = 1.0 if front else -1.0
 	add_child(mi)
-	var c: Color = hx(look.get("core", 0xffffff)) if is_core else hx(look.get("color", 0xffd24a))
-	mi.set_instance_shader_parameter("color", c)
+	mi.set_instance_shader_parameter("color", hx(look.get("color", 0xffd24a)))
 	mi.set_instance_shader_parameter("core", hx(look.get("core", 0xffffff)))
-	mi.set_instance_shader_parameter("intensity", intensity)
+	mi.set_instance_shader_parameter("front", 1.0 if front else 0.0)
 	mi.set_instance_shader_parameter("flicker", float(look.get("flicker", 0.8)))
-	mi.set_instance_shader_parameter("calm", 1.0 if look.get("style", "") == "calm" else 0.0)
 	return mi
 
 func set_color(hex: int) -> void:
 	look["color"] = hex
-	if outer != null:
-		outer.set_instance_shader_parameter("color", hx(hex))
+	for mi in [outer, inner]:
+		if mi != null: mi.set_instance_shader_parameter("color", hx(hex))
 
-## A flare, as at the moment of transforming: the shells swell, a ring runs out over the ground (in the tree only,
-## a one-shot Burst that frees itself) and the fighter's body gets a rim light in the aura colour until this aura goes.
+## A flare, as at the moment of transforming: the flame swells, light gathers and breaks out in a flash and shockwaves
+## (in the tree only, drawn by FxPool) and the fighter's body gets a rim light in the aura colour until this aura goes.
 func flare() -> void:
 	burst = 1.0
 	var c := hx(look.get("color", 0xffd24a))
-	if is_inside_tree():
-		Burst.spawn(self, Vector3(0, 0.05, 0), c, float(look.get("size", 1.0)), true)
+	var pool := FxPool.of(self)
+	if pool != null and is_visible_in_tree():
+		pool.transform_burst(global_position, c, float(look.get("size", 1.0)) * global_basis.get_scale().y)
 	var n := get_parent()
 	while n != null and not n is Fighter:
 		n = n.get_parent()
@@ -174,11 +181,44 @@ func update(dt: float) -> void:
 		if mi == null: continue
 		mi.set_instance_shader_parameter("time", t)
 		mi.set_instance_shader_parameter("burst", burst * burst)
+	if outer != null and dt > 0.0 and is_inside_tree() and is_visible_in_tree():
+		_loose(dt)
 	if bolts != null and bolts.is_visible_in_tree():
 		_bolt_clock -= dt
 		if _bolt_clock <= 0.0:
 			_bolt_clock = 0.05 + _rng.randf() * 0.05
 			_redraw_bolts()
+
+## What leaves the aura: wisps, and while charging (or just after a flare) pebbles and dust. Near the camera only.
+func _loose(dt: float) -> void:
+	var cam := get_viewport().get_camera_3d()
+	var pool := FxPool.of(self)
+	if pool == null or cam == null: return
+	var at := global_position
+	if cam.global_position.distance_squared_to(at) > LOOSE_RANGE * LOOSE_RANGE: return
+	var c := hx(look.get("color", 0xffd24a))
+	var charging := name == &"ChargeAura"
+	if glow_light == null and pool.quality != "low":
+		glow_light = OmniLight3D.new()
+		glow_light.shadow_enabled = false; glow_light.light_specular = 0.0; glow_light.light_color = c
+		glow_light.omni_range = 4.5; glow_light.position = Vector3(0, 0.7, 0)
+		glow_light.distance_fade_enabled = true; glow_light.distance_fade_begin = 20.0; glow_light.distance_fade_length = 10.0
+		add_child(glow_light)
+	if glow_light != null:
+		glow_light.light_energy = (1.0 if charging else 0.6) * (0.85 + 0.15 * sin(floor(t * 12.0) * 2.4)) + burst * 1.5
+	_loose_clock -= dt
+	if _loose_clock <= 0.0:
+		var calm: bool = look.get("style", "") == "calm"
+		_loose_clock = (0.07 if charging or burst > 0.2 else (0.4 if calm else 0.17)) / pool.density
+		var s := global_basis.get_scale().y * float(look.get("size", 1.0))
+		var a := _rng.randf() * TAU
+		pool.wisp(at + Vector3(cos(a) * 0.5, _rng.randf_range(0.2, 1.7), sin(a) * 0.5) * s, _rng.randf_range(0.28, 0.5) * s, c, 2.4 * s)
+		if (charging or burst > 0.2) and pool.near_ground(at, 0.8): pool.pebbles(at, 1, 1.2 * s)
+	_dust_clock -= dt
+	if charging and _dust_clock <= 0.0 and pool.near_ground(at, 0.8):
+		_dust_clock = 0.42
+		pool.dust_ring(at, 1.1, 0.7, 6)
+		pool.ring(at + Vector3.UP * 0.05, Vector3.UP, 0.9, 3.6, 0.5, c.lightened(0.2))
 
 func _redraw_bolts() -> void:
 	var im: ImmediateMesh = bolts.mesh

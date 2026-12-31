@@ -243,7 +243,7 @@ func base_height(x: float, z: float) -> float:
 func raw_height(x: float, z: float) -> float:
 	return height_at(x, z)
 
-func height_at(x: float, z: float) -> float:
+func _height_uncached(x: float, z: float) -> float:
 	var acc := 0.0
 	var total := 0.0
 	for rid: String in regions:

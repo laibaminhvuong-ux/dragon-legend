@@ -6,7 +6,7 @@ extends RefCounted
 
 const HEAD_SPACE := Transform3D(Vector3(0.98, 0, 0), Vector3(0, 1.1, 0), Vector3(0, 0, 1.12), Vector3(0, 1.66, 0.002))
 # Mohawk / AngelCrest / Dreadlocks are NPC-only styles (cast batch B1; not in the creator's HAIR_STYLES list)
-const BASE := {"Spiky": "goku", "Wild": "wild", "Swept": "flame", "LongSpiky": "mane", "Short": "short", "Bowl": "bowl", "Ponytail": "ponytail", "Long": "long", "Bun": "bun",
+const BASE := {"Spiky": "goku", "Wild": "wild", "Swept": "flame", "LongSpiky": "mane", "Short": "short", "Bowl": "bowl", "Ponytail": "ponytail", "Long": "long", "Bun": "bun", "Ridge": "ridge", "Comet": "comet",
 	"Mohawk": "mohawk", "AngelCrest": "angelcrest", "Dreadlocks": "dreads",
 	# cast batch B5 (NPC-only too): Tronks' centre part, Bulna's bob, Vidal's twin tails, Mr. Sadan's afro, Serpa's big
 	# curls, a topknot, young Bulna's side ponytail, straight shoulder-length hair, slicked-back hair (Tau)
@@ -124,11 +124,26 @@ static func skull_fit(from: Dictionary, to: Dictionary) -> Transform3D:
 
 ## The hair a form shows on top of a base style ("" = keep the base hair).
 static func form_style(form_hair: String, base: String) -> String:
+	if base in ["ridge", "comet"]:   # keep their own silhouette in every form: the same hair, standing up
+		return base + "_up"
 	if form_hair == "same":
 		return base if base in ["goku", "wild", "flame", "mane"] else "goku"
 	if base == "flame" and form_hair in ["ssj1", "ssj2"]:
 		return "flame_" + form_hair
 	return form_hair
+
+## Blender-made hair (task GC, tools/blender/char_hair.py): original styles for player looks and original townsfolk.
+## The story cast keeps its own meshes, so nobody's likeness changes; a missing file falls back to the built mesh.
+const SCULPTED_DIR := "res://assets/characters/hair/"
+const SCULPTED := ["short", "ponytail", "long", "ridge", "ridge_up", "comet", "comet_up"]
+static func mesh_for(look: Dictionary, style: String) -> ArrayMesh:
+	var key := "sculpted_" + style
+	if not style in SCULPTED or not OutfitMesh.IDS.has(str(look.get("outfit", ""))) and Fighter.Tables().characters.has(str(look.get("faceSeed", ""))):
+		return mesh(style)
+	if not _cache.has(key):
+		var path := SCULPTED_DIR + style + ".res"
+		_cache[key] = load(path) if ResourceLoader.exists(path) else mesh(style)
+	return _cache[key]
 
 static func mesh(style: String) -> ArrayMesh:
 	if style == "":

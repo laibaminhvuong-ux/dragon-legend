@@ -22,11 +22,18 @@ static func build(zone: RefCounted, quality := "high") -> Node3D:
 	var p: RefCounted = zone.props()
 	var kind: String = str(zone.biome.get("trees", "broadleaf"))
 	var far := 700.0 if quality == "high" else 400.0
-	_trees(root, p.trees, kind, far)
-	_scanned(root, p.rocks, _rock_meshes(), far * 0.7, true)
-	_scanned(root, p.bushes, _model_meshes("shrub_03"), far * 0.5, false, 2.0, true)
+	if WorldNatureKit.has(kind):
+		WorldNatureKit.plants(root, zone, p.trees, kind, far)
+	else:
+		_trees(root, p.trees, kind, far)
+	var rock_mat: Material = WorldNatureKit.rock_material(zone) if WorldNatureKit.has("rock") else null
+	_scanned(root, p.rocks, _rock_meshes(), far * 0.7, true, 2.0, false, rock_mat)
+	if WorldNatureKit.has("bush"):
+		WorldNatureKit.plants(root, zone, p.bushes, "bush", far * 0.5)
+	else:
+		_scanned(root, p.bushes, _model_meshes("shrub_03"), far * 0.5, false, 2.0, true)
 	if zone.ground != "stone":  # pebbles look wrong on polished tile floors (they're decoration only)
-		_stones(root, p.stones)
+		_stones(root, p.stones, rock_mat)
 	return root
 
 # --- trees ---------------------------------------------------------------------------------------------------
@@ -330,13 +337,19 @@ static func _model_meshes(id: String) -> Array:
 
 static func _rock_meshes() -> Array:
 	var all: Array = []
+	if WorldNatureKit.has("rock"):
+		for i in 5:
+			var m := WorldNatureKit.mesh("rock%d" % i)
+			var box := m.get_aabb()
+			all.append({"mesh": m, "size": maxf(box.size.x, box.size.z), "bottom": box.position.y})
+		return all
 	for id in ROCK_IDS:
 		all.append_array(_model_meshes(id))
 	return all
 
 ## Rocks and bushes from scanned models, one MultiMesh per model per tile, sized from the prop's scale.
 ## `wind`: the leafy models sway (BUSH_WIND copies each mesh's textures into a wind shader).
-static func _scanned(root: Node3D, items: Array, meshes: Array, far: float, tilt: bool, size := 2.0, wind := false) -> void:
+static func _scanned(root: Node3D, items: Array, meshes: Array, far: float, tilt: bool, size := 2.0, wind := false, mat: Material = null) -> void:
 	if items.is_empty():
 		return
 	if meshes.is_empty():
@@ -359,7 +372,9 @@ static func _scanned(root: Node3D, items: Array, meshes: Array, far: float, tilt
 			var xfs: Array[Transform3D] = per_mesh[vi]
 			if not xfs.is_empty():
 				var mmi := _multi("Scan_%d_%d_%d" % [vi, key.x, key.y], meshes[vi].mesh, xfs, far, tilt)
-				if wind:
+				if mat != null:
+					mmi.material_override = mat
+				elif wind:
 					mmi.material_override = _wind_material(meshes[vi].mesh)
 				group.add_child(mmi)
 
@@ -384,17 +399,19 @@ static func _wind_material(mesh: Mesh) -> Material:
 	_wind_mats[src] = m
 	return m
 
-static func _stones(root: Node3D, stones: Array) -> void:
+static func _stones(root: Node3D, stones: Array, mat: Material = null) -> void:
 	if stones.is_empty():
 		return
-	var mesh := _fallback_rock()
+	var mesh: Mesh = _fallback_rock() if mat == null else WorldNatureKit.mesh("rock1")
 	var tiles := _tiles(stones, 128.0)
 	for key: Vector2i in tiles:
 		var xfs: Array[Transform3D] = []
 		for s: Dictionary in tiles[key]:
 			var b := Basis.from_euler(Vector3(s.get("rx", 0.0), s.get("ry", 0.0), s.get("rz", 0.0))).scaled(Vector3.ONE * float(s.get("scale", 0.15)))
 			xfs.append(Transform3D(b, Vector3(s.x, s.y, s.z)))
-		root.add_child(_multi("Stones_%d_%d" % [key.x, key.y], mesh, xfs, 160.0, false))
+		var mmi := _multi("Stones_%d_%d" % [key.x, key.y], mesh, xfs, 160.0, false)
+		mmi.material_override = mat
+		root.add_child(mmi)
 
 static func _fallback_rock() -> ArrayMesh:
 	var st := SurfaceTool.new()

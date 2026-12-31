@@ -7,6 +7,22 @@
     "unlock": "starter",
     "price": 0
   },
+  "RidgeGi": {
+    "id": "RidgeGi",
+    "name": "Ridge School Gi",
+    "starter": true,
+    "races": null,
+    "unlock": "starter",
+    "price": 0
+  },
+  "VanguardSuit": {
+    "id": "VanguardSuit",
+    "name": "Orbit Vanguard Armor",
+    "starter": true,
+    "races": null,
+    "unlock": "starter",
+    "price": 0
+  },
   "TurtleGi": {
     "id": "TurtleGi",
     "name": "Turtle School Gi",

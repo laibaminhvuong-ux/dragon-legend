@@ -18,6 +18,13 @@ static func create(z: RefCounted, town_landmarks: Array) -> TownStream:
 	s.name = "TownStream"
 	s.zone = z
 	s.towns = town_landmarks
+	# Load the models and shaders here: a worker's first load() needs the main thread, and hangs for good if that one is waiting for it.
+	if WorldTownKit.has():
+		WorldTownKit.warm()
+	if WorldSnowKit.has() and s.towns.any(func(l: Dictionary) -> bool: return l.get("style") == "snowvillage"):
+		WorldSnowKit.mesh("")
+		for kind: String in ["road", "path"]:
+			WorldSnowKit.material(kind)
 	return s
 
 ## Call every frame with the player's position. The first call builds the towns right around the player at once
@@ -61,8 +68,7 @@ func _process(_dt: float) -> void:
 
 ## Collects the running build (each task id is waited on exactly once) and attaches it if still wanted.
 func _finish_job() -> void:
-	WorkerThreadPool.wait_for_task_completion(_job)
-	_job = -1
+	_wait_for_job()
 	var i := _job_index
 	_job_index = -1
 	if _job_result != null:
@@ -71,6 +77,15 @@ func _finish_job() -> void:
 		else:
 			_job_result.free()
 	_job_result = null
+
+## A town build can read mesh arrays through RenderingServer. Those requests may need the main thread,
+## so keep serving them before joining the worker (flush and map teardown can reach here mid-build).
+func _wait_for_job() -> void:
+	while not WorkerThreadPool.is_task_completed(_job):
+		RenderingServer.force_sync()
+		OS.delay_usec(1000)
+	WorkerThreadPool.wait_for_task_completion(_job)
+	_job = -1
 
 ## The player may have walked away while the town was building; only keep it if still in range of a fresh check.
 func _queue_wanted(i: int) -> bool:
@@ -116,8 +131,8 @@ func flush() -> void:
 
 func _exit_tree() -> void:
 	if _job >= 0:
-		WorkerThreadPool.wait_for_task_completion(_job)
-		_job = -1
+		_wait_for_job()
+		_job_index = -1
 		if _job_result != null:
 			_job_result.free()
 			_job_result = null

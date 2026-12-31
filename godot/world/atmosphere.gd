@@ -14,8 +14,8 @@ extends RefCounted
 # Dev: --skypreview=1 (or env DL_SKY_PREVIEW=1) merges PREVIEW below over the zone's biome so the proposed
 # data (art/reference/map_data_requests.md) can be checked on the GPU before it lands in data/zones.json.
 
-const PHYS_TOP := Color(0.22, 0.45, 0.82)
-const PHYS_HORIZON := Color(0.68, 0.8, 0.92)
+const PHYS_TOP := Color(0.10, 0.34, 0.80)       # a clean, deep painted blue
+const PHYS_HORIZON := Color(0.62, 0.80, 0.95)
 const PHYS_GROUND := Color(0.3, 0.33, 0.3)
 
 static func build(zone: RefCounted, quality := "high") -> Node3D:
@@ -51,13 +51,16 @@ static func build(zone: RefCounted, quality := "high") -> Node3D:
 		if sky_def.has("tint"):
 			var tint := _hex(sky_def.tint)
 			top *= tint; horizon_c *= tint; ground_h *= tint; ground_b *= tint
-		curve = 0.09
+		curve = 0.16
 		sun_max = 6.0
 		sun_curve = 0.08
 	if sky_def.has("sunColor"):
 		sun_color = _hex(sky_def.sunColor)
-	if WorldSkyBodies.wants_shader(sky_def):
+	var cumulus: bool = b.get("clouds") != false and WorldSkyBodies.has_cumulus()
+	if cumulus or WorldSkyBodies.wants_shader(sky_def):
 		sky.sky_material = WorldSkyBodies.material(sky_def, top, horizon_c, ground_h, ground_b, curve, sun_max, sun_curve)
+		if cumulus:
+			WorldSkyBodies.add_cumulus(sky.sky_material, _hex(b.cloudColor) if b.has("cloudColor") else Color(1.0, 0.985, 0.96), top, horizon_c, 0.0 if zone.id == "earth" else absi(hash(zone.id)) % 97 / 97.0)
 	else:
 		var p := ProceduralSkyMaterial.new()
 		p.sky_top_color = top
@@ -73,14 +76,21 @@ static func build(zone: RefCounted, quality := "high") -> Node3D:
 	env.background_mode = Environment.BG_SKY
 	env.sky = sky
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_SKY
+	# half sky colour, half a pale neutral: shadows stay cool but not navy (the sky alone painted them saturated blue)
+	env.ambient_light_color = Color(0.90, 0.84, 0.86).lerp(horizon_c, 0.25)
+	env.ambient_light_sky_contribution = 0.45
 	env.ambient_light_energy = 1.0
 	env.reflected_light_source = Environment.REFLECTION_SOURCE_SKY
 	env.tonemap_mode = Environment.TONE_MAPPER_ACES
-	env.tonemap_exposure = 1.0
+	env.tonemap_exposure = 0.94
 	env.tonemap_white = 6.0
+	env.adjustment_enabled = true    # poster colours: ACES alone left the painted ground chalky
+	env.adjustment_contrast = 1.07
+	env.adjustment_saturation = 1.12
 	env.glow_enabled = true
 	env.glow_intensity = 0.35
-	env.glow_bloom = 0.04
+	env.glow_bloom = 0.0             # only real highlights bloom, not every pale wall and face
+	env.glow_hdr_threshold = 1.15
 	var high := quality == "high"
 	env.ssao_enabled = high  # the most expensive effect measured on a GTX 1650 Ti (24 -> 39 fps); high only, half-res
 	env.ssao_radius = 1.5
@@ -118,11 +128,14 @@ static func build(zone: RefCounted, quality := "high") -> Node3D:
 	sun.shadow_blur = 1.5
 	root.add_child(sun)
 	for extra in WorldSkyBodies.extra_lights(sky_def):
+		sun.light_energy -= extra.light_energy * 0.8   # several suns share one exposure
 		root.add_child(extra)
 	var horizon: Color = _hex(sky_def.get("horizon", 0xaec8e0)) if gradient else horizon_c
 	var cloud_col: Color = _hex(b.cloudColor) if b.has("cloudColor") else Color(1.0, 0.98, 0.95)
 	if b.get("clouds") != false:  # a drifting deck high in the sky
-		root.add_child(_cloud_layer("Clouds", 480.0, cloud_col, horizon, 0.00045, float(b.get("cloudCoverage", 0.44)), 8000.0))
+		root.add_child(_cloud_layer("Clouds", 480.0, cloud_col, horizon, 0.00045, float(b.get("cloudCoverage", 0.44)) + (0.2 if cumulus else 0.0), 8000.0))
+		if cumulus:   # only thin streaks behind the painted cumulus
+			(root.get_child(-1) as MeshInstance3D).material_override.set_shader_parameter("opacity", 0.45)
 	var sea: Variant = b.get("cloudSea")
 	if sea is Dictionary:  # floating worlds sit above a sea of clouds
 		root.add_child(_cloud_layer("CloudSea", float(sea.get("y", -50)), _hex(sea.get("color", 0xffffff)), horizon, 0.004, 0.02, 6000.0))
@@ -164,7 +177,8 @@ static func _add_layers(root: Node3D, layers: Variant, cloud_col: Color, horizon
 			float(l.get("scale", 0.002)), float(l.get("coverage", 0.5)), size)
 		mi.position += at
 		var m: ShaderMaterial = mi.material_override
-		m.set_shader_parameter("opacity", float(l.get("opacity", 0.55 if mist else 0.85)))
+		var thin := 0.35 if not mist and region == 0.0 and WorldSkyBodies.has_cumulus() else 1.0   # streaks behind the painted cumulus
+		m.set_shader_parameter("opacity", float(l.get("opacity", 0.55 if mist else 0.85)) * thin)
 		m.set_shader_parameter("softness", float(l.get("softness", 0.45 if mist else 0.3)))
 		m.set_shader_parameter("speed", float(l.get("speed", 0.004)))
 		m.set_shader_parameter("fade_start", maxf(size * 0.18, 300.0))

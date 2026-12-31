@@ -1,6 +1,6 @@
 class_name CoopCodec
 extends RefCounted
-const VERSION := 1
+const VERSION := 2
 const MAX_PACKET := 131072
 static func json_value(value: Variant) -> Variant:
 	if value is Vector3: return {"x":value.x,"y":value.y,"z":value.z}
