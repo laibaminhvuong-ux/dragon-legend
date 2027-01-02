@@ -139,6 +139,13 @@ section { padding: 110px 0; position: relative; }
 .pillar p { color: var(--muted); }
 
 .worlds { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+.races { display: grid; grid-template-columns: repeat(6, 1fr); gap: 14px; }
+.races .pillar img { aspect-ratio: 3/4; }
+.races .pillar div { padding: 14px 14px 18px; }
+.races .pillar h3 { font-size: 25px; margin-bottom: 6px; }
+.races .pillar p { font-size: 14px; }
+@media (max-width: 1100px) { .races { grid-template-columns: repeat(3, 1fr); } }
+@media (max-width: 620px) { .races { grid-template-columns: repeat(2, 1fr); } }
 .world { position: relative; aspect-ratio: 4/5; overflow: hidden; cursor: pointer; }
 .world img { width: 100%; height: 100%; object-fit: cover; transition: transform .6s; }
 .world:hover img { transform: scale(1.07); }
@@ -196,7 +203,7 @@ section { padding: 110px 0; position: relative; }
 .faq details div { padding: 0 22px 20px; color: var(--muted); }
 .faq code { background: var(--deep); padding: 1px 6px; color: var(--accent2); }
 
-.final { text-align: center; padding: 130px 0; background: radial-gradient(ellipse at center, rgba(255,90,31,.18), transparent 60%), url(media/flight.webp) center/cover; position: relative; }
+.final { text-align: center; padding: 130px 0; background: radial-gradient(ellipse at center, rgba(255,90,31,.18), transparent 60%), url(media/flight.webp?v=3) center/cover; position: relative; }
 .final::before { content: ""; position: absolute; inset: 0; background: rgba(10,13,18,.78); }
 .final .wrap { position: relative; }
 .final h2 { font-size: clamp(44px, 7vw, 96px); margin-bottom: 26px; }
@@ -276,10 +283,10 @@ footer a { color: var(--muted); }
 
 <header class="hero" id="top">
   <!-- poster first (it is the LCP and the whole hero on phones); the reel fades in over it on desktop -->
-  <img class="hero-bg" src="media/hero-poster.webp" srcset="media/hero-poster-800.webp 800w, media/hero-poster.webp 1280w" sizes="100vw" width="1280" height="720" alt="" fetchpriority="high">
-  <video class="hero-video" id="hero-video" muted loop playsinline preload="none" aria-hidden="true" poster="media/hero-poster.webp">
-    <source src="media/hero-reel.webm?v=1" type="video/webm">
-    <source src="media/hero-reel.mp4?v=1" type="video/mp4">
+  <img class="hero-bg" src="media/hero-poster.webp?v=3" srcset="media/hero-poster-800.webp?v=3 800w, media/hero-poster.webp?v=3 1280w" sizes="100vw" width="1280" height="720" alt="" fetchpriority="high">
+  <video class="hero-video" id="hero-video" muted loop playsinline preload="none" aria-hidden="true" poster="media/hero-poster.webp?v=3">
+    <source src="media/hero-reel.webm?v=3" type="video/webm">
+    <source src="media/hero-reel.mp4?v=3" type="video/mp4">
   </video>
   <canvas class="embers" id="embers" aria-hidden="true"></canvas>
   <div class="hero-in">
@@ -309,9 +316,9 @@ footer a { color: var(--muted); }
       <p>Create your fighter, choose your race, and rise from a beginner on the Training Plains to a warrior who can face gods. Every planet is one open world to explore.</p>
     </div>
     <div class="pillars">
-      <article class="pillar reveal"><img src="media/flight.webp" srcset="media/flight-800.webp 800w, media/flight.webp 1920w" sizes="(max-width: 960px) 92vw, 390px" width="1920" height="1080" alt="A fighter flying low over the plains" loading="lazy"><div><h3>Open worlds</h3><p>Earth is one seamless map with cities, villages, mountains and seas, and every planet is its own world. No loading screens: just fly.</p></div></article>
-      <article class="pillar reveal"><img src="media/powerup.webp" srcset="media/powerup-800.webp 800w, media/powerup.webp 1920w" sizes="(max-width: 960px) 92vw, 390px" width="1920" height="1080" alt="A transformed fighter powering up with a golden aura" loading="lazy"><div><h3>Transformations</h3><p>Unlock form after form, from your first golden aura to the endgame paths. Each form has its own look, stance and power.</p></div></article>
-      <article class="pillar reveal"><img src="media/fight.webp" srcset="media/fight-800.webp 800w, media/fight.webp 1920w" sizes="(max-width: 960px) 92vw, 390px" width="1920" height="1080" alt="Ki blasts flying in a fight" loading="lazy"><div><h3>Fast combat</h3><p>Combos, ki blasts, charged beams, dashes and guards. Lock on, power up and finish your rivals in the air or on the ground.</p></div></article>
+      <article class="pillar reveal"><img src="media/flight.webp?v=3" srcset="media/flight-800.webp?v=3 800w, media/flight.webp?v=3 1920w" sizes="(max-width: 960px) 92vw, 390px" width="1920" height="1080" alt="A fighter flying low over the plains" loading="lazy"><div><h3>Open worlds</h3><p>Earth is one seamless map with cities, villages, mountains and seas, and every planet is its own world. No loading screens: just fly.</p></div></article>
+      <article class="pillar reveal"><img src="media/powerup.webp?v=3" srcset="media/powerup-800.webp?v=3 800w, media/powerup.webp?v=3 1920w" sizes="(max-width: 960px) 92vw, 390px" width="1920" height="1080" alt="A transformed fighter powering up with a golden aura" loading="lazy"><div><h3>Transformations</h3><p>Unlock form after form, from your first golden aura to the endgame paths. Each form has its own look, stance and power.</p></div></article>
+      <article class="pillar reveal"><img src="media/fight.webp?v=3" srcset="media/fight-800.webp?v=3 800w, media/fight.webp?v=3 1920w" sizes="(max-width: 960px) 92vw, 390px" width="1920" height="1080" alt="Ki blasts flying in a fight" loading="lazy"><div><h3>Fast combat</h3><p>Combos, ki blasts, charged beams, dashes and guards. Lock on, power up and finish your rivals in the air or on the ground.</p></div></article>
     </div>
   </div>
 </section>
@@ -321,22 +328,40 @@ footer a { color: var(--muted); }
     <div class="section-head reveal">
       <div class="kicker">Worlds</div>
       <h2>Go anywhere</h2>
-      <p>Nine planets and dozens of places, from the busy streets of Amber City to King Yemmo's hall in the Other World.</p>
+      <p>Nine planets and dozens of places, from the busy streets of Amber City to King Kae's tiny planet in the Other World.</p>
     </div>
     <div class="worlds">
-      <a class="world reveal" href="#media"><img src="media/amber.webp" srcset="media/amber-800.webp 800w, media/amber.webp 1920w" sizes="(max-width: 960px) 92vw, 390px" width="1920" height="1080" alt="Amber City streets" loading="lazy"><div><small>Earth</small><h3>Amber City</h3><p>Towers, domes and lamplit streets in the heart of Earth.</p></div></a>
-      <a class="world reveal" href="#media"><img src="media/station.webp" srcset="media/station-800.webp 800w, media/station.webp 1920w" sizes="(max-width: 960px) 92vw, 390px" width="1920" height="1080" alt="King Yemmo at his desk" loading="lazy"><div><small>Other World</small><h3>Check-In Station</h3><p>Every journey beyond starts at King Yemmo's giant desk.</p></div></a>
-      <a class="world reveal" href="#media"><img src="media/kaiplanet.webp" srcset="media/kaiplanet-800.webp 800w, media/kaiplanet.webp 1920w" sizes="(max-width: 960px) 92vw, 390px" width="1920" height="1080" alt="King Kae's planet in the sky" loading="lazy"><div><small>Other World</small><h3>King Kae's Planet</h3><p>Look up at the end of Serpent Road and fly to the tiny world above.</p></div></a>
-      <a class="world reveal" href="#media"><img src="media/nameck.webp?v=2" srcset="media/nameck-800.webp 800w, media/nameck.webp?v=2 1920w" sizes="(max-width: 960px) 92vw, 390px" width="1920" height="1080" alt="A dome village on Nameck" loading="lazy"><div><small>Nameck</small><h3>Island Villages</h3><p>White dome homes on a green ocean world.</p></div></a>
-      <a class="world reveal" href="#media"><img src="media/ruins.webp?v=2" srcset="media/ruins-800.webp 800w, media/ruins.webp?v=2 1920w" sizes="(max-width: 960px) 92vw, 390px" width="1920" height="1080" alt="Ruined city district" loading="lazy"><div><small>Future Earth</small><h3>Ruined District</h3><p>What's left of a city in a darker timeline.</p></div></a>
-      <a class="world reveal" href="#media"><img src="media/gardens.webp?v=2" srcset="media/gardens-800.webp 800w, media/gardens.webp?v=2 1920w" sizes="(max-width: 960px) 92vw, 390px" width="1920" height="1080" alt="Temple gardens" loading="lazy"><div><small>Beeros's Planet</small><h3>Temple Gardens</h3><p>Stone shrines under a violet sky.</p></div></a>
+      <a class="world reveal" href="#media"><img src="media/amber.webp?v=3" srcset="media/amber-800.webp?v=3 800w, media/amber.webp?v=3 1920w" sizes="(max-width: 960px) 92vw, 390px" width="1920" height="1080" alt="Amber City streets" loading="lazy"><div><small>Earth</small><h3>Amber City</h3><p>Towers, domes and lamplit streets in the heart of Earth.</p></div></a>
+      <a class="world reveal" href="#media"><img src="media/snowpeak.webp?v=3" srcset="media/snowpeak-800.webp?v=3 800w, media/snowpeak.webp?v=3 1920w" sizes="(max-width: 960px) 92vw, 390px" width="1920" height="1080" alt="Flying over snowy Snowpeak" loading="lazy"><div><small>Earth</small><h3>Snowpeak Village</h3><p>Warm wooden houses, pine woods and a giant waiting in the snow.</p></div></a>
+      <a class="world reveal" href="#media"><img src="media/kaiplanet.webp?v=3" srcset="media/kaiplanet-800.webp?v=3 800w, media/kaiplanet.webp?v=3 1920w" sizes="(max-width: 960px) 92vw, 390px" width="1920" height="1080" alt="King Kae's little house" loading="lazy"><div><small>Other World</small><h3>King Kae's Planet</h3><p>A little house and a pink sky at the end of Serpent Road.</p></div></a>
+      <a class="world reveal" href="#media"><img src="media/nameck.webp?v=3" srcset="media/nameck-800.webp?v=3 800w, media/nameck.webp?v=3 1920w" sizes="(max-width: 960px) 92vw, 390px" width="1920" height="1080" alt="A dome village on Nameck" loading="lazy"><div><small>Nameck</small><h3>Island Villages</h3><p>Round homes with spotted roofs on an island world.</p></div></a>
+      <a class="world reveal" href="#media"><img src="media/ruins.webp?v=3" srcset="media/ruins-800.webp?v=3 800w, media/ruins.webp?v=3 1920w" sizes="(max-width: 960px) 92vw, 390px" width="1920" height="1080" alt="Ruined city district" loading="lazy"><div><small>Future Earth</small><h3>Ruined District</h3><p>What's left of a city in a darker timeline.</p></div></a>
+      <a class="world reveal" href="#media"><img src="media/gardens.webp?v=3" srcset="media/gardens-800.webp?v=3 800w, media/gardens.webp?v=3 1920w" sizes="(max-width: 960px) 92vw, 390px" width="1920" height="1080" alt="Temple gardens" loading="lazy"><div><small>Beeros's Planet</small><h3>Temple Gardens</h3><p>Purple roofs and wide gardens under a pink sky.</p></div></a>
+    </div>
+  </div>
+</section>
+
+<section id="races">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <div class="kicker">Races</div>
+      <h2>Pick your fighter</h2>
+      <p>Six races. Each has its own face, its own strengths and its own path of transformations.</p>
+    </div>
+    <div class="races">
+      <article class="pillar reveal"><img src="media/race-human.webp" width="600" height="800" alt="A Human fighter" loading="lazy"><div><h3>Human</h3><p>Learns all life long and levels up faster, all the way to the top.</p></div></article>
+      <article class="pillar reveal"><img src="media/race-saiyan.webp" width="600" height="800" alt="A Saiyar fighter" loading="lazy"><div><h3>Saiyar</h3><p>Golden hair, a giant ape and the wildest list of forms.</p></div></article>
+      <article class="pillar reveal"><img src="media/race-half.webp" width="600" height="800" alt="A Half-Saiyar fighter" loading="lazy"><div><h3>Half-Saiyar</h3><p>Two bloodlines, strong energy attacks and a hidden beast.</p></div></article>
+      <article class="pillar reveal"><img src="media/race-namek.webp" width="600" height="800" alt="A Nameckian fighter" loading="lazy"><div><h3>Nameckian</h3><p>Extra health, calm nerves and a body that can fuse and grow.</p></div></article>
+      <article class="pillar reveal"><img src="media/race-frost.webp" width="600" height="800" alt="A Frost Fiend fighter" loading="lazy"><div><h3>Frost Fiend</h3><p>Hides its power in smaller forms. Each one is more frightening.</p></div></article>
+      <article class="pillar reveal"><img src="media/race-majin.webp" width="600" height="800" alt="A Majinn fighter" loading="lazy"><div><h3>Majinn</h3><p>Slim or big, never tired, and always hungry.</p></div></article>
     </div>
   </div>
 </section>
 
 <section id="powers">
   <div class="wrap split">
-    <div class="media reveal"><img src="media/powerup.webp" srcset="media/powerup-800.webp 800w, media/powerup.webp 1920w" sizes="(max-width: 960px) 92vw, 600px" width="1920" height="1080" loading="lazy" alt="Powering up"></div>
+    <div class="media reveal"><img src="media/powerup.webp?v=3" srcset="media/powerup-800.webp?v=3 800w, media/powerup.webp?v=3 1920w" sizes="(max-width: 960px) 92vw, 600px" width="1920" height="1080" loading="lazy" alt="Powering up"></div>
     <div class="reveal">
       <div class="kicker">Powers</div>
       <h2 class="display" style="font-size:clamp(40px,5vw,68px);margin:10px 0 14px">Break your limits</h2>
@@ -407,18 +432,18 @@ footer a { color: var(--muted); }
 <section id="media">
   <div class="wrap">
     <div class="section-head reveal"><div class="kicker">Media</div><h2>Trailer &amp; screenshots</h2><p>All captured in the game.</p></div>
-    <div class="trailer reveal"><video controls preload="none" playsinline poster="media/trailer-poster.webp"><source src="media/trailer.mp4?v=4" type="video/mp4"><source src="media/trailer.webm?v=4" type="video/webm"></video></div>
+    <div class="trailer reveal"><video controls preload="none" playsinline poster="media/trailer-poster.webp?v=5"><source src="media/trailer.mp4?v=5" type="video/mp4"></video></div>
     <div class="gallery reveal" id="gallery">
-      <button><img src="media/powerup.webp" srcset="media/powerup-800.webp 800w, media/powerup.webp 1920w" sizes="(max-width: 960px) 100vw, 600px" width="1920" height="1080" alt="Powering up" loading="lazy"></button>
-      <button><img src="media/amber.webp" srcset="media/amber-800.webp 800w, media/amber.webp 1920w" sizes="(max-width: 960px) 50vw, 300px" width="1920" height="1080" alt="Amber City" loading="lazy"></button>
-      <button><img src="media/fight.webp" srcset="media/fight-800.webp 800w, media/fight.webp 1920w" sizes="(max-width: 960px) 50vw, 300px" width="1920" height="1080" alt="Fighting" loading="lazy"></button>
-      <button><img src="media/kaiplanet.webp" srcset="media/kaiplanet-800.webp 800w, media/kaiplanet.webp 1920w" sizes="(max-width: 960px) 50vw, 300px" width="1920" height="1080" alt="King Kae's planet" loading="lazy"></button>
-      <button><img src="media/nameck.webp?v=2" srcset="media/nameck-800.webp 800w, media/nameck.webp?v=2 1920w" sizes="(max-width: 960px) 50vw, 300px" width="1920" height="1080" alt="Nameck village" loading="lazy"></button>
-      <button><img src="media/earth.webp" srcset="media/earth-800.webp 800w, media/earth.webp 1920w" sizes="(max-width: 960px) 100vw, 600px" width="1920" height="1080" alt="Earth from above" loading="lazy"></button>
-      <button><img src="media/station.webp" srcset="media/station-800.webp 800w, media/station.webp 1920w" sizes="(max-width: 960px) 50vw, 300px" width="1920" height="1080" alt="Check-In Station" loading="lazy"></button>
-      <button><img src="media/ruins.webp?v=2" srcset="media/ruins-800.webp 800w, media/ruins.webp?v=2 1920w" sizes="(max-width: 960px) 50vw, 300px" width="1920" height="1080" alt="Ruined District" loading="lazy"></button>
-      <button><img src="media/gardens.webp?v=2" srcset="media/gardens-800.webp 800w, media/gardens.webp?v=2 1920w" sizes="(max-width: 960px) 50vw, 300px" width="1920" height="1080" alt="Temple Gardens" loading="lazy"></button>
-      <button><img src="media/flight.webp" srcset="media/flight-800.webp 800w, media/flight.webp 1920w" sizes="(max-width: 960px) 50vw, 300px" width="1920" height="1080" alt="Flying" loading="lazy"></button>
+      <button><img src="media/powerup.webp?v=3" srcset="media/powerup-800.webp?v=3 800w, media/powerup.webp?v=3 1920w" sizes="(max-width: 960px) 100vw, 600px" width="1920" height="1080" alt="Powering up" loading="lazy"></button>
+      <button><img src="media/amber.webp?v=3" srcset="media/amber-800.webp?v=3 800w, media/amber.webp?v=3 1920w" sizes="(max-width: 960px) 50vw, 300px" width="1920" height="1080" alt="Amber City" loading="lazy"></button>
+      <button><img src="media/fight.webp?v=3" srcset="media/fight-800.webp?v=3 800w, media/fight.webp?v=3 1920w" sizes="(max-width: 960px) 50vw, 300px" width="1920" height="1080" alt="Fighting" loading="lazy"></button>
+      <button><img src="media/kaiplanet.webp?v=3" srcset="media/kaiplanet-800.webp?v=3 800w, media/kaiplanet.webp?v=3 1920w" sizes="(max-width: 960px) 50vw, 300px" width="1920" height="1080" alt="King Kae's planet" loading="lazy"></button>
+      <button><img src="media/nameck.webp?v=3" srcset="media/nameck-800.webp?v=3 800w, media/nameck.webp?v=3 1920w" sizes="(max-width: 960px) 50vw, 300px" width="1920" height="1080" alt="Nameck village" loading="lazy"></button>
+      <button><img src="media/squad.webp?v=3" srcset="media/squad-800.webp?v=3 800w, media/squad.webp?v=3 1920w" sizes="(max-width: 960px) 100vw, 600px" width="1920" height="1080" alt="Three races powering up together" loading="lazy"></button>
+      <button><img src="media/boss.webp?v=3" srcset="media/boss-800.webp?v=3 800w, media/boss.webp?v=3 1920w" sizes="(max-width: 960px) 50vw, 300px" width="1920" height="1080" alt="A giant boss in the snow" loading="lazy"></button>
+      <button><img src="media/ruins.webp?v=3" srcset="media/ruins-800.webp?v=3 800w, media/ruins.webp?v=3 1920w" sizes="(max-width: 960px) 50vw, 300px" width="1920" height="1080" alt="Ruined District" loading="lazy"></button>
+      <button><img src="media/gardens.webp?v=3" srcset="media/gardens-800.webp?v=3 800w, media/gardens.webp?v=3 1920w" sizes="(max-width: 960px) 50vw, 300px" width="1920" height="1080" alt="Temple Gardens" loading="lazy"></button>
+      <button><img src="media/flight.webp?v=3" srcset="media/flight-800.webp?v=3 800w, media/flight.webp?v=3 1920w" sizes="(max-width: 960px) 50vw, 300px" width="1920" height="1080" alt="Flying" loading="lazy"></button>
       <button><img src="media/map.webp" srcset="media/map-800.webp 800w, media/map.webp 1920w" sizes="(max-width: 960px) 50vw, 300px" width="1920" height="1080" alt="World map" loading="lazy"></button>
     </div>
   </div>
@@ -615,7 +640,7 @@ footer a { color: var(--muted); }
 </footer>
 
 <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="Screenshot"><button class="close" id="lightbox-close" aria-label="Close" style="position:absolute;top:18px;right:22px;background:none;border:0;color:var(--text);font-size:30px;cursor:pointer">✕</button><img alt=""></div>
-<div class="player" id="player" role="dialog" aria-modal="true" aria-label="Trailer"><button class="close" id="player-close" aria-label="Close">✕</button><video id="player-video" controls playsinline preload="none"><source src="media/trailer.mp4?v=4" type="video/mp4"><source src="media/trailer.webm?v=4" type="video/webm"></video></div>
+<div class="player" id="player" role="dialog" aria-modal="true" aria-label="Trailer"><button class="close" id="player-close" aria-label="Close">✕</button><video id="player-video" controls playsinline preload="none"><source src="media/trailer.mp4?v=5" type="video/mp4"></video></div>
 
 <aside class="guide" id="guide" role="dialog" aria-modal="false" aria-labelledby="guide-title" tabindex="-1" hidden>
   <button class="close" id="guide-close" type="button" aria-label="Close the install steps">✕</button>
@@ -756,7 +781,7 @@ function trailerFallback(v) {
   v.dataset.failed = "1";
   const note = document.createElement("p");
   note.className = "video-note";
-  note.innerHTML = 'Your browser couldn\'t play the trailer here. <a href="media/trailer.mp4?v=4" target="_blank" rel="noopener">Open the video file</a>, or try Chrome, Edge or Firefox.';
+  note.innerHTML = 'Your browser couldn\'t play the trailer here. <a href="media/trailer.mp4?v=5" target="_blank" rel="noopener">Open the video file</a>, or try Chrome, Edge or Firefox.';
   v.after(note);
 }
 document.querySelectorAll("video:not(#hero-video)").forEach((v) => {
