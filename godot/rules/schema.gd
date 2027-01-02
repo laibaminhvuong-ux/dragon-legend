@@ -28,6 +28,8 @@ func new_profile() -> Dictionary:
 
 ## look.majinBody, Majin players only: the creator's Slim or Fat, or Classic (a fighter from before there was a choice).
 const MAJIN_BODIES := ["Slim", "Fat", "Classic"]
+## look.eyeShape and look.browShape, optional: a picked shape (drawn by FaceShape); without one the face seed decides.
+const FACE_SHAPES := {"eyeShape": ["Big", "Small", "Sharp", "Gentle", "Wide"], "browShape": ["Thin", "Thick", "Arched", "Straight", "Short"]}
 
 static func _number(value: Variant) -> bool:
 	return (value is int or value is float) and is_finite(float(value))
@@ -98,6 +100,9 @@ func validate_look(look: Variant) -> Variant:
 		return "Bad build"
 	if look.get("majinBody") != null and (race.id != "Majin" or look.majinBody not in MAJIN_BODIES):
 		return "Bad figure"
+	for k: String in FACE_SHAPES:
+		if look.get(k) != null and look[k] not in FACE_SHAPES[k]:
+			return "Bad face shape"
 	if not outfits.get(look.get("outfit", ""), {}).get("starter", false) or not outfit_allowed(str(look.get("outfit", "")), race.id):
 		return "That outfit isn't available for this race"
 	if not _index(look.get("outfitTint"), appearance.TINTS):
@@ -191,6 +196,9 @@ func normalize(input: Dictionary) -> Dictionary:
 		a.erase("majinBody")
 	elif a.get("majinBody") not in MAJIN_BODIES:
 		a.majinBody = "Slim"
+	for k: String in FACE_SHAPES:
+		if a.get(k) not in FACE_SHAPES[k]:
+			a.erase(k)
 	if not s.get("stats") is Dictionary:
 		s.stats = {}
 	for name: String in stats.STAT_NAMES:

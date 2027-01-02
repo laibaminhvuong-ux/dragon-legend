@@ -131,3 +131,17 @@ func test_modelled_collars_clear_the_neck_only_for_players() -> void:
 				var cast: Array = OutfitMesh._bare.find_key(npc.body_mesh.mesh)
 				eq(npc.body_mesh.mesh, OutfitMesh.bare(cast[0], cast[1]))
 				npc.free()
+
+func test_picked_eyes_and_brows_replace_only_themselves() -> void:
+	for keys: Array in [["eyeShape", "eyes", FaceShape.EYES], ["browShape", "brows", FaceShape.BROWS]]:
+		eq(keys[2].keys(), RuleSchema.FACE_SHAPES[keys[0]])
+		for seed: String in ["", "face:7"]:
+			var look := _look("Human", false)
+			look.erase("faceSeed")
+			if seed != "": look.faceSeed = seed
+			var plain := FaceShape.params_for(look)
+			for id: String in keys[2]:
+				var picked := FaceShape.params_for(look.merged({keys[0]: id}))
+				eq(picked[keys[1]], keys[2][id])
+				picked[keys[1]] = plain[keys[1]]
+				eq(picked, plain)

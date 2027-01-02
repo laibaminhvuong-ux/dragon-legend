@@ -110,7 +110,7 @@ func _build() -> void:
 		_joint_shift = hero.shift
 	else:
 		body_mesh.mesh = BodyRegions.dressed_mesh(body_mesh)
-	face_params = FaceShape.params(FaceShape.seed_for(look))
+	face_params = FaceShape.params_for(look)
 	if str(look.get("age", "")) == "child":
 		face_params.nose = float(face_params.nose) * 0.65   # a small button nose
 	sculpt = BodySculpt.combine(BodySculpt.profile_for(look), face_params.sculpt)
@@ -120,6 +120,7 @@ func _build() -> void:
 	MajinBody.joints(self)   # a Majin player's limb lengths
 	material = ShaderMaterial.new()
 	material.shader = OUTFIT_SHADER
+	material.set_shader_parameter("cel_jaw", float(str(look.get("race", "")) in ["Human", "HalfSaiyan", "Saiyan"]))   # the drawn jawbone
 	body_mesh.material_override = material
 	race = Tables().races.get(str(look.get("race", "Human")), Tables().races.get("Human", {}))
 	var skins: Array = race.get("skins", [0xf1c8a0])

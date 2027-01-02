@@ -29,6 +29,18 @@ static func params(seed: String) -> Dictionary:
 			"cheek": q.call(r.randf_range(0.95, 1.05)), "brow": q.call(r.randf_range(0.0, 0.006), 0.002)},
 	}
 
+## Eye and brow shapes a player can pick (look.eyeShape, look.browShape) in place of the seeded ones; same fields as above.
+const EYES := {"Big": Vector4(1.5, 0.008, -0.2, 0.0), "Small": Vector4(0.5, -0.002, 0.0, 0.0), "Sharp": Vector4(1.05, 0.0, 1.0, 0.0),
+	"Gentle": Vector4(1.1, 0.001, -1.2, 0.0), "Wide": Vector4(1.1, 0.009, 0.0, 0.0)}
+const BROWS := {"Thin": Vector4(-0.1, 0.8, 0.2, 0.001), "Thick": Vector4(2.5, 0.72, 0.0, 0.001), "Arched": Vector4(0.9, 0.78, 2.6, 0.002),
+	"Straight": Vector4(1.1, 0.8, -1.7, 0.0), "Short": Vector4(1.5, 0.35, 0.0, 0.001)}
+
+static func params_for(look: Dictionary) -> Dictionary:
+	var out := params(seed_for(look))
+	out.eyes = EYES.get(look.get("eyeShape"), out.eyes)
+	out.brows = BROWS.get(look.get("browShape"), out.brows)
+	return out
+
 ## The seed for a look: an explicit faceSeed, else the whole look (characters built from the same look match).
 static func seed_for(look: Dictionary) -> String:
 	if look.get("faceSeed") != null and str(look.faceSeed) != "":
@@ -39,6 +51,9 @@ static func seed_for(look: Dictionary) -> String:
 	if look.has("majinBody"):   # the figure and the form on show (MajinBody) are not the face
 		look = look.duplicate()
 		look.erase("majinBody"); look.erase("majinForm")
+	if look.has("eyeShape") or look.has("browShape"):   # picking one leaves the rest of the face alone
+		look = look.duplicate()
+		look.erase("eyeShape"); look.erase("browShape")
 	return JSON.stringify(look)
 
 # A player's head. Keep the indices in step with alien_face.gdshader.
@@ -94,7 +109,6 @@ static func dress(f: Fighter) -> void:
 		paint.shader = PEOPLE_SHADER
 		paint.set_shader_parameter("lineage", person)
 		paint.set_shader_parameter("cel_jaw", 1.0)
-		f.material.set_shader_parameter("cel_jaw", 1.0)
 	else:
 		paint.shader = preload("res://assets/characters/alien_face.gdshader")
 		paint.set_shader_parameter("kind", f.sculpt.alien)

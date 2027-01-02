@@ -187,6 +187,23 @@ func test_body_and_face_can_change_in_the_fighter_menu() -> void:
 	eq(g.customize_appearance({"faceSeed": "face:42"}), null, "new face")
 	_done(u)
 
+func test_eyes_brows_and_a_majins_figure_can_change_in_the_fighter_menu() -> void:
+	var u := _setup()
+	var g := u.play.game
+	g.slot.race = "Majin"
+	g.slot.appearance.merge(RuleSchema.new().default_look("Majin"), true)
+	g.slot.appearance.erase("race")
+	g.slot.appearance.majinBody = "Slim"
+	u.rpg.open_tab("Character")
+	for pick: Array in [["Eyes", "Sharp", "eyeShape"], ["Figure", "Fat", "majinBody"]]:
+		var row: Node = u.rpg._box.find_children("*", "Label", true, false).filter(func(l: Label) -> bool: return l.text == pick[0])[0].get_parent()
+		var list: OptionButton = row.find_children("*", "OptionButton", true, false)[0]
+		for i in list.item_count:
+			if list.get_item_text(i) == pick[1]: list.item_selected.emit(i)
+		eq(g.slot.appearance.get(pick[2]), pick[1])
+	ok(not u.rpg._box.find_children("*", "Label", true, false).any(func(l: Label) -> bool: return l.text == "Eyebrows"), "a Majin has no eyebrows to pick")
+	_done(u)
+
 func test_zeni_tab_explains_solo_and_lists_friends_online() -> void:
 	var u := _setup()
 	u.rpg.open_tab("Zeni")

@@ -104,3 +104,16 @@ func _pad(slots: Array) -> Array:
 	var a: Array = slots.duplicate()
 	a.resize(Schema.SLOT_COUNT)
 	return a
+
+func test_picked_face_shapes_are_checked_and_old_fighters_have_none() -> void:
+	var schema := RuleSchema.new()
+	var look := schema.default_look("Majin")
+	look.merge({"eyeShape": "Sharp", "browShape": "Thick"}, true)
+	eq(schema.validate_look(look), null)
+	look.eyeShape = "Laser"
+	eq(schema.validate_look(look), "Bad face shape")
+	var slot := schema.normalize(schema.new_slot(look))
+	ok(not slot.appearance.has("eyeShape"))
+	eq(slot.appearance.browShape, "Thick")
+	look.erase("eyeShape"); look.erase("browShape")
+	ok(not schema.normalize(schema.new_slot(look)).appearance.has("browShape"), "an older fighter gets none")

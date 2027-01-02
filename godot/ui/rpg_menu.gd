@@ -234,7 +234,13 @@ func _tab_character(slot: Dictionary, race: Dictionary) -> void:
 	face_row.add_child(UiKit.label("Face shape"))
 	face_row.add_child(UiKit.button("New face", func() -> void: _tell(play.game.customize_appearance({"faceSeed": "face:%d" % randi()}))))
 	_box.add_child(face_row)
-	_picker("Build", Data.appearance.BUILDS.map(func(x: Dictionary) -> Array: return [x.id, x.name]), a.get("build"), func(v: Variant) -> void: apply.call("build", v))
+	var creator := preload("res://ui/creator.gd")
+	for k: String in creator.shape_keys(str(slot.race)):
+		_picker(creator.FACE_LABELS[k], creator.shape_options(k), a.get(k), func(v: Variant) -> void: apply.call(k, v))
+	var majin: bool = slot.race == "Majin"
+	if majin:
+		_picker("Figure", [["Slim", "Slim"], ["Fat", "Fat"]], a.get("majinBody"), func(v: Variant) -> void: apply.call("majinBody", v))
+	_picker("Build", Data.appearance.BUILDS.filter(func(x: Dictionary) -> bool: return not majin or x.id != "Slim" or a.get("build") == "Slim").map(func(x: Dictionary) -> Array: return [x.id, x.name]), a.get("build"), func(v: Variant) -> void: apply.call("build", v))
 	_picker("Face", Data.appearance.FACES.map(func(x: Dictionary) -> Array: return [x.id, x.name]), a.get("face"), func(v: Variant) -> void: apply.call("face", v))
 	_picker("Hair", (race.get("hairStyles", []) as Array).map(func(x: String) -> Array: return [x, x]), a.get("hair"), func(v: Variant) -> void: apply.call("hair", v))
 	_picker("Skin colour", swatches.call(race.get("skins", [])), a.get("skin"), func(v: Variant) -> void: apply.call("skin", int(v)))
