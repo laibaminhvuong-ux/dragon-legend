@@ -30,6 +30,7 @@ func test_new_slots_defaults_validation_and_independent_state() -> void:
 	var rules := Schema.new()
 	for race: String in Tables.table("race_order"):
 		var look: Dictionary = rules.default_look(race)
+		if race == "Majin": look.majinBody = "Slim"   # the creator always sends one; older looks default to Slim (test_majin_look)
 		eq(rules.validate_look(look),null,race)
 		var slot: Dictionary = rules.new_slot(look,1000)
 		eq(slot.race,race)

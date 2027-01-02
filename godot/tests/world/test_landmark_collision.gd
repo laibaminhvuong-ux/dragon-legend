@@ -112,6 +112,8 @@ func test_walking_into_the_walls_stops() -> void:
 		var big: Dictionary = {}
 		var area := 0.0
 		for c: Dictionary in cs:
+			if c.has("bottom"):
+				continue  # walking probe targets a wall at ground level
 			var a: float = PI * pow(float(c.radius), 2) if not c.has("hw") else 4.0 * float(c.hw) * float(c.hd)
 			if a > area:
 				area = a; big = c

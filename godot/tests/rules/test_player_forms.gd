@@ -2,7 +2,7 @@ extends "res://tests/rules/game_case.gd"
 # Player forms made from look-only form_looks (tools/godot_additions.mjs playerFormLines, 2026-11-13): the Saiyar
 # god / wrathful line and the Frost Fiend suppressed shapes. Data parity, tiers, unlock paths, apply + restore.
 const ADDED := {"SSJRose": ["Saiyan","HalfSaiyan"], "Wrathful": ["Saiyan","HalfSaiyan"], "SSJBroly": ["Saiyan","HalfSaiyan"],
-	"SSJBlueEvolved": ["Saiyan","HalfSaiyan"], "FirstForm": ["FrostDemon"], "SecondForm": ["FrostDemon"], "ThirdForm": ["FrostDemon"]}
+	"SSJBlueEvolved": ["Saiyan","HalfSaiyan"], "SecondForm": ["FrostDemon"], "ThirdForm": ["FrostDemon"]}
 const CANON := ["Saiyan", "Goku", "Vegeta", "Broly", "Frieza", "Black", "Trunks", "Zamasu"]
 
 func test_data_parity_for_every_added_form() -> void:
@@ -57,7 +57,7 @@ func test_tiers_sit_between_existing_forms_and_below_the_race_top() -> void:
 	eq(int(forms.SSJRose.unlockLevel), int(forms.SSJBlue.unlockLevel))
 	ok(m.call("SSJBlue") < m.call("SSJBroly") and m.call("SSJBroly") < m.call("SSJBlueEvolved"), "Wrathful SSJ, then Blue Evolved")
 	ok(m.call("SSJBlueEvolved") < m.call("LegendarySSJ"), "Blue Evolved stays below Legendary")
-	ok(m.call("FirstForm") < m.call("SecondForm") and m.call("SecondForm") < m.call("ThirdForm") and m.call("ThirdForm") < m.call("FinalForm"),
+	ok(1.0 < m.call("SecondForm") and m.call("SecondForm") < m.call("ThirdForm") and m.call("ThirdForm") < m.call("FinalForm"),
 		"suppressed shapes below the Final Form")
 	ok(int(forms.ThirdForm.unlockLevel) < int(forms.FinalForm.unlockLevel), "and reached before it")
 	var added: Array = RuleTables.table("godot_additions").forms
@@ -97,8 +97,8 @@ func test_locked_until_level_and_race() -> void:
 	eq(g.select_form("Wrathful"), null)
 	ok(g.select_form("SSJRose") != null, "Rosé needs level 1250")
 	var h := fresh("Human", 2000)
-	h.slot.forms = ["SSJRose", "FirstForm"]
-	ok(h.select_form("SSJRose") != null and h.select_form("FirstForm") != null, "other races cannot use them")
+	h.slot.forms = ["SSJRose", "SecondForm"]
+	ok(h.select_form("SSJRose") != null and h.select_form("SecondForm") != null, "other races cannot use them")
 
 func test_mastery_evolutions() -> void:
 	var g := fresh("Saiyan", 2000)
@@ -119,24 +119,89 @@ func test_mastery_evolutions() -> void:
 	var p: Dictionary = g.mastery.mastery_progress(g.slot, "SSJBlue")
 	eq(p.next, null, "nothing left after Blue Evolved")
 	var f := fresh("FrostDemon", 199)
-	f.slot.forms = ["FirstForm"]
+	f.slot.forms = ["SecondForm"]
 	f.player.ki = f.player.maxKi
-	eq(f.select_form("FirstForm"), null)
-	eq(f.mastery.mastery_progress(f.slot, "FirstForm").next, "SecondForm")
-	f.add_form_mastery(500)
-	eq(f.player.form, "SecondForm")
+	eq(f.select_form("SecondForm"), null)
+	eq(f.mastery.mastery_progress(f.slot, "SecondForm").next, "ThirdForm")
 	f.add_form_mastery(1000)
 	ok("ThirdForm" not in f.slot.forms, "Third Form needs level 200")
 	f.slot.level = 200
 	f.add_form_mastery(1)
 	eq(f.player.form, "ThirdForm")
 
-func test_saves_keep_the_new_forms() -> void:
-	var g := fresh("FrostDemon", 300)
-	g.slot.forms = ["FirstForm", "SecondForm", "ThirdForm", "FinalForm"]
-	g.slot.formMastery = {"FirstForm": 600.0}
-	var code: String = g.schema.export_code({"version": RuleSchema.SCHEMA_VERSION, "slots": [g.slot, null, null]})
-	var back: Dictionary = g.schema.import_code(code)
-	ok(back.ok)
-	eq(back.profile.slots[0].forms, ["FirstForm", "SecondForm", "ThirdForm", "FinalForm"])
-	near(float(back.profile.slots[0].formMastery.FirstForm), 600.0, 1e-6)
+# ---- the First Form became the Frost race's base look (0.1.2): RuleSchema._frost_first_form
+func _old_frost(level: int, extra: Dictionary) -> Dictionary:
+	var sc := RuleSchema.new()
+	var s: Dictionary = sc.new_slot(sc.default_look("FrostDemon"), 1000)
+	s.level = level
+	s.merge(extra.duplicate(true), true)
+	return s
+
+func _game(slot: Dictionary) -> RuleGame:
+	return RuleGame.new(0, RuleSchema.new().normalize(slot))
+
+func test_frost_form_order_starts_at_the_second_form() -> void:
+	eq(RuleTables.table("races").FrostDemon.forms, ["SecondForm", "ThirdForm", "FinalForm", "FullPower", "Golden", "Black"])
+	ok(not RuleTables.table("forms").has("FirstForm"), "no transformation of its own any more")
+	var g := _game(_old_frost(2000, {"forms": ["Black", "FirstForm", "ThirdForm", "FinalForm", "SecondForm"]}))
+	eq(g.form_order(), ["SecondForm", "ThirdForm", "FinalForm", "Black"], "the picker")
+	ok(g.select_form("FirstForm") != null, "cannot be entered")
+	eq(g.player.form, "")
+
+func test_a_save_with_the_first_form_gets_the_second_and_is_never_weaker() -> void:
+	for level: int in [100, 149, 2000]:
+		var g := _game(_old_frost(level, {"forms": ["FirstForm"], "formMastery": {"FirstForm": 320.0},
+			"quests": {"Form_FirstForm": {"status": "done", "completions": 1}}, "loadout": {"favoriteForms": ["FirstForm"]}}))
+		eq(g.form_order(), ["SecondForm"])
+		near(float(g.slot.formMastery.SecondForm), 320.0, 1e-6, "mastery goes on towards the Third Form")
+		near(float(g.slot.formMastery.FirstForm), 320.0, 1e-6, "the old entry is kept")
+		eq(g.slot.loadout.favoriteForms, ["SecondForm"])
+		eq(g.slot.quests.Form_SecondForm.status, "done", "no second reward for the same quest")
+		var base: float = g.player.strength
+		g.player.ki = g.player.maxKi
+		eq(g.select_form("SecondForm"), null)
+		ok(g.player.strength >= base * 1.15, "at least as strong as in the old First Form")
+
+func test_first_form_migration_never_lowers_and_repeats_safely() -> void:
+	var sc := RuleSchema.new()
+	var old := _old_frost(300, {"forms": ["FirstForm", "SecondForm", "ThirdForm", "FinalForm"], "formMastery": {"FirstForm": 600.0, "SecondForm": 950.0, "ThirdForm": 5.0},
+		"quests": {"Form_FirstForm": {"status": "done", "completions": 1}, "Form_SecondForm": {"status": "done", "completions": 1, "mastery": true}},
+		"loadout": {"favoriteForms": ["SecondForm", "FirstForm"]}})
+	var back: Dictionary = sc.import_code(sc.export_code({"version": 9, "slots": [old, null, null]}))
+	ok(back.ok, "an older save code")
+	var s: Dictionary = back.profile.slots[0]
+	eq(s.forms, ["FirstForm", "SecondForm", "ThirdForm", "FinalForm"])
+	near(float(s.formMastery.SecondForm), 950.0, 1e-6)
+	near(float(s.formMastery.ThirdForm), 5.0, 1e-6)
+	eq(s.loadout.favoriteForms, ["SecondForm"])
+	ok(s.quests.Form_SecondForm.mastery, "its own record stays")
+	eq(sc.normalize(s), s, "a second pass changes nothing")
+	var human: Dictionary = sc.new_slot(sc.default_look("Human"), 1000)
+	human.forms = ["FirstForm"]
+	eq(sc.normalize(human).forms, ["FirstForm"], "other races are left alone")
+
+func test_first_form_quest_in_progress_carries_on() -> void:
+	var sc := RuleSchema.new()
+	var s := _old_frost(120, {"quests": {"m04_kaioken": {"status": "done"}, "Form_FirstForm": {"status": "active", "step": 0, "t": 31.0, "count": 0, "collected": [], "completions": 0}}})
+	s.story.flags.trackedQuest = "Form_FirstForm"
+	var n: Dictionary = sc.normalize(s)
+	eq(n.quests.Form_SecondForm.status, "active")
+	near(float(n.quests.Form_SecondForm.t), 31.0, 1e-6, "training time kept")
+	eq(n.story.flags.trackedQuest, "Form_SecondForm")
+	ok(n.forms.is_empty(), "not given before it is earned")
+	var g := RuleGame.new(0, n)
+	var story := RuleStory.new(g, null)
+	eq(story.active_quests().map(func(q: Dictionary) -> String: return q.id), ["Form_SecondForm"])
+	story.advance(story.quest.Form_SecondForm)
+	ok("SecondForm" in g.slot.forms, "finishing it gives the Second Form")
+	# given up under the old name, taken again under the new one: the old entry must not undo it
+	var a: Dictionary = sc.normalize(_old_frost(120, {"quests": {"Form_FirstForm": {"status": "abandoned", "step": 0}}}))
+	a.quests.Form_SecondForm = {"status": "active", "step": 0, "t": 9.0}
+	eq(sc.normalize(a).quests.Form_SecondForm, {"status": "active", "step": 0, "t": 9.0})
+
+func test_damaged_first_form_entries_do_no_harm() -> void:
+	var sc := RuleSchema.new()
+	for bad: Variant in [null, "x", -5, []]:
+		var n: Dictionary = sc.normalize(_old_frost(300, {"formMastery": {"FirstForm": bad, "SecondForm": 40.0}, "quests": {"Form_FirstForm": bad}, "story": bad}))
+		near(float(n.formMastery.SecondForm), 40.0, 1e-6)
+		ok(n.forms.is_empty())

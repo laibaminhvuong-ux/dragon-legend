@@ -419,7 +419,8 @@ function mapPass008(zones) {
 // playable race can reach become real forms here (Godot only: listed in godot_additions.forms so the JS parity checks
 // skip them). Every multiplier sits between existing tiers of its race (no new top tier):
 //   Saiyar line: SSJGod 3.2 < Wrathful 3.5 < SSJBlue = SSJRose 4.0 < SSJBroly 4.1 < SSJBlueEvolved 4.4 < Legendary 4.5
-//   Frost Fiend: base < FirstForm 1.15 < SecondForm 1.25 < ThirdForm 1.35 < FinalForm 1.5 (the suppressed shapes)
+//   Frost Fiend: base (the First Form look since 0.1.2) < SecondForm 1.25 < ThirdForm 1.35 < FinalForm 1.5
+//   (the suppressed shapes; RuleSchema.normalize moves saves from the old FirstForm 1.15 to SecondForm)
 // Skipped on purpose (no playable race or not a separate form): Cel stages (bio-cyborg), JirenFullPower / ToppoGoD
 // (Pride Trooper), ZarbonMonster, SSJKefla / SSJ4Gogeta (fusion only), SSJ4Daima / SSJ2Majin / SSJRestrained /
 // FinalFormFrost / FullPowerFrost / FrostAssault (per-character looks of forms players already have), SSJBlueKaioken /
@@ -468,16 +469,14 @@ function playerFormLines(forms, races, quests, evolutions, looks) {
   for (const race of FAMILY) { place(race, ['SSJRose', 'SSJBlueEvolved', 'Wrathful', 'SSJBroly'], 'LegendarySSJ'); }
   added.push('SSJRose', 'Wrathful', 'SSJBroly', 'SSJBlueEvolved');
   // --- Frost Fiend: the suppressed shapes before the Final Form ---
-  add('FirstForm', 'FrostDemon', 'First Form', 100, 1.15, 1, 0xc878ff, null);
-  add('SecondForm', 'FrostDemon', 'Second Form', 150, 1.25, 1, 0xc878ff, null);
+  add('SecondForm', 'FrostDemon', 'Second Form', 100, 1.25, 1, 0xc878ff, null);
   add('ThirdForm', 'FrostDemon', 'Third Form', 200, 1.35, 1, 0xc878ff, null);
-  quest('FirstForm', 'king_kai', ['m04_kaioken'], 'king_kai',
+  quest('SecondForm', 'king_kai', ['m04_kaioken'], 'king_kai',
     'Your kind keeps its strength locked in shells. Crack the first one open here, where the gravity fights back.',
-    'Horns and all. That is only the first of them.', 'Break your first shell (hold Charge)');
-  evolve('FirstForm', 'SecondForm', 500);
+    'Look at the size of you. And that is only the first of them.', 'Break your first shell (hold Charge)');
   evolve('SecondForm', 'ThirdForm', 1000);
-  place('FrostDemon', ['FirstForm', 'SecondForm', 'ThirdForm'], 'FinalForm');
-  added.push('FirstForm', 'SecondForm', 'ThirdForm');
+  place('FrostDemon', ['SecondForm', 'ThirdForm'], 'FinalForm');
+  added.push('SecondForm', 'ThirdForm');
   return added;
 }
 
@@ -704,6 +703,14 @@ export function applyGodotAdditions(tables) {
     FL.SSJRage = {...FL.SSJRage, aura: {...FL.SSJRage.aura, color: GOLD, core: 0xfff2b0}};   // gold aura, blue sparks stay
     FL.FalseSSJ = {...FL.FalseSSJ, hair: {...FL.FalseSSJ.hair, color: 0x8a4a1c, glow: 0.08}, aura: {...FL.FalseSSJ.aura, color: 0xffb21e, core: 0xfff0b0}};
     FL.SSJ4 = {...FL.SSJ4, fur: 0xa72437};
+    // players' own looks of Super Saiyar 2, 3 and 4 (2027-01-01, Fighter.PLAYER_FORMS): the cast keeps the shared entries.
+    // aura bolts: lightning running round the body; pelt: [root, tip] colours of modelled fur (characters/pelt.gd)
+    Object.assign(FL, {
+      SSJ2Player: {...FL.SSJ2, aura: {...FL.SSJ2.aura, sparks: 0, bolts: 7, sparkColor: 0x2b8cff}},
+      SSJ3Player: {...FL.SSJ3, hair: {style: 'surge', color: 0xf2b80c, glow: 0.2}, brows: true, aura: {...FL.SSJ3.aura, sparks: 0, bolts: 4, sparkColor: 0x2b8cff}},
+      SSJ4Player: {...FL.SSJ4, hair: {style: 'pelt', color: 0x4a1a1e, glow: 0}, pelt: [0x4a2018, 0xc98a3e]},
+    });
+    delete FL.SSJ4Player.fur;
     // new looks: per-character variants (via look.formLooks) and story forms that have no playable form yet
     Object.assign(FL, {
       SSJ4Gogeta: {...FL.SSJ4, hair: {style: 'ssj4', color: 0x3a0e12, glow: 0.05}, eyes: 0x2a9ad8, fur: 0xc8202a},

@@ -1,6 +1,6 @@
 class_name CoopCodec
 extends RefCounted
-const VERSION := 3  # 3: fighters follow the ground downhill (0.1.1)
+const VERSION := 4  # 4: solid map objects, the Frost first form is the base, Majin figures, aura flag (0.1.2)
 const MAX_PACKET := 131072
 static func json_value(value: Variant) -> Variant:
 	if value is Vector3: return {"x":value.x,"y":value.y,"z":value.z}

@@ -31,8 +31,9 @@ void fragment() {
 		// one bright band round the head, saw-toothed by direction only, so it runs on from lock to lock
 		vec3 d = normalize(at - vec3(0.0, 0.045, -0.01));
 		float turn = atan(d.x, d.z) / TAU;
-		float saw = abs(fract(turn * 13.0 + 0.25) - 0.5) * 2.0;
 		float down = acos(clamp(dot(d, vec3(0.0, 0.94, 0.34)), -1.0, 1.0));
+		if (COLOR.a > 0.55) { turn = UV2.x; down = UV2.y; }   // a skinned mane (Mane) leaves head space: both are baked
+		float saw = abs(fract(turn * 13.0 + 0.25) - 0.5) * 2.0;
 		shine = step(0.66 + 0.16 * saw, down) * step(down, 0.80 + 0.22 * saw) * step(0.30, COLOR.b);
 		base *= 0.86 + 0.24 * COLOR.g;
 		cel_paint = smoothstep(0.24, 0.34, COLOR.b);

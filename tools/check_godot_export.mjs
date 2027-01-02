@@ -48,7 +48,7 @@ try{
  {// player forms added from look-only form_looks (godot_additions.mjs playerFormLines): Godot-only, complete and gated
   const read=async n=>JSON.parse(await fs.readFile(path.join(temp,n+'.json'),'utf8'));
   const [gForms,gLooks,gRaces,gAdd,gEdges]=await Promise.all(['forms','form_looks','races','godot_additions','mastery_evolutions'].map(read));
-  assert.deepEqual(gAdd.forms,['SSJRose','Wrathful','SSJBroly','SSJBlueEvolved','FirstForm','SecondForm','ThirdForm']);
+  assert.deepEqual(gAdd.forms,['SSJRose','Wrathful','SSJBroly','SSJBlueEvolved','SecondForm','ThirdForm']);
   for(const id of gAdd.forms){const f=gForms[id];assert.ok(f&&gLooks[id]&&!tables.forms[id],id);const q=quests.find(q=>q.id===f.unlockQuest);
    assert.ok(q&&q.level===f.unlockLevel&&q.rewards.forms[0]===id,id);for(const r of f.races??[f.race])assert.ok(gRaces[r].forms.includes(id),id+' '+r);
    if(f.mastery)assert.ok(q.automatic&&gEdges.some(e=>e.to===id));else assert.ok(npcs.some(n=>n.id===q.giver),q.giver);

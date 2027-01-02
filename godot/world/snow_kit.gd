@@ -143,8 +143,21 @@ static func strip(parent: Node3D, line: Array, width: float, kind: String) -> vo
 	mi.set_meta("spin", true); mi.set_meta("no_collision", true)
 	parent.add_child(mi)
 
+## Reject low countryside outside snow fields before surface_at samples
+## the four neighbouring heights for the normal. Regions supply their own
+## biome. Keep this broad check conservative relative to RulePlanet.surface_at.
+static func _possible_snow(planet: RulePlanet, x: float, z: float) -> bool:
+	for f: Dictionary in planet._base.get("snow",[]):
+		if RuleZone._distance(x-f.x,z-f.z) <= f.r + absf(f.edge):
+			return true
+	if not planet._main_region(x,z).is_empty():
+		return true
+	# The altitude snow line is 120 m with a 20 m noise displacement.
+	# The normalized gradient noise is bounded by 2 in magnitude.
+	return planet.height_at(x,z) >= 80.0
+
 ## Firs round the village (decoration, on snow outside the town's edge): sectors of instances, boughs near, light cards far.
-static func firs(g: Node3D, zone: RefCounted, l: Dictionary, base_y: float) -> void:
+static func fir_placements(zone: RefCounted, l: Dictionary, base_y: float) -> Array:
 	var rng := RandomNumberGenerator.new(); rng.seed = int(l.get("seed", 1)) * 31 + 5
 	var radius := float(l.get("radius", 110.0))
 	var roads: Array = RuleTown.layout(l).roads
@@ -166,16 +179,24 @@ static func firs(g: Node3D, zone: RefCounted, l: Dictionary, base_y: float) -> v
 			continue
 		var rot := float(l.get("rot", 0.0))
 		var wx := float(l.x) + p.x * cos(rot) + p.y * sin(rot); var wz := float(l.z) - p.x * sin(rot) + p.y * cos(rot)
+		if zone is RulePlanet and l.get("hamlet",false) and not _possible_snow(zone,wx,wz):
+			continue
 		if zone.surface_at(wx, wz) != "snow" or zone.normal_at(wx, wz).y < 0.5:
 			continue
 		put.append(p)
 		var y := RuleTown.ground(zone, l, p.x, p.y) - base_y
 		(sectors[int(a / TAU * 10.0) % 10][kind] as Array).append(Transform3D(Basis(Vector3.UP, spin).scaled(Vector3(size, size * rng.randf_range(0.9, 1.15), size)), Vector3(p.x, y - 0.1, p.y)))
+	return sectors
+
+static func firs(g: Node3D, zone: RefCounted, l: Dictionary, base_y: float) -> void:
+	var sectors := fir_placements(zone,l,base_y)
 	for s in 10:
 		for kind in 3:
 			var xfs: Array = sectors[s][kind]
 			if xfs.is_empty():
 				continue
+			if g.has_meta("audit"):
+				g.get_meta("audit").append(["fir%d" % kind, xfs])
 			var mid := Vector3.ZERO
 			for x: Transform3D in xfs:
 				mid += x.origin / xfs.size()

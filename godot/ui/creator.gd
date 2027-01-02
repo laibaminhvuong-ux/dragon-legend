@@ -60,6 +60,11 @@ func _fix(l: Dictionary) -> Dictionary:
 	var starters := _starters(str(race.id))
 	if not starters.has(out.get("outfit")): out["outfit"] = starters[0]
 	if int(out.get("outfitTint", 0)) in _hidden_tints(str(race.id)): out["outfitTint"] = RuleSchema.new().default_look(str(race.id)).outfitTint
+	if race.id != "Majin":
+		out.erase("majinBody")
+	else:   # the figure replaces the Slim build, so "Slim" is asked only once
+		if out.get("majinBody") not in ["Slim", "Fat"]: out["majinBody"] = "Slim"
+		if out.get("build") == "Slim": out["build"] = "Average"
 	return out
 
 static func _race_order() -> Array:
@@ -95,6 +100,9 @@ func _draw() -> void:
 	var desc := UiKit.label(RuleRuntime.rename_text(str(race.get("desc", race.get("description", "")))), "Muted", true)
 	desc.custom_minimum_size.x = 560
 	_form.add_child(desc)
+	var majin: bool = race.id == "Majin"
+	if majin:
+		_choices("Figure", [["Slim", "Slim"], ["Fat", "Fat"]], look.majinBody, func(v: Variant) -> void: look["majinBody"] = v; _draw())
 	_choices("Body", [[false, "Male"], [true, "Female"]], bool(look.get("female", false)), func(v: Variant) -> void:
 		look["female"] = v
 		var hairs: Array = race.hairStyles
@@ -103,7 +111,7 @@ func _draw() -> void:
 		elif not v and str(look.get("hair", "")) in ["Long", "Bun"] and hairs.size() > 0:
 			look["hair"] = RuleSchema.new().default_look(str(race.id)).hair
 		_draw())
-	_choices("Build", Data.appearance.BUILDS.map(func(x: Dictionary) -> Array: return [x.id, x.name]), look.get("build"), func(v: Variant) -> void: look["build"] = v; _draw())
+	_choices("Build", Data.appearance.BUILDS.filter(func(x: Dictionary) -> bool: return not majin or x.id != "Slim").map(func(x: Dictionary) -> Array: return [x.id, x.name]), look.get("build"), func(v: Variant) -> void: look["build"] = v; _draw())
 	_swatches("Skin", race.skins, int(look.get("skin", 0)), func(i: int) -> void: look["skin"] = i; _draw())
 	_choices("Face", Data.appearance.FACES.map(func(x: Dictionary) -> Array: return [x.id, x.name]), look.get("face"), func(v: Variant) -> void: look["face"] = v; _draw())
 	# your own face shape (eyes, brows, mouth, nose, jaw): reroll until you like it
@@ -158,7 +166,7 @@ func _randomize() -> void:
 	var race: Dictionary = Data.races[order.pick_random()]
 	var builds: Array = Data.appearance.BUILDS
 	look = _fix({"race": race.id, "build": builds.pick_random().id, "skin": randi() % (race.skins as Array).size(),
-		"face": (Data.appearance.FACES as Array).pick_random().id, "faceSeed": "face:%d" % randi(), "female": randf() < 0.5, "hair": (race.hairStyles as Array).pick_random(),
+		"face": (Data.appearance.FACES as Array).pick_random().id, "faceSeed": "face:%d" % randi(), "female": randf() < 0.5, "majinBody": ["Slim", "Fat"].pick_random(), "hair": (race.hairStyles as Array).pick_random(),
 		"hairColor": randi() % (Data.appearance.HAIR_COLORS as Array).size(), "outfit": _starters(race.id).pick_random(),
 		"outfitTint": 1 + randi() % ((Data.appearance.TINTS as Array).size() - 1), "kiColor": look.get("kiColor", 0)})
 	_draw()

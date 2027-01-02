@@ -199,12 +199,14 @@ func raw_height(x: float, z: float) -> float:
 const MOTION_HEIGHT_LIMIT := 64
 var _motion_query_depth := 0
 var _motion_heights: Dictionary = {}
+var _motion_ground: Dictionary = {}
 
 func begin_motion_queries() -> void:
 	if not Thread.is_main_thread():
 		return
 	if _motion_query_depth == 0:
 		_motion_heights.clear()
+		_motion_ground.clear()
 	_motion_query_depth += 1
 
 func end_motion_queries() -> void:
@@ -213,6 +215,7 @@ func end_motion_queries() -> void:
 	_motion_query_depth -= 1
 	if _motion_query_depth == 0:
 		_motion_heights.clear()
+		_motion_ground.clear()
 
 func height_at(x: float, z: float) -> float:
 	if not Thread.is_main_thread() or _motion_query_depth == 0:
@@ -372,7 +375,22 @@ func surface_top(x: float, z: float, reach_y: float = INF) -> float:
 ## What you stand on at (x, z): terrain, a town's floors and roads, or a landmark's flat tops no higher than a step above
 ## `reach_y` (default INF: the tallest thing there, which is what blocks you from walking into it from below).
 func ground_at(x: float, z: float, reach_y: float = INF) -> float:
-	var h: float = maxf(height_at(x, z), surface_top(x, z, reach_y))
+	# Movement and collision ask for different step heights at the same
+	# coordinates. Only the landmark surface lookup depends on reach_y.
+	var top := surface_top(x, z, reach_y)
+	if _motion_query_depth > 0 and Thread.is_main_thread():
+		var key := [x,z]
+		var cached: Variant = _motion_ground.get(key)
+		if cached == null:
+			cached = _terrain_and_town(x,z)
+			if _motion_ground.size() >= MOTION_HEIGHT_LIMIT:
+				_motion_ground.clear()
+			_motion_ground[key] = cached
+		return maxf(top,cached)
+	return maxf(top,_terrain_and_town(x,z))
+
+func _terrain_and_town(x: float, z: float) -> float:
+	var h := height_at(x,z)
 	for l: Dictionary in landmarks:
 		if str(l.get("type", "")) != "town":
 			continue
@@ -421,7 +439,7 @@ func free_position(point: Variant) -> Vector3:
 			if y < -100 or (not authored_y and normal_data(x,z).y < 0.6):
 				continue
 			var blocked: bool = false
-			for c: Dictionary in props().near(x,z,0.5):
+			for c: Dictionary in props().near(x,z,0.5,y):
 				if y <= c.top and _overlaps(c,x,z,0.5):
 					blocked = true
 					break
@@ -435,6 +453,9 @@ class PropSet extends RefCounted:
 	var bushes: Array = []
 	var stones: Array = []
 	var _grid: Dictionary = {}
+	var trunks: Array = []
+	var boulders: Array = []
+	var _motion: Dictionary = {}
 
 	static func _pick(r: RefCounted, half: float) -> Dictionary:
 		return {"x":(r.next_float()*2-1)*half,"z":(r.next_float()*2-1)*half}
@@ -544,18 +565,20 @@ class PropSet extends RefCounted:
 
 	func _colliders(zone: RefCounted) -> void:
 		for t: Dictionary in trees:
-			_add({"x":t.x,"z":t.z,"radius":0.35*t.scale,"top":t.y+14*t.scale})
+			var trunk := {"x":t.x,"z":t.z,"radius":0.35*t.scale,"top":t.y+14*t.scale}
+			trunks.append(trunk)
+			_add(trunk)
 		for rock: Dictionary in rocks:
+			var c := {"x":rock.x,"z":rock.z,"radius":0.8*rock.scale,"top":rock.y+1.1*rock.scale}
+			boulders.append(c)
 			if rock.scale>=0.6:
-				_add({"x":rock.x,"z":rock.z,"radius":0.8*rock.scale,"top":rock.y+1.1*rock.scale})
+				_add(c)
 		for l: Dictionary in zone.landmarks:
 			if l.get("collide",0):
 				_add({"x":l.x,"z":l.z,"radius":l.collide*l.scale,"top":zone.height_at(l.x,l.z)+12*l.scale})
 			if l.get("type")=="town":   # every building in an open-world town is solid: walls as oriented boxes
-				for c: Dictionary in RuleTown.walls(l):
-					var box: Dictionary = c.duplicate()
-					box.top = zone.height_at(c.x,c.z)+float(c.height)
-					_add(box)
+				for c: Dictionary in RuleTown.walls(l, zone):
+					_add(c)
 			if l.get("type")=="interior":   # an interior map: the room's walls and furniture
 				for c: Dictionary in RuleInterior.walls(str(l.get("style","home")),float(l.x),float(l.z)):
 					var box: Dictionary = c.duplicate()
@@ -563,17 +586,39 @@ class PropSet extends RefCounted:
 					_add(box)
 
 	func _add(c: Dictionary) -> void:
+		if not _motion.is_empty():
+			_motion.clear()
 		var cell := Vector2i(floori(c.x/16.0),floori(c.z/16.0))
 		if not _grid.has(cell):
 			_grid[cell] = []
 		_grid[cell].append(c)
 
-	func near(x: float, z: float, radius: float) -> Array:
+	# After landmark replacement, index the cells a fighter can actually touch.
+	# Preserve near()'s original ordering when several shapes overlap.
+	func index_motion() -> void:
+		_motion.clear()
+		var cells := _grid.keys()
+		cells.sort()
+		for cell: Vector2i in cells:
+			for c: Dictionary in _grid[cell]:
+				var r: float = c.radius + 0.5
+				for i in range(floori((c.x-r)/8),floori((c.x+r)/8)+1):
+					for j in range(floori((c.z-r)/8),floori((c.z+r)/8)+1):
+						(_motion.get_or_add(Vector2i(i,j),[]) as Array).append(c)
+
+	## Three-argument callers (camera, staging, paths) query walls rooted in
+	## the ground. Give the feet height to include suspended geometry in reach.
+	func near(x: float, z: float, radius: float, feet := -INF) -> Array:
 		var out: Array = []
+		if radius <= 0.5 and not _motion.is_empty():
+			for c: Dictionary in _motion.get(Vector2i(floori(x/8),floori(z/8)),[]):
+				if RuleZone._distance(c.x-x,c.z-z)<radius+c.radius and c.get("bottom",-INF) <= feet + RuleCollision.HEIGHT:
+					out.append(c)
+			return out
 		var reach: float = radius+26
 		for cx in range(floori((x-reach)/16),floori((x+reach)/16)+1):
 			for cz in range(floori((z-reach)/16),floori((z+reach)/16)+1):
 				for c: Dictionary in _grid.get(Vector2i(cx,cz),[]):
-					if RuleZone._distance(c.x-x,c.z-z)<radius+c.radius:
+					if RuleZone._distance(c.x-x,c.z-z)<radius+c.radius and c.get("bottom",-INF) <= feet + RuleCollision.HEIGHT:
 						out.append(c)
 		return out

@@ -8,7 +8,10 @@ const KEYS := {
 	"charge": [KEY_C], "ki_blast": [KEY_E], "beam": [KEY_R], "transform": [KEY_T], "lock_on": [KEY_TAB],
 	"interact": [KEY_G], "menu": [KEY_M], "radar": [KEY_V], "base": [KEY_B], "kaioken": [KEY_K], "pause": [KEY_ESCAPE], "map": [KEY_N], "sprint": [KEY_SHIFT], "style": [KEY_Y],
 	"instant_transfer": [KEY_I],
+	"aura": [KEY_H],
 }
+# Where the aura key goes when a saved rebinding already uses H (an older settings file must not clash).
+const AURA_SPARE := [KEY_H, KEY_J, KEY_U, KEY_O, KEY_P, KEY_L]
 const MOUSE := {"melee": MOUSE_BUTTON_LEFT, "block": MOUSE_BUTTON_RIGHT}
 # Gamepad: the JS standard-mapping buttons (Pad0..Pad15) in Godot's numbering; the triggers are axes.
 const PAD := {
@@ -31,6 +34,16 @@ func _ready() -> void:
 func apply_overrides(b: Variant) -> void:
 	if not (b is Dictionary):
 		return
+	if not b.has("aura"):
+		var taken: Array = []
+		for codes: Variant in (b as Dictionary).values():
+			if codes is Array:
+				taken.append_array(codes)
+		for key: int in AURA_SPARE:
+			if not ("key:%d" % key) in taken:
+				_fresh("aura")
+				InputMap.action_add_event("aura", event_for("key:%d" % key))
+				break
 	for action: String in b:
 		if not InputMap.has_action(action):
 			continue

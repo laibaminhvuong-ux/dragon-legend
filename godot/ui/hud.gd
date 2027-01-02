@@ -415,6 +415,8 @@ func _key_strip(fighting: bool, technique: String, flying: bool) -> void:
 		else [["flight", "Land" if flying else "Fly"], ["sprint", "Run" if not play.fast_mode else "Run (on)"], ["dash", "Dash"], ["interact", "Talk"], ["menu", "Menu"], ["map", "Map"]]
 	if play.story.has_method("transfer_learned") and play.story.transfer_learned():
 		keys.append(["instant_transfer", "Transfer"])
+	if play.game != null and str(play.game.player.form) != "":
+		keys.append(["aura", "Aura"])
 	var stamp := JSON.stringify(keys) + UiKit.key_name("melee") + UiKit.key_name("menu")
 	if stamp == _keys_stamp:
 		return

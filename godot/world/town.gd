@@ -407,9 +407,8 @@ static func _kit_extra(g: Node3D, zone: RefCounted, l: Dictionary, base_y: float
 			return str(e.kind) in ["lamp", "rubble"]   # drawn together in _kit_dressing
 	return true
 
-## Street furniture round the rules' layout: lamps, planting, yards, market goods. Looks only (nothing here is solid): small things
-## kept off the roads, out of doorways and away from the zone's other places.
-static func _kit_dressing(g: Node3D, zone: RefCounted, l: Dictionary, base_y: float, lay: Dictionary, cult: String) -> void:
+## Both the renderer and the host consume these seeded transforms in town space.
+static func street_placements(zone: RefCounted, l: Dictionary, base_y: float, lay: Dictionary, cult: String) -> Dictionary:
 	var put := {}   # model id -> Array[Transform3D]
 	var others: Array = []   # other landmarks and people in the town's frame: [x, z, room]
 	var rot := float(l.get("rot", 0.0))
@@ -500,6 +499,10 @@ static func _kit_dressing(g: Node3D, zone: RefCounted, l: Dictionary, base_y: fl
 				spots += 1
 				if spots == 4:
 					break
+	return put
+
+static func _kit_dressing(g: Node3D, zone: RefCounted, l: Dictionary, base_y: float, lay: Dictionary, cult: String) -> void:
+	var put := street_placements(zone, l, base_y, lay, cult)
 	var tints: Array = {"pod": [0xf2ead8, 0x1f9a86, 0xe8a838], "crystal": [0xece4f4, 0x8a56dc, 0x46c4c0], "clay": [0xe2b98a, 0xc8602f, 0x2e74a8], "city": [0xf0e8da, 0x2a8f98, 0xe0573f],
 		"harbor": [0xf2ead8, 0x2f569c, 0xd8483a]}.get(cult, [0xf2ead8, 0xc4502f, 0x2c7f94])
 	for id: String in put:
@@ -516,7 +519,7 @@ static func _room_light(n: Node3D, w: float, h: float) -> void:
 
 ## What makes the snow village lived in: footpaths from every door, lamps along the streets, woodpiles, fences, a sign,
 ## drifts and firs round it. Looks only: nothing here is solid, and it keeps clear of the festival's own lamps and tree.
-static func _snow_dressing(g: Node3D, zone: RefCounted, l: Dictionary, base_y: float, lay: Dictionary) -> void:
+static func snow_placements(zone: RefCounted, l: Dictionary, base_y: float, lay: Dictionary, g: Node3D = null) -> Dictionary:
 	var put := {}   # model id -> Array[Transform3D]
 	var add := func(id: String, x: float, z: float, rot: float, size := 1.0) -> void:
 		var xf := Transform3D(Basis(Vector3.UP, rot).scaled(Vector3.ONE * size), Vector3(x, _ground(zone, l, x, z) - base_y, z))
@@ -540,7 +543,8 @@ static func _snow_dressing(g: Node3D, zone: RefCounted, l: Dictionary, base_y: f
 		var heap: Vector2 = at.call(side * (w * 0.5 + 1.3), -d * 0.5 - 1.0)
 		if free.call(heap.x, heap.y, 0.2):
 			add.call("mound%d" % (i % 2), heap.x, heap.y, r + i)
-		_footpath(g, zone, l, base_y, lay, at.call(0.0, d * 0.5 + 0.7), at.call(0.0, d * 0.5 + 3.4))
+		if g != null:
+			_footpath(g, zone, l, base_y, lay, at.call(0.0, d * 0.5 + 0.7), at.call(0.0, d * 0.5 + 3.4))
 	var radius := float(l.get("radius", 110.0))
 	for rd: Dictionary in lay.roads:
 		var a := Vector2(rd.x1, rd.z1); var e := Vector2(rd.x2, rd.z2); var dir := (e - a).normalized(); var out := Vector2(dir.y, -dir.x)
@@ -551,7 +555,8 @@ static func _snow_dressing(g: Node3D, zone: RefCounted, l: Dictionary, base_y: f
 			if not busy and free.call(p.x, p.y, 0.6):
 				var yaw := atan2(-out.x * s, -out.y * s)
 				add.call("lamp", p.x, p.y, yaw)
-				WorldSnowKit.lamp_light(g, Vector3(p.x, _ground(zone, l, p.x, p.y) - base_y + 3.9, p.y) + Vector3(sin(yaw), 0, cos(yaw)) * 0.62)
+				if g != null:
+					WorldSnowKit.lamp_light(g, Vector3(p.x, _ground(zone, l, p.x, p.y) - base_y + 3.9, p.y) + Vector3(sin(yaw), 0, cos(yaw)) * 0.62)
 			var m := a + dir * (t + 7.0) - out * s * (float(rd.w) * 0.5 + 1.9)
 			if free.call(m.x, m.y, 1.2):
 				add.call("mound%d" % (int(t) % 3), m.x, m.y, atan2(dir.x, dir.y) + PI / 2.0, 0.8)
@@ -564,7 +569,13 @@ static func _snow_dressing(g: Node3D, zone: RefCounted, l: Dictionary, base_y: f
 		var a2 := rng.randf() * TAU; var dd := radius * rng.randf_range(0.5, 1.1); var q := Vector2(cos(a2), sin(a2)) * dd
 		if free.call(q.x, q.y, 3.0):
 			add.call("mound2" if i % 2 == 0 else "rock%d" % (i % 3), q.x, q.y, rng.randf() * TAU, rng.randf_range(0.7, 1.1))
+	return put
+
+static func _snow_dressing(g: Node3D, zone: RefCounted, l: Dictionary, base_y: float, lay: Dictionary) -> void:
+	var put := snow_placements(zone, l, base_y, lay, g)
 	for id: String in put:
+		if g.has_meta("audit"):
+			g.get_meta("audit").append(["snow_" + id, put[id]])
 		var mm := MultiMesh.new()
 		mm.transform_format = MultiMesh.TRANSFORM_3D
 		mm.mesh = WorldSnowKit.mesh(id)
@@ -647,10 +658,7 @@ static func _shrine(n: Node3D, b: Dictionary) -> void:
 
 ## West Capital monorail (map batch B2): a glassy tube on pylons above the ring road (15 m) and one crossing the
 ## city along the east-west avenue (22 m). Visual only: pylons stand on the road centre line, the tube is overhead.
-static func _monorail(g: Node3D, zone: RefCounted, l: Dictionary, base_y: float, lay: Dictionary, kit := false) -> void:
-	var tube := _mat(0xc8dde8, {"rough": 0.2, "metal": 0.35})
-	var pylon := _mat(0xe8ecf0, {"rough": 0.5})
-	var line := _mat(0x6a9ac8, {"rough": 0.15, "metal": 0.3, "emissive": 0x1a3450, "glow": 0.5})
+static func rail_spans(zone: RefCounted, l: Dictionary, base_y: float, lay: Dictionary) -> Array:
 	var spans: Array = []   # [Vector3 a, Vector3 b] town-local, y above the town base
 	var radius := float(l.get("radius", 120))
 	for rd: Dictionary in lay.roads:
@@ -663,6 +671,13 @@ static func _monorail(g: Node3D, zone: RefCounted, l: Dictionary, base_y: float,
 		spans.append([Vector3(x0, _ground(zone, l, x0, 0.0) - base_y + 22.0, 0.0), Vector3(x1, _ground(zone, l, x1, 0.0) - base_y + 22.0, 0.0)])
 	var last: Vector3 = spans[-1][1]   # the east-west line's far end had no pylon: its tube ended in mid-air
 	spans.append([last, last])
+	return spans
+
+static func _monorail(g: Node3D, zone: RefCounted, l: Dictionary, base_y: float, lay: Dictionary, kit := false) -> void:
+	var tube := _mat(0xc8dde8, {"rough": 0.2, "metal": 0.35})
+	var pylon := _mat(0xe8ecf0, {"rough": 0.5})
+	var line := _mat(0x6a9ac8, {"rough": 0.15, "metal": 0.3, "emissive": 0x1a3450, "glow": 0.5})
+	var spans := rail_spans(zone, l, base_y, lay)
 	if kit:
 		_kit_rail(g, zone, l, base_y, spans)
 		return
@@ -686,7 +701,7 @@ static func _monorail(g: Node3D, zone: RefCounted, l: Dictionary, base_y: float,
 			_box(g, Vector3(3.2, 0.8, 3.2), pylon, Vector3(a.x, a.y - 1.4, a.z))
 
 ## The same line from the kit: a beam on pylons, with two trams standing on it.
-static func _kit_rail(g: Node3D, zone: RefCounted, l: Dictionary, base_y: float, spans: Array) -> void:
+static func rail_placements(zone: RefCounted, l: Dictionary, base_y: float, spans: Array) -> Dictionary:
 	var rails: Array = []; var posts: Array = []; var trams: Array = []
 	for i in spans.size():
 		var a: Vector3 = spans[i][0]; var b: Vector3 = spans[i][1]
@@ -699,9 +714,13 @@ static func _kit_rail(g: Node3D, zone: RefCounted, l: Dictionary, base_y: float,
 		var gy := _ground(zone, l, a.x, a.z) - base_y
 		if dir.length() < 0.01 or (Vector2(a.x, a.z).length() > 30.0 and absf(a.x) > 7.0):   # as _monorail: none in the avenue
 			posts.append(Transform3D(Basis(Vector3.UP, atan2(dir.x, dir.z)).scaled(Vector3(1.15, (a.y - gy) / 9.6, 1.15)), Vector3(a.x, a.y - 0.12, a.z)))
-	WorldTownKit.scatter(g, "rail", rails, 2600.0, [0xeef0f2, 0x2a8f98, 0xe0573f])
-	WorldTownKit.scatter(g, "pylon", posts, 2600.0, [0xeef0f2, 0x2a8f98, 0xe0573f])
-	WorldTownKit.scatter(g, "train", trams, 2600.0, [0xf4eee2, 0x2a8f98, 0xe0573f])
+	return {"rail":rails, "pylon":posts, "train":trams}
+
+static func _kit_rail(g: Node3D, zone: RefCounted, l: Dictionary, base_y: float, spans: Array) -> void:
+	var put := rail_placements(zone,l,base_y,spans)
+	WorldTownKit.scatter(g, "rail", put.rail, 2600.0, [0xeef0f2, 0x2a8f98, 0xe0573f])
+	WorldTownKit.scatter(g, "pylon", put.pylon, 2600.0, [0xeef0f2, 0x2a8f98, 0xe0573f])
+	WorldTownKit.scatter(g, "train", put.train, 2600.0, [0xf4eee2, 0x2a8f98, 0xe0573f])
 
 # --- roads and extras -----------------------------------------------------------------------------------
 static func _road(g: Node3D, zone: RefCounted, l: Dictionary, base_y: float, rd: Dictionary, m: Material) -> void:

@@ -165,6 +165,11 @@ void fragment() {
 		} else if (skin_pattern == 3) {
 			float belly = inside(ellipse(vec2(p.x, p.y - 1.16), vec2(0.13, 0.2))) * above(p.z, 0.02) * (1.0 - is_arm);
 			c = mix(c, c * 1.12 + 0.03, belly * skin);
+		} else if (skin_pattern == 4) {   // MajinBody: hands dipped in the dark tone, a row of spots above the wavy border
+			float turn = atan(p.z + 0.065, p.y - 1.44);
+			float dip = above(ax, 0.625 + 0.016 * sin(turn * 4.0));
+			vec2 spot = vec2(ax - 0.575, (fract(turn * 4.0 / TAU + 0.625) - 0.5) * 0.068);
+			c = mix(c, pattern_color.rgb, max(dip, inside(length(spot) - 0.0085)) * is_arm * skin);
 		}
 	}
 
@@ -420,6 +425,7 @@ void fragment() {
 	EMISSION = eye_color.rgb * glare * 0.9;
 	cel_rest = p;
 	cel_head = cel_face(p, is_arm, skin, NORMAL, LIGHT_VERTEX, VIEW_MATRIX);
+	ALBEDO = mix(ALBEDO, ALBEDO * vec3(0.30, 0.17, 0.15), cel_head * cel_jaw_line(p));
 	if (cel_head < 0.5) LIGHT_VERTEX += NORMAL * 0.012;   // no shadow-map speckle on the shape itself
 #endif
 }

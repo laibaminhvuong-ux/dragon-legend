@@ -14,6 +14,8 @@ func _initialize() -> void:
 		_bake(args.bake, args.get("outfit", "wayfarer"))
 	if args.has("hair"):
 		_hair(args.hair)
+	if args.has("fur"):
+		_fur(args.fur)
 	if args.has("ape"):
 		_ape(args.ape)
 	if args.has("lods"):
@@ -29,11 +31,36 @@ func _hair(work: String) -> void:
 		var st := SurfaceTool.new(); st.begin(Mesh.PRIMITIVE_TRIANGLES)
 		for v in (h.v as Array).size() / 3:
 			st.set_normal(Vector3(h.n[v * 3], h.n[v * 3 + 1], h.n[v * 3 + 2])); st.set_uv(Vector2(h.uv[v * 2], h.uv[v * 2 + 1]))
-			st.set_color(Color(h.c[v * 4], h.c[v * 4 + 1], h.c[v * 4 + 2], h.c[v * 4 + 3])); st.add_vertex(Vector3(h.v[v * 3], h.v[v * 3 + 1], h.v[v * 3 + 2]))
+			st.set_color(Color(h.c[v * 4], h.c[v * 4 + 1], h.c[v * 4 + 2], h.c[v * 4 + 3]))
+			var at := Vector3(h.v[v * 3], h.v[v * 3 + 1], h.v[v * 3 + 2])
+			if style in Hair.MANES:   # skinned (Mane): the shine's coordinates of hair_toon.gdshader are baked, colour a marks it
+				var dir := (at - Vector3(0, 0.045, -0.01)).normalized()
+				st.set_uv2(Vector2(atan2(dir.x, dir.z) / TAU, acos(clampf(dir.dot(Vector3(0.0, 0.94, 0.34)), -1.0, 1.0))))
+				st.set_color(Color(h.c[v * 4], h.c[v * 4 + 1], h.c[v * 4 + 2], 0.6))
+				st.set_bones(PackedInt32Array([0, 1, 2, 3])); st.set_weights(Mane.weights(at))
+			st.add_vertex(at)
 		for i in h.tri: st.add_index(i)
 		var m := _mesh_with_lods(st.commit_to_arrays(), true)
 		ResourceSaver.save(m, Hair.SCULPTED_DIR + style + ".res", ResourceSaver.FLAG_COMPRESS)
 		print("hair %s: %d tris, lods %s" % [style, h.tri.size() / 3, m.get_meta("lods").values().map(func(i: PackedInt32Array) -> int: return i.size() / 3)])
+
+## Blender's fur.json -> the coat of a player's Super Saiyar 4, one skinned mesh per body
+func _fur(work: String) -> void:
+	var all: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(work + "/fur.json"))
+	DirAccess.make_dir_recursive_absolute(Pelt.DIR)
+	for kind: String in all:
+		var d: Dictionary = all[kind]
+		var st := SurfaceTool.new(); st.begin(Mesh.PRIMITIVE_TRIANGLES)
+		st.set_custom_format(0, SurfaceTool.CUSTOM_RGBA_FLOAT)
+		for v in (d.v as Array).size() / 3:
+			st.set_normal(Vector3(d.n[v * 3], d.n[v * 3 + 1], d.n[v * 3 + 2])); st.set_uv(Vector2(v % 2, 0))
+			st.set_color(Color(d.c[v * 3], d.c[v * 3 + 1], d.c[v * 3 + 2])); st.set_custom(0, Color(d.rest[v * 3], d.rest[v * 3 + 1], d.rest[v * 3 + 2], 1.0))
+			st.set_bones(PackedInt32Array(d.bones.slice(v * 4, v * 4 + 4))); st.set_weights(PackedFloat32Array(d.weights.slice(v * 4, v * 4 + 4)))
+			st.add_vertex(Vector3(d.v[v * 3], d.v[v * 3 + 1], d.v[v * 3 + 2]))
+		for i in d.tri: st.add_index(i)
+		var m := _mesh_with_lods(st.commit_to_arrays(), true)
+		m.set_meta("binds", PackedStringArray(d.names))
+		print("fur %s: %d tris, lods %s, saved %s" % [kind, d.tri.size() / 3, m.get_meta("lods").values().map(func(i: PackedInt32Array) -> int: return i.size() / 3), error_string(ResourceSaver.save(m, Pelt.DIR + kind + ".res", ResourceSaver.FLAG_COMPRESS))])
 
 ## Blender's ape.json -> the Great Ape's skinned mesh
 func _ape(work: String) -> void:

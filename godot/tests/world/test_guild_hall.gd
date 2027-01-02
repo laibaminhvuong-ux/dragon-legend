@@ -15,11 +15,11 @@ func _at(l: Dictionary, lx: float, lz: float) -> Vector2:
 	var r := float(l.rot)
 	return Vector2(float(l.x) + lx * cos(r) + lz * sin(r), float(l.z) - lx * sin(r) + lz * cos(r))
 
-func _hits(cs: Array, a: Vector2, b: Vector2) -> bool:
+func _hits(cs: Array, a: Vector2, b: Vector2, floor_y: float) -> bool:
 	for i in 41:
 		var p := a.lerp(b, i / 40.0)
 		for c: Dictionary in cs:
-			if LandmarkCollision.inside(c, p.x, p.y, 0.35):
+			if floor_y + RuleCollision.HEIGHT > c.get("bottom",-INF) and LandmarkCollision.inside(c, p.x, p.y, 0.35):
 				return true
 	return false
 
@@ -32,9 +32,9 @@ func test_the_hall_is_solid_with_an_open_front() -> void:
 	var g: Node3D = r[2]
 	var cs: Array = r[3]
 	ok(cs.size() >= 6, "walls are solid (%d colliders)" % cs.size())
-	ok(_hits(cs, _at(l, 0, -12), _at(l, 0, -3)), "the back wall stops you")
-	ok(_hits(cs, _at(l, 12, 0), _at(l, 3, 0)), "a side wall stops you")
-	ok(not _hits(cs, _at(l, 0, 12), _at(l, 0, 2.0)), "the arch lets you walk in to the map table")
+	ok(_hits(cs, _at(l, 0, -12), _at(l, 0, -3), g.position.y), "the back wall stops you")
+	ok(_hits(cs, _at(l, 12, 0), _at(l, 3, 0), g.position.y), "a side wall stops you")
+	ok(not _hits(cs, _at(l, 0, 12), _at(l, 0, 2.0), g.position.y), "the arch lets you walk in to the map table")
 	var gm: Dictionary = RuleTables.table("guild")
 	var spot := Vector2(float(gm.map.x), float(gm.map.z))
 	ok(spot.distance_to(_at(l, 0, 2.0)) < float(gm.map.r), "the map prompt reaches the front of the table")

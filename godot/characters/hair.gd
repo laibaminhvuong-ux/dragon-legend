@@ -124,6 +124,8 @@ static func skull_fit(from: Dictionary, to: Dictionary) -> Transform3D:
 
 ## The hair a form shows on top of a base style ("" = keep the base hair).
 static func form_style(form_hair: String, base: String) -> String:
+	if form_hair in MANES:   # these forms are their hair: every base style turns into it
+		return form_hair
 	if base in ["ridge", "comet"]:   # keep their own silhouette in every form: the same hair, standing up
 		return base + "_up"
 	if form_hair == "same":
@@ -135,10 +137,11 @@ static func form_style(form_hair: String, base: String) -> String:
 ## Blender-made hair (task GC, tools/blender/char_hair.py): original styles for player looks and original townsfolk.
 ## The story cast keeps its own meshes, so nobody's likeness changes; a missing file falls back to the built mesh.
 const SCULPTED_DIR := "res://assets/characters/hair/"
-const SCULPTED := ["short", "ponytail", "long", "ridge", "ridge_up", "comet", "comet_up"]
+const SCULPTED := ["short", "ponytail", "long", "ridge", "ridge_up", "comet", "comet_up", "surge", "pelt"]
+const MANES := ["surge", "pelt"]   # long form hair of players, skinned to its own chain down the back (Mane)
 static func mesh_for(look: Dictionary, style: String) -> ArrayMesh:
 	var key := "sculpted_" + style
-	if not style in SCULPTED or not OutfitMesh.IDS.has(str(look.get("outfit", ""))) and Fighter.Tables().characters.has(str(look.get("faceSeed", ""))):
+	if not style in SCULPTED or style not in MANES and not OutfitMesh.IDS.has(str(look.get("outfit", ""))) and Fighter.Tables().characters.has(str(look.get("faceSeed", ""))):
 		return mesh(style)
 	if not _cache.has(key):
 		var path := SCULPTED_DIR + style + ".res"

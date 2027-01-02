@@ -197,12 +197,13 @@ func give_zeni(identity: String,target_player_id: String,amount: Variant) -> Var
 	# Stats observers run only after both wallets/saved slots and the private receipts are committed.
 	sender.game.emit("stats",sender.game.hud()); receiver.game.emit("stats",receiver.game.hud())
 	return null
-func input_for(identity: String,raw: Dictionary,sequence: int) -> void:
+func input_for(identity: String,raw: Dictionary,sequence: int,aura: Variant = true) -> void:
 	if not members.has(identity) or sequence<=members[identity].sequence: return
 	var next := CoopCodec.intents(raw)
 	for key: String in EDGE: next[key] = next[key] or members[identity].input.get(key,false)
 	members[identity].input = next
 	members[identity].sequence = sequence
+	members[identity].aura = aura if aura is bool else true   # looks only: the others draw it or not
 func command(identity: String,name: String,args: Array) -> Variant:
 	if not members.has(identity): return "Not connected."
 	var m: Dictionary = members[identity]
@@ -310,7 +311,7 @@ func snapshot(identity: String) -> Dictionary:
 		if id!=identity and other.active and other.game.zone.id==g.zone.id:
 			var pose: Dictionary = other.game.player.duplicate()
 			pose.attackKind = other.get("visual_kind",pose.attackKind)
-			friends.append({"beamCharge":other.game.combat.snapshot().beamCharge,"aimPitch":asin(clampf(other.game.combat.aim().dir.y,-1,1)),"id":other.game.player.id,"name":other.name,"look":other.game.slot.appearance.merged({"race":other.game.slot.race},true),"form":other.game.player.form,"player":CoopCodec.json_value(pose)})
+			friends.append({"beamCharge":other.game.combat.snapshot().beamCharge,"aimPitch":asin(clampf(other.game.combat.aim().dir.y,-1,1)),"id":other.game.player.id,"name":other.name,"look":other.game.slot.appearance.merged({"race":other.game.slot.race},true),"form":other.game.player.form,"aura":other.get("aura",true),"player":CoopCodec.json_value(pose)})
 	var shots := []
 	for b: Dictionary in g.combat.projectiles:
 		var shot: Dictionary = b.duplicate(); shot.erase("owner"); shots.append(CoopCodec.json_value(shot))

@@ -12,6 +12,7 @@ varying vec3 cel_rest;     // rest position on the head
 uniform float head_lit = 0.0;            // 0 = far or not updated: ordinary cel light
 uniform mat3 head_basis = mat3(1.0);     // rest axes of the head -> world
 uniform vec3 head_point;                 // world point before the face: the whole face is in the sun or in the shade
+uniform float head_bare = 0.0;           // 1 = no hair: the back of the head takes its own light, not the face's (MajinBody)
 uniform float cel_soft_face = 0.0;       // women, children: no hard cheek plane
 
 const float CEL_AMBIENT = 0.30;   // share of the sky's ambient light that reaches a fighter (AO output)
@@ -23,7 +24,7 @@ vec3 cel_exposed(vec3 e) { return e / max(1.0, max(e.r, max(e.g, e.b)) / CEL_CAP
 float cel_face(vec3 p, float is_arm, float skin, inout vec3 n, inout vec3 light_vertex, mat4 view) {
 	float on = head_lit * step(1.50, p.y) * step(abs(p.x), 0.125) * (1.0 - is_arm) * step(0.5, skin);
 	if (on < 0.5) return 0.0;
-	light_vertex = (view * vec4(head_point, 1.0)).xyz;
+	if (head_bare < 0.5 || p.z > -0.02) light_vertex = (view * vec4(head_point, 1.0)).xyz;
 	float x = p.x / 0.090;
 	vec3 m = vec3(x * 1.05, (p.y - 1.685) * 2.4, sqrt(max(0.0, 1.0 - min(x * x, 1.0))) * 0.9 + 0.12);
 	float t = clamp((abs(p.x) - 0.018) / 0.062, 0.0, 1.0);
@@ -38,6 +39,19 @@ float cel_face(vec3 p, float is_arm, float skin, inout vec3 n, inout vec3 light_
 
 float cel_edge(vec2 a, vec2 b, vec2 q) { vec2 e = b - a; return ((q.y - a.y) * e.x - (q.x - a.x) * e.y) / length(e); }
 
+uniform float cel_jaw = 0.0;             // 1 draws the jawbone (the player's Human, HalfSaiyan and Saiyan faces)
+// Height of the jaw's edge in the head's rest coordinates: ear lobe, corner of the jaw, chin.
+float cel_jaw_y(float z) {
+	if (z < 0.008) return mix(1.645, 1.607, smoothstep(-0.018, 0.008, z));
+	return mix(1.607, 1.566, clamp((z - 0.008) / 0.082, 0.0, 1.0));
+}
+// The inked edge itself: strongest at the corner, gone before the chin's own outline.
+float cel_jaw_line(vec3 p) {
+	float w = clamp(fwidth(p.y), 0.0002, 0.003);
+	float thick = 0.0013 * smoothstep(-0.018, 0.0, p.z) * (1.0 - smoothstep(0.045, 0.080, p.z));
+	return cel_jaw * step(0.02, abs(p.x)) * step(-0.018, p.z) * step(0.0001, thick) * (1.0 - smoothstep(thick, thick + w, abs(p.y - cel_jaw_y(p.z))));
+}
+
 // Drawn cast shadows on the head: the nose's wedge, the eye sockets under the brow, the jaw's shadow on the neck.
 float cel_head_shadow(vec3 p, vec3 l) {
 	float side = l.x >= 0.0 ? -1.0 : 1.0;    // the shadow falls away from the light
@@ -48,6 +62,10 @@ float cel_head_shadow(vec3 p, vec3 l) {
 	float under = p.y < 1.602 && p.z < 0.085 ? 1.0 : 0.0;
 	float w = clamp(fwidth(p.y), 0.0002, 0.003);
 	float s = step(0.04, p.z) * step(1.65, p.y) * smoothstep(-w, w, -wedge);
+	if (cel_jaw > 0.5) {   // under the bone, closing towards the ear
+		float low = p.y - mix(1.607, 1.545, smoothstep(-0.012, 0.050, p.z));
+		return max(s, smoothstep(-w, w, low) * smoothstep(-w, w, cel_jaw_y(p.z) - p.y) * step(-0.014, p.z) * step(p.z, 0.088) * step(-0.2, l.y));
+	}
 	return max(s, under * smoothstep(-w, w, neck) * step(p.y, 1.60) * step(-0.2, l.y));
 }
 

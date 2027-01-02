@@ -27,6 +27,8 @@ const SCHEMA := {
 	"reduceFlashes": {"default": false, "type": "bool"},
 	# game-wide UI look (UiStyle.STYLES): 1 Arena Edge, 2 Sky Scroll, 3 Neon Ki; anything else falls back to 1
 	"uiStyle": {"default": 1, "options": [1, 2, 3]},
+	# the aura (and lightning) of your current form is drawn (key H); looks only, co-op partners see your choice
+	"auraShown": {"default": true, "type": "bool"},
 	# overrides on top of Controls' defaults: { action: [ "key:<physical keycode>" | "mouse:<button>" ] }
 	"bindings": {"default": {}, "type": "dict"},
 	# co-op servers the player ticked "don't ask again" for: { server key: true } (CoopConsent). Nothing else is remembered.

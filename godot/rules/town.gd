@@ -222,6 +222,7 @@ static func _frame(l: Dictionary, b: Dictionary) -> Dictionary:
 	var bx := float(b.x) * s; var bz := float(b.z) * s
 	var round_kind := str(b.kind) in ["tower", "lighthouse", "windmill", "dome"]
 	var hw := float(b.w) * 0.5 * s; var hd := float(b.d) * 0.5 * s
+	if str(b.kind) == "office": hd = hw * 0.8
 	if str(b.kind) == "lighthouse": hw = 2.4 * s; hd = 2.4 * s
 	if str(b.kind) == "windmill": hw = 2.6 * s; hd = 2.6 * s
 	return {"x": float(l.x) + bx * c + bz * sn, "z": float(l.z) - bx * sn + bz * c, "rot": lr + float(b.rot), "hw": hw, "hd": hd,
@@ -232,26 +233,52 @@ static func _box(f: Dictionary, lx: float, lz: float, hw: float, hd: float, h: f
 	return {"x": float(f.x) + lx * cos(r) + lz * sin(r), "z": float(f.z) - lx * sin(r) + lz * cos(r), "rot": r, "hw": hw, "hd": hd,
 		"height": h, "radius": sqrt(hw * hw + hd * hd)}
 
-## Oriented boxes for the rules (collision): walls for walk-in buildings, one solid box for the rest.
-static func walls(l: Dictionary) -> Array:
+## All pieces share the building's floor elevation, even on a sloping site.
+static func walls(l: Dictionary, zone: RefCounted = null) -> Array:
 	var out: Array = []
 	for b: Dictionary in layout(l).buildings:
-		if str(b.kind) in ["field", "plaza", "pier", "boat", "bonfire", "fountain", "lamp"]:
+		if b.kind in NO_STRUCTURE:
 			continue
 		var f := _frame(l, b)
-		var hw: float = f.hw; var hd: float = f.hd; var h: float = f.h
-		if str(b.kind) in WALK_IN:
-			if f.round:   # dome houses: a square of walls just inside the round wall
-				hw *= 0.78; hd *= 0.78
-			var t := WALL
-			out.append(_box(f, 0.0, -hd + t * 0.5, hw, t * 0.5, h))            # back
-			out.append(_box(f, -hw + t * 0.5, 0.0, t * 0.5, hd, h))            # left
-			out.append(_box(f, hw - t * 0.5, 0.0, t * 0.5, hd, h))             # right
-			var side := (hw - DOOR * 0.5) * 0.5                                  # front, either side of the doorway
-			out.append(_box(f, -DOOR * 0.5 - side, hd - t * 0.5, side, t * 0.5, h))
-			out.append(_box(f, DOOR * 0.5 + side, hd - t * 0.5, side, t * 0.5, h))
+		var hw: float = f.hw
+		var hd: float = f.hd
+		var h := 3.4 if b.kind == "dome" else float(f.h)
+		var first := out.size()
+		if b.kind in WALK_IN:
+			if f.round:
+				# Chords follow the drum right up to the two sides of the door.
+				var r := hw - WALL * 0.5
+				var gap := asin(DOOR * 0.5 / r)
+				var span := (TAU - 2.0 * gap) / 20.0
+				for i in 20:
+					var angle := gap + (i + 0.5) * span
+					var wall := _box(f, r*sin(angle), r*cos(angle), r*tan(span*0.5), WALL*0.5, h)
+					wall.rot += angle
+					out.append(wall)
+			else:
+				var t := WALL * 0.5
+				out.append(_box(f, 0, -hd+t, hw, t, h))
+				var side := (hw - DOOR * 0.5) * 0.5
+				for sign_x in [-1, 1]:
+					out.append(_box(f, sign_x*(hw-t), 0, t, hd, h))
+					out.append(_box(f, sign_x*(hw-side), hd-t, side, t, h))
+			var lintel := _box(f, 0, hd-WALL*0.5, DOOR*0.5, WALL*0.5, h)
+			lintel.bottom = 2.5
+			out.append(lintel)
+			var roof := {"x":f.x,"z":f.z,"radius":hw,"height":h+0.4} if f.round else _box(f,0,0,hw,hd,h+0.4)
+			roof.bottom = h - 0.05
+			out.append(roof)
+		elif f.round:
+			out.append({"x":f.x,"z":f.z,"radius":hw,"height":h})
 		else:
-			out.append(_box(f, 0.0, 0.0, hw * (0.86 if f.round else 1.0), hd * (0.86 if f.round else 1.0), h))
+			out.append(_box(f, 0, 0, hw, hd, h))
+		if zone != null:
+			var base := ground(zone, l, b.x, b.z)
+			for i in range(first, out.size()):
+				var c: Dictionary = out[i]
+				c.top = base + c.height
+				if c.has("bottom"):
+					c.bottom += base
 	return out
 
 ## Doors of the big buildings: [{x, z, yaw (facing out), interior, name}].
@@ -261,7 +288,7 @@ static func doors(l: Dictionary) -> Array:
 		if not INTERIOR.has(str(b.kind)):
 			continue
 		var f := _frame(l, b)
-		var d := _box(f, 0.0, float(f.hd) * (0.86 if f.round else 1.0) + 1.3, 0.1, 0.1, 1.0)
+		var d := _box(f, 0.0, float(f.hd) + 1.3, 0.1, 0.1, 1.0)
 		out.append({"x": d.x, "z": d.z, "yaw": float(f.rot), "interior": INTERIOR[str(b.kind)],
 			"name": str(l.get("name", "Building")) + " " + str(b.kind).capitalize()})
 	return out
@@ -275,8 +302,9 @@ static func inside(l: Dictionary, x: float, z: float) -> Dictionary:
 		var r := float(f.rot)
 		var dx := x - float(f.x); var dz := z - float(f.z)
 		var lx := dx * cos(r) - dz * sin(r); var lz := dx * sin(r) + dz * cos(r)
-		var k := 0.78 if f.round else 1.0
-		if absf(lx) < float(f.hw) * k and absf(lz) < float(f.hd) * k:
+		if f.round and Vector2(lx,lz).length() >= f.hw:
+			continue
+		if absf(lx) < f.hw and absf(lz) < f.hd:
 			return f
 	return {}
 
@@ -330,7 +358,12 @@ static func surface_at(zone: RefCounted, l: Dictionary, wx: float, wz: float) ->
 		var r := float(b.rot)
 		var bx := x - float(b.x); var bz := z - float(b.z)
 		var u := bx * cos(r) - bz * sin(r); var v := bx * sin(r) + bz * cos(r)
-		if absf(u) < w * 0.5 + 0.15 and absf(v) < d * 0.5 + 0.15:
+		if b.kind in ["dome","tower","lighthouse"]:
+			var dist := Vector2(u,v).length()
+			if dist < w*0.52+0.15:
+				var inner: bool = b.kind == "dome" and dist < w*0.5-WALL
+				best = maxf(best, ground(zone,l,b.x,b.z) + (FLOOR_TOP if inner else PLINTH_TOP))
+		elif absf(u) < w * 0.5 + 0.15 and absf(v) < d * 0.5 + 0.15:
 			var g0 := ground(zone, l, float(b.x), float(b.z))
 			var inner := str(b.kind) in WALK_IN and absf(u) < w * 0.5 - WALL and absf(v) < d * 0.5 - WALL
 			best = maxf(best, g0 + (FLOOR_TOP if inner else PLINTH_TOP))

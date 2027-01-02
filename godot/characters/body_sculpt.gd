@@ -19,14 +19,19 @@ const NEUTRAL := {
 	"head_w": 1.0, "head_h": 1.0, "head_d": 1.0, "cranium": 1.0, "jaw": 1.0, "chin": 0.0, "brow": 0.0, "cheek": 1.0,
 	"neck": 1.0, "shoulders": 1.0, "chest": 1.0, "back": 1.0, "waist": 1.0, "belly": 0.0, "hips": 1.0,
 	"upper_arm": 1.0, "forearm": 1.0, "hands": 1.0, "thigh": 1.0, "calf": 1.0, "feet": 1.0, "soft": 0.0, "bust": 0.0,
+	"round": 0.0,   # a ball of a belly: trunk and thighs swell evenly all round, most at the waist
+	# limb lengths (metres, `stretch`): they move the joints too (MajinBody.joints), so only bodies that do that use them
+	"neck_len": 0.0, "arm_len": 0.0, "leg_len": 0.0, "arm_out": 0.0, "leg_out": 0.0,
 }
 
+const CHUNK := 1024   # vertices per task
 static var _cache: Dictionary = {}
 
 static func profile_key(p: Dictionary) -> String:
 	var parts: PackedStringArray = []
 	for k: String in NEUTRAL:
 		parts.append("%s=%.3f" % [k, float(p.get(k, NEUTRAL[k]))])
+	if p.has("alien"): parts.append("alien=%d/%s" % [p.alien, p.slim])
 	return ",".join(parts)
 
 static func is_neutral(p: Dictionary) -> bool:
@@ -42,18 +47,32 @@ static func sculpted(base: ArrayMesh, p: Dictionary) -> ArrayMesh:
 	var key := "%d|%s" % [base.get_instance_id(), profile_key(p)]
 	if _cache.has(key):
 		return _cache[key]
+	var full := NEUTRAL.merged(p, true)
+	var alien: int = p.get("alien", 0)
+	var slim: bool = p.get("slim", false)
 	var out := ArrayMesh.new()
 	for s in base.get_surface_count():
 		var arr: Array = base.surface_get_arrays(s)
 		var verts: PackedVector3Array = arr[Mesh.ARRAY_VERTEX]
 		var norms := smooth_normals(verts, arr[Mesh.ARRAY_NORMAL])
 		var rest: Variant = arr[Mesh.ARRAY_CUSTOM0]   # mannequin-space position (HeroBody bodies differ from it)
-		for i in verts.size():
-			if rest is PackedFloat32Array:
-				var r := Vector3(rest[i * 4], rest[i * 4 + 1], rest[i * 4 + 2])
-				verts[i] += shape(r, norms[i], p) - r   # the mannequin's sculpt, as a displacement
-			else:
-				verts[i] = shape(verts[i], norms[i], p)
+		var parts: Array[PackedVector3Array] = []   # shared out over the CPU's cores: a new body shape costs a frame or two, not a stutter
+		parts.resize(ceili(verts.size() / float(CHUNK)))
+		var work := func(c: int) -> void:
+			var part := verts.slice(c * CHUNK, (c + 1) * CHUNK)
+			for k in part.size():
+				var i := c * CHUNK + k
+				if rest is PackedFloat32Array:
+					var r := Vector3(rest[i * 4], rest[i * 4 + 1], rest[i * 4 + 2])
+					part[k] += _shape(r, norms[i], full) - r   # the mannequin's sculpt, as a displacement
+					if alien and r.y > 1.545 and r.y < 1.78 and absf(r.x) < 0.105:
+						part[k] += FaceShape.relief(r, alien, slim)
+				else:
+					part[k] = _shape(part[k], norms[i], full)
+			parts[c] = part
+		WorkerThreadPool.wait_for_group_task_completion(WorkerThreadPool.add_group_task(work, parts.size(), -1, true))
+		verts = PackedVector3Array()
+		for part in parts: verts.append_array(part)
 		arr[Mesh.ARRAY_VERTEX] = verts
 		out.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr, [], lods(base) if s == 0 else {}, base.surface_get_format(s) & ~Mesh.ARRAY_FLAG_COMPRESS_ATTRIBUTES)
 		out.surface_set_material(s, base.surface_get_material(s))
@@ -84,7 +103,19 @@ static func _band(a: float, b: float, c: float, d: float, x: float) -> float:
 
 ## Where one rest-pose vertex goes for a profile.
 static func shape(p: Vector3, n: Vector3, pr: Dictionary) -> Vector3:
-	var g := func(k: String) -> float: return float(pr.get(k, NEUTRAL[k]))
+	return _shape(p, n, NEUTRAL.merged(pr, true))
+
+## How far longer or shorter limbs and a wider frame move a rest-pose point: vertices and joints alike.
+static func stretch(p: Vector3, pr: Dictionary) -> Vector3:
+	var ax := absf(p.x)
+	var arm := smoothstep(0.17, 0.24, ax) * smoothstep(1.18, 1.26, p.y)
+	var side := signf(p.x) if ax > 0.005 else 0.0
+	return Vector3(side * (float(pr.arm_len) * arm * clampf((ax - 0.22) / 0.52, 0.0, 1.0) + float(pr.arm_out) * smoothstep(0.03, 0.18, ax) * smoothstep(1.10, 1.32, p.y)
+			+ float(pr.leg_out) * smoothstep(0.0, 0.07, ax) * (1.0 - smoothstep(0.84, 1.04, p.y))),
+		float(pr.leg_len) * clampf((p.y - 0.10) / 0.78, 0.0, 1.0) + float(pr.neck_len) * (1.0 - arm) * smoothstep(1.42, 1.60, p.y), 0.0)
+
+## shape() for a complete profile (every NEUTRAL key).
+static func _shape(p: Vector3, n: Vector3, pr: Dictionary) -> Vector3:
 	var q := p
 	var ax := absf(p.x)
 	var arm := smoothstep(0.17, 0.24, ax) * smoothstep(1.18, 1.26, p.y)     # 1 on the arms
@@ -97,14 +128,14 @@ static func shape(p: Vector3, n: Vector3, pr: Dictionary) -> Vector3:
 		var d := p - HEAD_C
 		var lower := clampf(-d.y / 0.14, 0.0, 1.0)
 		var upper := clampf(d.y / 0.15, 0.0, 1.0)
-		d.x *= g.call("head_w") * lerpf(1.0, g.call("jaw"), lower) * lerpf(1.0, g.call("cheek"), _band(-0.08, -0.03, 0.02, 0.06, d.y))
-		d.y *= g.call("head_h") * lerpf(1.0, g.call("cranium"), upper)
-		d.z *= g.call("head_d")
+		d.x *= float(pr.head_w) * lerpf(1.0, float(pr.jaw), lower) * lerpf(1.0, float(pr.cheek), _band(-0.08, -0.03, 0.02, 0.06, d.y))
+		d.y *= float(pr.head_h) * lerpf(1.0, float(pr.cranium), upper)
+		d.z *= float(pr.head_d)
 		if d.z > 0.0:
-			d.z += g.call("chin") * lower * lower * smoothstep(0.0, 0.08, d.z)
-			d.z += g.call("brow") * _band(-0.01, 0.02, 0.05, 0.08, d.y) * smoothstep(0.05, 0.1, d.z)
+			d.z += float(pr.chin) * lower * lower * smoothstep(0.0, 0.08, d.z)
+			d.z += float(pr.brow) * _band(-0.01, 0.02, 0.05, 0.08, d.y) * smoothstep(0.05, 0.1, d.z)
 		if d.y > 0.0 and d.z < 0.0:
-			d.z *= lerpf(1.0, g.call("cranium"), upper * 0.6)   # a tall cranium also sweeps back
+			d.z *= lerpf(1.0, float(pr.cranium), upper * 0.6)   # a tall cranium also sweeps back
 		q = q.lerp(HEAD_C + d, wh)
 
 	# neck
@@ -113,32 +144,32 @@ static func shape(p: Vector3, n: Vector3, pr: Dictionary) -> Vector3:
 	var wn := _band(1.44, 1.48, 1.53, 1.57, p.y) * (1.0 - arm) * (1.0 - smoothstep(0.08, 0.15, ax))
 	if wn > 0.0:
 		var c := Vector3(0, p.y, -0.01)
-		var off := (q - c) * Vector3(g.call("neck"), 1.0, g.call("neck"))
+		var off := (q - c) * Vector3(float(pr.neck), 1.0, float(pr.neck))
 		q = q.lerp(c + off, wn)
 
 	# trunk: shoulders, chest/back, waist, belly, hips
 	if trunk > 0.0:
 		var t := q
-		t.x *= lerpf(1.0, g.call("shoulders"), _band(1.24, 1.34, 1.46, 1.52, p.y))
+		t.x *= lerpf(1.0, float(pr.shoulders), _band(1.24, 1.34, 1.46, 1.52, p.y))
 		if p.z > 0.0:
-			t.z *= lerpf(1.0, g.call("chest"), _band(1.12, 1.24, 1.42, 1.50, p.y))
+			t.z *= lerpf(1.0, float(pr.chest), _band(1.12, 1.24, 1.42, 1.50, p.y))
 		else:
-			t.z *= lerpf(1.0, g.call("back"), _band(1.12, 1.24, 1.42, 1.50, p.y))
+			t.z *= lerpf(1.0, float(pr.back), _band(1.12, 1.24, 1.42, 1.50, p.y))
 		var waist := _band(0.92, 1.0, 1.12, 1.24, p.y)
-		t.x *= lerpf(1.0, g.call("waist"), waist)
-		t.z *= lerpf(1.0, g.call("waist"), waist * 0.8)
-		if p.z > 0.0 and g.call("bust") > 0.0:   # female figure: two soft lobes on the chest
+		t.x *= lerpf(1.0, float(pr.waist), waist)
+		t.z *= lerpf(1.0, float(pr.waist), waist * 0.8)
+		if p.z > 0.0 and float(pr.bust) > 0.0:   # female figure: two soft lobes on the chest
 			var lobe := exp(-(pow(ax - 0.08, 2.0) / 0.0042 + pow(p.y - 1.34, 2.0) / 0.0055))
-			t.z += g.call("bust") * lobe
-			t.y -= g.call("bust") * lobe * 0.25
+			t.z += float(pr.bust) * lobe
+			t.y -= float(pr.bust) * lobe * 0.25
 		if p.z > -0.02:
-			t.z += g.call("belly") * _band(0.92, 1.02, 1.14, 1.28, p.y) * smoothstep(-0.02, 0.10, p.z) * (1.0 - smoothstep(0.08, 0.16, ax))
-		t.x *= lerpf(1.0, g.call("hips"), _band(0.80, 0.88, 0.96, 1.04, p.y))
+			t.z += float(pr.belly) * _band(0.92, 1.02, 1.14, 1.28, p.y) * smoothstep(-0.02, 0.10, p.z) * (1.0 - smoothstep(0.08, 0.16, ax))
+		t.x *= lerpf(1.0, float(pr.hips), _band(0.80, 0.88, 0.96, 1.04, p.y))
 		q = q.lerp(t, trunk)
 
 	# arms: thickness round the arm's axis (upper arm, forearm), hands scaled round the wrist
 	if arm > 0.0:
-		var s := lerpf(g.call("upper_arm"), g.call("forearm"), smoothstep(0.42, 0.52, ax))
+		var s := lerpf(float(pr.upper_arm), float(pr.forearm), smoothstep(0.42, 0.52, ax))
 		var a := q
 		var sy := s
 		if q.y > ARM_Y and s > 1.0:   # the top of the shoulder root swells less (thick arms lifted it into a box over the trapezius)
@@ -148,11 +179,11 @@ static func shape(p: Vector3, n: Vector3, pr: Dictionary) -> Vector3:
 		var hand := smoothstep(0.72, 0.76, ax)
 		if hand > 0.0:
 			var wrist := Vector3(signf(p.x) * 0.74, ARM_Y, ARM_Z)
-			a = a.lerp(wrist + (a - wrist) * g.call("hands"), hand)
+			a = a.lerp(wrist + (a - wrist) * float(pr.hands), hand)
 		# shoulders follow the trunk's shoulder width where the arm joins: inside the joint the arm scales with the
 		# trunk, further out it is shifted by the same amount, fading out before the elbow. (A scale that faded over
 		# 0.24..0.40 was not monotonic for broad builds: Brolo's deltoid folded over itself into a dark shelf.)
-		var sh := clampf(float(g.call("shoulders")) - 1.0, -0.4, 0.55)
+		var sh := clampf(float(pr.shoulders) - 1.0, -0.4, 0.55)
 		if ax <= 0.24:
 			a.x *= 1.0 + sh
 		else:
@@ -162,23 +193,26 @@ static func shape(p: Vector3, n: Vector3, pr: Dictionary) -> Vector3:
 	# legs: thickness round each leg's axis (thigh, calf), feet scaled round the ankle
 	if leg > 0.0:
 		var lx := signf(p.x) * LEG_X if ax > 0.005 else 0.0
-		var s := lerpf(g.call("calf"), g.call("thigh"), smoothstep(0.45, 0.62, p.y))
+		var s := lerpf(float(pr.calf), float(pr.thigh), smoothstep(0.45, 0.62, p.y))
 		var l := q
 		l.x = lx + (q.x - lx) * s
 		l.z = q.z * s
 		var foot := 1.0 - smoothstep(0.10, 0.16, p.y)
 		if foot > 0.0:
 			var ankle := Vector3(lx, 0.06, -0.02)
-			l = l.lerp(ankle + (l - ankle) * Vector3(g.call("feet"), 1.0, g.call("feet")), foot)
-		l.x *= lerpf(1.0, g.call("hips"), smoothstep(0.70, 0.92, p.y))
+			l = l.lerp(ankle + (l - ankle) * Vector3(float(pr.feet), 1.0, float(pr.feet)), foot)
+		l.x *= lerpf(1.0, float(pr.hips), smoothstep(0.70, 0.92, p.y))
 		q = q.lerp(l, leg)
 
 	# soft bodies (Majin): everything swells outwards a little, more on the belly and limbs
-	var soft: float = g.call("soft")
+	var soft: float = float(pr.soft)
 	if soft > 0.0:
 		var away := 1.0 - smoothstep(0.70, 0.76, ax) * smoothstep(1.2, 1.3, p.y)   # not the hands
 		q += n * soft * away * (1.0 - wh * 0.5)
-	return q
+	if float(pr.round) > 0.0:
+		var ball := 1.0 + float(pr.round) * exp(-pow((p.y - 1.06) / 0.21, 2.0)) * (1.0 - arm)
+		q.x *= ball; q.z *= ball
+	return q + stretch(p, pr)
 
 # ------------------------------------------------------------------------------------------------ profiles
 ## Race anatomy: each race reads differently in silhouette before any colour is applied.
@@ -279,7 +313,7 @@ const FEMALE := {"head_w": 0.95, "head_h": 0.98, "jaw": 0.86, "chin": -0.004, "c
 	"back": 0.92, "waist": 0.82, "hips": 1.12, "upper_arm": 0.84, "forearm": 0.86, "hands": 0.86, "thigh": 1.03, "calf": 0.93, "feet": 0.88,
 	"bust": 0.055, "height": 0.96}
 
-const OFFSETS := ["chin", "brow", "belly", "soft", "bust"]
+const OFFSETS := ["chin", "brow", "belly", "soft", "bust", "round", "neck_len", "arm_len", "leg_len", "arm_out", "leg_out"]
 
 static func combine(a: Dictionary, b: Dictionary) -> Dictionary:
 	var out := a.duplicate()
@@ -292,11 +326,20 @@ static func combine(a: Dictionary, b: Dictionary) -> Dictionary:
 
 ## The full profile for a look: race anatomy, build shape, named physique, then any explicit look.sculpt overrides.
 static func profile_for(look: Dictionary) -> Dictionary:
-	var p := combine(RACES.get(str(look.get("race", "Human")), {}), BUILDS.get(str(look.get("build", "Average")), {}))
+	var own := MajinBody.variant(look)
+	var p := combine(MajinBody.PROFILES[own] if own != "" else FrostBody.profile(look, RACES.get(str(look.get("race", "Human")), {})), BUILDS.get(str(look.get("build", "Average")), {}))
 	if look.get("female", false):
 		p = combine(p, FEMALE)
+		if own.begins_with("fat"): p = combine(p, MajinBody.FAT_FEMALE)
 	p = combine(p, AGES.get(str(look.get("age", "")), {}))
 	p = combine(p, NAMED.get(str(look.get("physique", "")), {}))
+	var alien := FaceShape.kind_for(look)
+	if alien:
+		p.alien = alien
+		p.slim = own.begins_with("slim_")
+		if alien == FaceShape.Kind.NAMEK:
+			p.head_w = 0.93 * float(p.get("head_w", 1.0))
+			p.jaw *= 1.22
 	var extra: Variant = look.get("sculpt")
 	if extra is Dictionary:
 		p = combine(p, extra)

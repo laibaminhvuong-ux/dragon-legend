@@ -4,13 +4,13 @@ extends RefCounted
 #
 # The game does not move fighters with Godot physics: RuleCollision.resolve pushes every player, NPC and enemy out
 # of the zone's 2D colliders (zone.props(): circles {x, z, radius, top} and oriented boxes {x, z, rot, hw, hd, top},
-# each solid from below the ground up to `top`). Until now a landmark only had the one `collide` circle from the
+# solid from `bottom` (default underground) up to `top`). Until now a landmark only had the one `collide` circle from the
 # zone data, so most walls, towers and wings had no collision and big circles blocked the wrong areas.
 #
 # Here the colliders come from the building's real pieces (recorded by MeshMerge before it merges them, or the
 # loose MeshInstance3D pieces of the legacy builders): every structural piece standing on the ground becomes a
 # circle (upright cylinders, domes, spheres) or an oriented box, and the pieces resting on them (roofs, upper
-# floors, domes, tower tops) raise their top. Gaps between pieces (doorways, arches, gates) stay open.
+# floors, domes, tower tops) occupy only their own height interval. Gaps between pieces (doorways, arches, gates) stay open.
 # Never solid: decoration (pieces under ~1.5 m, posts and poles under 0.6 m across, thin fences/signs/rails,
 # unshaded / transparent / glow / water / cloud materials, the builder's no_shadow and `no_collision` materials,
 # pieces marked meta "no_collision", animated "spin" pieces, toruses, planes, labels) and walkable surfaces (floors,
@@ -178,8 +178,7 @@ static func build(g: Node3D) -> Array:
 			inf.surface = true
 			accepted.append(inf)
 			surfaces.append(inf.shape)
-	var solid: Array = []    # [collider, Rect2 footprint]
-	var resting: Array = []  # [bottom, top, Rect2]
+	var solid: Array = []
 	for inf: Dictionary in infos:
 		if inf.surface:
 			continue
@@ -187,39 +186,33 @@ static func build(g: Node3D) -> Array:
 		var aabb: AABB = inf.aabb
 		var full: Transform3D = inf.full
 		var lo: Vector3 = inf.lo; var hi: Vector3 = inf.hi; var size: Vector3 = inf.size
-		if maxf(size.x, maxf(size.y, size.z)) < MIN_SIZE or hi.y - base < WALK_TOP:
+		# A suspended platform can have exposed walls below its walking
+		# plane. Bound them vertically so they never obstruct the floor.
+		var skirt: bool = hi.y < base and size.y >= MIN_SIZE and p.flat and not p.round
+		if maxf(size.x, maxf(size.y, size.z)) < MIN_SIZE or (hi.y - base < WALK_TOP and not skirt):
 			continue
 		if size.y < INLAY and _on_surface(accepted, lo.y, Rect2(lo.x, lo.z, size.x, size.z)):
 			continue   # seams, inlays, rugs and trims lying on a floor/ring: walked over (user video: ring seams blocked you)
 		var rect := Rect2(lo.x, lo.z, size.x, size.z)
-		if lo.y - base > GROUNDED and not _on_terrace(accepted, lo.y, rect):   # a building on a stand-on terrace is solid itself
-			resting.append([lo.y, hi.y, rect])
-			continue
+		var overhead: bool = skirt or (lo.y - base > GROUNDED and not _on_terrace(accepted, lo.y, rect))
+		if overhead and (size.y < 0.35 or absf(full.basis.y.normalized().y) < 0.985):
+			continue  # pitched trim and tilted limbs do not fill their bounding box
 		var c := _shape2d(full, aabb, bool(p.round), yaw)
 		var w2: float; var d2: float
 		if c.has("radius"):
 			w2 = float(c.radius) * 2.0; d2 = w2
 		else:
 			w2 = float(c.hw) * 2.0; d2 = float(c.hd) * 2.0
-		if maxf(w2, d2) < POST or (minf(w2, d2) < THIN and size.y < LOW_WALL):
+		if maxf(w2, d2) < (0.45 if overhead else POST) or (minf(w2, d2) < THIN and size.y < LOW_WALL):
 			continue
-		if hi.y - base < PLATFORM_TOP and minf(w2, d2) > PLATFORM_MIN and not p.get("wall", false):
+		if not skirt and hi.y - base < PLATFORM_TOP and minf(w2, d2) > PLATFORM_MIN and not p.get("wall", false):
 			continue
 		c.top = hi.y
 		c.landmark = true
-		for part: Dictionary in _split(c):
-			solid.append([part, rect])
-	# roofs, upper floors and tower tops raise the top of what they rest on (never widen it: no invisible walls
-	# under eaves and porches); pieces resting on nothing solid (floating rings, signs, clouds) are left out
-	resting.sort_custom(func(a: Array, b: Array) -> bool: return a[0] < b[0])
-	for r: Array in resting:
-		for s: Array in solid:
-			if float(s[0].top) >= float(r[0]) - 1.0 and (s[1] as Rect2).grow(0.05).intersects(r[2]):
-				s[0].top = maxf(float(s[0].top), float(r[1]))
-	var out: Array = []
-	for s: Array in solid:
-		out.append(s[0])
-	return [out, surfaces]
+		if overhead:
+			c.bottom = lo.y
+		solid.append_array(_split(c))
+	return [solid, surfaces]
 
 ## Does a piece with this bottom and footprint stand on a builder-marked (stand_on) terrace?
 ## Does a piece with this bottom and footprint lie on any stand-on surface (a ring, stage or floor top)?
@@ -331,6 +324,8 @@ static func protected_points(zone: RuleZone) -> Array:
 ## Is the point blocked by this collider (a fighter can't get within its slack)?
 static func blocks(c: Dictionary, pt: Dictionary) -> bool:
 	var p: Vector3 = pt.p
+	if c.has("bottom") and (is_nan(p.y) or p.y + RuleCollision.HEIGHT <= c.bottom):
+		return false
 	return depth(c, p.x, p.z) + CLEAR > float(pt.slack) and (is_nan(p.y) or p.y <= float(c.top))
 
 ## Drops (or, under a high point, cuts down) the colliders that block a protected point. Returns how many.
@@ -348,8 +343,13 @@ static func carve(cs: Array, points: Array, base: float, zone: RefCounted = null
 			n += 1
 			if not is_nan(p.y) and p.y > base + GROUNDED:
 				c.top = minf(float(c.top), p.y - 0.05)
-			elif not _trim(c, p, float(pt.slack)):
-				cs.erase(c)
+			else:
+				# Only cut a local recess around the point. Trimming a whole
+				# long face used to open the entire length of a prison wall.
+				if c.has("hw") and maxf(c.hw,c.hd) > 3.0 * minf(c.hw,c.hd):
+					_keep_ends(cs,c,p)
+				if not _trim(c, p, float(pt.slack)):
+					cs.erase(c)
 	return n
 
 ## Is there standing room within 6 m of the point, clear of every collider and not on a steep slope?
@@ -368,6 +368,30 @@ static func _room_near(cs: Array, p: Vector3, zone: RefCounted) -> bool:
 			if free:
 				return true
 	return false
+
+static func _keep_ends(cs: Array, c: Dictionary, p: Vector3) -> void:
+	var along_x: bool = c.hw > c.hd
+	var key := "hw" if along_x else "hd"
+	var half: float = c[key]
+	var axis := Vector2(cos(c.rot),-sin(c.rot)) if along_x else Vector2(sin(c.rot),cos(c.rot))
+	var at := axis.dot(Vector2(p.x-c.x,p.z-c.z))
+	var left := clampf(at-CLEAR-0.02,-half,half)
+	var right := clampf(at+CLEAR+0.02,-half,half)
+	for span: Vector2 in [Vector2(-half,left),Vector2(right,half)]:
+		if span.y-span.x < 0.01:
+			continue
+		var part := c.duplicate()
+		var offset := axis * ((span.x+span.y)*0.5)
+		part.x += offset.x
+		part.z += offset.y
+		part[key] = (span.y-span.x)*0.5
+		part.radius = Vector2(part.hw,part.hd).length()
+		cs.append(part)
+	var shift := axis * ((left+right)*0.5)
+	c.x += shift.x
+	c.z += shift.y
+	c[key] = (right-left)*0.5
+	c.radius = Vector2(c.hw,c.hd).length()
 
 ## Pulls the collider's nearest side back so the point is clear (most of the wall stays). False: too little is
 ## left, drop it.
@@ -389,7 +413,7 @@ static func _trim(c: Dictionary, p: Vector3, slack: float) -> bool:
 	var s := signf(lx if on_x else lz) if (lx if on_x else lz) != 0.0 else 1.0
 	var edge := l + keep               # the side facing the point moves to here (the far side stays at -half)
 	var nh := (half + edge) * 0.5
-	if nh < 0.3:
+	if nh < 0.08:
 		return false
 	var shift := (edge - half) * 0.5 * s   # along the trimmed local axis
 	var axis := Vector2(cos(r), -sin(r)) if on_x else Vector2(sin(r), cos(r))
@@ -427,7 +451,8 @@ static func apply(zone: RuleZone, root: Node3D, built: Array) -> void:
 			_drop_legacy(props, l)
 			for c: Dictionary in cs:
 				props._add(c)
-	props.set_meta("landmark_collision", true)
+	if fresh:
+		_finish(zone)
 
 ## One built landmark's [colliders (protected points carved out), stand-on surfaces, carved count].
 static func _result(zone: RuleZone, g: Node3D, points: Array) -> Array:
@@ -482,7 +507,11 @@ static func ensure(zone: RuleZone) -> void:
 			_drop_legacy(props, l)
 			for c: Dictionary in row[1]:
 				props._add(c)
-	props.set_meta("landmark_collision", true)
+	_finish(zone)
+
+static func _finish(zone: RuleZone) -> void:
+	preload("res://world/map_solids.gd").new().install(zone)
+	zone.props().set_meta("landmark_collision", true)
 
 ## The old landmark circle (radius collide * scale, 12 m * scale tall), for landmarks whose pieces gave nothing.
 static func _legacy_body(zone: RuleZone, l: Dictionary) -> StaticBody3D:
@@ -506,7 +535,7 @@ static func body(cs: Array, base: float, label: String) -> StaticBody3D:
 	var b := StaticBody3D.new()
 	b.name = "Collision_" + label
 	for c: Dictionary in cs:
-		var h := maxf(float(c.top) - (base - 2.0), 0.5)
+		var h := maxf(float(c.top) - float(c.get("bottom",base - 2.0)), 0.05)
 		var shape := CollisionShape3D.new()
 		if c.has("hw"):
 			var bs := BoxShape3D.new()

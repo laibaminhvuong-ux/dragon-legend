@@ -60,7 +60,7 @@ func test_every_form_applies_and_restores() -> void:
 		f.free()
 
 func test_form_changes_hair_eyes_and_size() -> void:
-	var f := Fighter.create({"race": "Saiyan", "hair": "Spiky"})
+	var f := Fighter.create({"race": "Saiyan", "hair": "Spiky", "faceSeed": "some_npc"})   # players: test_player_saiyar_forms
 	var base_hair: Mesh = f.hair.mesh
 	f.set_form("SSJ3")
 	ok(f.hair.mesh != base_hair, "SSJ3 hair")
@@ -96,7 +96,7 @@ func _flush(_f: Fighter) -> void:
 func test_form_aura_and_great_ape() -> void:
 	var f := Fighter.create({"race": "Saiyan", "hair": "Spiky"})
 	f.set_form("SSJ2")
-	ok(f.form_aura != null and f.form_aura.bolts != null, "SSJ2 aura crackles with lightning")
+	ok(f.form_aura != null and f.form_aura.running != null, "SSJ2 aura crackles with lightning")
 	ok(f.form_aura.burst > 0.9, "transforming flares the aura")
 	f.update(0.5, {})
 	ok(f.form_aura.burst < 0.5, "the flare fades")

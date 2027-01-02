@@ -65,6 +65,8 @@ func _update_friends(rows: Array) -> void:
 		if v.signature!=JSON.stringify(row.look):
 			v.fighter.dispose(); friends.erase(row.id)
 			continue
+		var aura: Variant = row.get("aura",true)
+		v.aura = aura if aura is bool else true
 		v.state = CoopCodec.entity(row.player); v.form = row.form; v.beamCharge = row.get("beamCharge",0); v.aimPitch = row.get("aimPitch",0)
 	for id: String in friends.keys():
 		if not seen.has(id): friends[id].fighter.dispose(); friends.erase(id)
@@ -85,7 +87,7 @@ func render(dt: float,alpha: float) -> void:
 		var p: Dictionary = v.state
 		fighter.position = fighter.position.lerp(p.pos,1.0-exp(-dt*14))
 		fighter.rotation.y = lerp_angle(fighter.rotation.y,float(p.yaw),1.0-exp(-dt*14))
-		fighter.set_form(v.form); fighter.set_terrain(game.zone)
+		fighter.set_form(v.form); fighter.set_aura_shown(v.get("aura",true)); fighter.set_terrain(game.zone)
 		fighter.update(dt,{"speed":Vector2(p.vel.x,p.vel.z).length(),"vy":p.vel.y,"flying":p.flying,"onGround":p.onGround,"charging":p.charging,"dashing":p.dashing,"blocking":p.blocking,"attackSerial":p.attackSerial,"attackKind":p.attackKind,"kaioken":p.kaioken,"dead":p.health<=0,"sprint":p.get("sprinting",false),"hurt":float(p.get("hurtUntil",0))>game.combat.clock,"beamCharge":v.get("beamCharge",0),"aimPitch":v.get("aimPitch",0)})
 func save_now() -> void:
 	if connection!=null: connection.save_progress()

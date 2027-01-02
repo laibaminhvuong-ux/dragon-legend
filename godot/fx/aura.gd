@@ -32,6 +32,7 @@ var glow_light: OmniLight3D
 var _loose_clock := 0.0
 var _dust_clock := 0.0
 var bolts: MeshInstance3D
+var running: AuraBolts      # look.bolts: lightning that runs round the whole body (fx/aura_bolts.gd)
 var motes: CPUParticles3D
 var ice_crystals: MeshInstance3D   # style "ice" only
 var frost_ring: MeshInstance3D
@@ -162,12 +163,23 @@ func flare() -> void:
 	var n := get_parent()
 	while n != null and not n is Fighter:
 		n = n.get_parent()
+	if n != null and running == null and int(look.get("bolts", 0)) > 0:
+		running = AuraBolts.create(n as Fighter, int(look.bolts), hx(look.get("sparkColor", 0xcfe8ff)))
+		add_child(running)
 	if n != null and _rim_mat == null and (n as Fighter).material != null:
 		_rim_mat = (n as Fighter).material
 		_rim_prev = _rim_mat.get_shader_parameter("rim_color")
-		var hdr := (c.srgb_to_linear() * RIM_GLOW).linear_to_srgb()   # HDR: the shader draws rim_color * rim * 0.06
-		hdr.a = 1.0
-		_rim_mat.set_shader_parameter("rim_color", hdr)
+		_light_rim()
+
+## The player hides or shows the aura of a form: everything in it and its light on the body.
+func set_shown(on: bool) -> void:
+	visible = on
+	if _rim_mat != null: _light_rim()
+
+func _light_rim() -> void:
+	var hdr := (hx(look.get("color", 0xffd24a)).srgb_to_linear() * RIM_GLOW).linear_to_srgb()   # HDR: the shader draws rim_color * rim * 0.06
+	hdr.a = 1.0
+	_rim_mat.set_shader_parameter("rim_color", hdr if visible else _rim_prev)
 
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_UNPARENTED and _rim_mat != null:
@@ -188,6 +200,8 @@ func update(dt: float) -> void:
 		if _bolt_clock <= 0.0:
 			_bolt_clock = 0.05 + _rng.randf() * 0.05
 			_redraw_bolts()
+	if running != null and visible:
+		running.update(dt)
 
 ## What leaves the aura: wisps, and while charging (or just after a flare) pebbles and dust. Near the camera only.
 func _loose(dt: float) -> void:

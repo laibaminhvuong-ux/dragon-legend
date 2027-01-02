@@ -40,7 +40,7 @@ static func _sc(f: Fighter, k: String) -> float:
 static func dress(f: Fighter, parts: Dictionary, race_id: String, skin: Color) -> void:
 	# outfit pieces follow the sculpted body: belt with waist and hips (and belly), wristbands with the forearm,
 	# shoulder pads with the upper arm and shoulders, collar and cape pads with the neck and shoulders
-	var waist := lerpf(_sc(f, "waist"), _sc(f, "hips"), 0.4)
+	var waist := lerpf(_sc(f, "waist"), _sc(f, "hips"), 0.4) * (1.0 + 0.81 * float(f.sculpt.get("round", 0.0)))
 	var wrist := _sc(f, "forearm")
 	var pad := sqrt(_sc(f, "upper_arm") * _sc(f, "shoulders"))
 	var loose := float(f.cloth.get("amount", 0.0))
@@ -133,7 +133,11 @@ static func dress(f: Fighter, parts: Dictionary, race_id: String, skin: Color) -
 		f.add_skin_piece(f.add_piece("DEF-head", Hair.HEAD_SPACE, _mesh("majin_antenna", func(g: Geo) -> void:
 			g.tube(_offset([Vector3(0, 0, 0), Vector3(0, 0.12, -0.04), Vector3(0, 0.2, -0.14), Vector3(0, 0.17, -0.24), Vector3(0, 0.08, -0.26)], Vector3(0, 0.13, 0)), 0.035, 0.012, 24)), material(skin, 0.5)), 1.0)
 	if rp.ears == "pointed":   # long pointed ears sweeping up and back (Namekians, Kais)
-		f.add_skin_piece(f.add_piece("DEF-head", Hair.HEAD_SPACE, _mesh("namek_ears", func(g: Geo) -> void:
+		var ear_frame := Hair.HEAD_SPACE
+		if f.sculpt.get("alien") == FaceShape.Kind.NAMEK:
+			ear_frame.basis.x *= 0.74
+			ear_frame.origin.y -= 0.025
+		f.add_skin_piece(f.add_piece("DEF-head", ear_frame, _mesh("namek_ears", func(g: Geo) -> void:
 			for s in [1, -1]:
 				g.tube(_offset([Vector3(0, 0, 0), Vector3(s * 0.04, 0.018, -0.015), Vector3(s * 0.085, 0.045, -0.04)], Vector3(s * 0.088, 0.03, -0.005)), 0.022, 0.002, 12, 10)), material(skin, 0.55)), 1.0)
 	var clothed := OutfitMesh.available(f)   # real clothes: what they cover would stand out through the cloth
@@ -173,6 +177,8 @@ static func dress(f: Fighter, parts: Dictionary, race_id: String, skin: Color) -
 	elif rp.tail == "cat":   # a thin whip tail with a tufted tip (the cat gods)
 		f.add_skin_piece(f.add_piece("DEF-hips", Transform3D.IDENTITY, _mesh("cat_tail", func(g: Geo) -> void:
 			g.tube(_offset([Vector3(0, 0, 0), Vector3(0, -0.25, -0.12), Vector3(0.04, -0.6, -0.2), Vector3(0.16, -0.78, -0.06), Vector3(0.22, -0.74, 0.1)], Vector3(0, 0.9, -0.13)), 0.018, 0.01, 26, 8)), material(skin, 0.5)), 1.0)
+	FaceShape.dress(f)
+	FrostBody.dress(f, parts)   # a Frost player's own shell, horns, plates and tail
 	form_reset(f)
 
 # ------------------------------------------------------------------------------------------------ cast batch B3
@@ -226,6 +232,7 @@ static func _paint_shells(f: Fighter, hex: int) -> void:
 ## Base look after a form ends (and when the fighter is built): dome and shell colours, the outfit's region
 ## colours (form chitin undone) and look.skinMetal.
 static func form_reset(f: Fighter) -> void:
+	FaceShape.set_stare(f, "")
 	if f.dome != null:
 		f.dome.material_override = material(hx(dome_colour(f.look)), 0.15, 0.1)
 	_paint_shells(f, shell_colour(f.look))
@@ -240,7 +247,11 @@ static func form_reset(f: Fighter) -> void:
 ## Form-look extras (Fighter.set_form): shells colour, chitin (torso, forearm guards: two-tone Frost forms) and gear
 ## worn only in the form. Returns the pieces added, so the fighter removes them when the form ends.
 static func form_extras(f: Fighter, F: Dictionary) -> Array[Node]:
+	FaceShape.set_stare(f, f.form_id)
 	var out: Array[Node] = []
+	if FrostBody.stage(f.look) != "":   # a body of its own in every form: matte skin, no extras
+		f._set_skin(FrostBody.tone(f), 0.0)
+		return out
 	if Outfits.rgb(F.get("shells")) >= 0:
 		_paint_shells(f, Outfits.rgb(F.shells))
 	if Outfits.rgb(F.get("chitin")) >= 0 and f.has_meta("base_colors"):
@@ -336,7 +347,10 @@ static func gear_b3(f: Fighter, id: String) -> void:
 
 ## The two Namekian antennae (also shown by form_looks robeOff when a turban had them tucked away: Orange Piccor).
 static func namek_antennae(f: Fighter, skin: Color, recolour := true) -> MeshInstance3D:
-	var mi := f.add_piece("DEF-head", Hair.HEAD_SPACE, _mesh("antennae", func(g: Geo) -> void:
+	var frame := Hair.HEAD_SPACE
+	if f.sculpt.get("alien") == FaceShape.Kind.NAMEK:
+		frame.origin += Vector3(0, -0.035, -0.024)
+	var mi := f.add_piece("DEF-head", frame, _mesh("antennae", func(g: Geo) -> void:
 		for s in [1, -1]:
 			g.tube(_offset([Vector3(0, 0, 0), Vector3(s * 0.02, 0.06, 0.02), Vector3(s * 0.05, 0.12, 0.0)], Vector3(s * 0.03, 0.135, 0.07)), 0.009, 0.006, 12, 8)
 			g.sphere(Transform3D(Basis.IDENTITY, Vector3(s * 0.08, 0.255, 0.07)), 0.011, 8, 10)), material(skin * 0.9, 0.55))
@@ -354,8 +368,9 @@ static func features(race_id: String, look: Dictionary) -> Dictionary:
 		match race_id:
 			"Saiyan": rp.tail = "saiyan"
 			"Namekian": rp.antenna = "namek"; rp.ears = "pointed"; rp.patches = true
-			"FrostDemon": rp.tail = "frost"; rp.dome = true; rp.shells = true
-			"Majin": rp.antenna = "buu"
+			"FrostDemon":
+				if FrostBody.stage(look) == "": rp.tail = "frost"; rp.dome = true; rp.shells = true
+			"Majin": rp.antenna = "buu" if MajinBody.variant(look) == "" else ""
 	var kinds := {"tail": ["saiyan", "frost", "cat"], "antenna": ["namek", "long", "buu"], "ears": ["pointed"]}
 	for k: String in rp:
 		if not look.has(k) or look[k] == null:

@@ -2,7 +2,7 @@ class_name WorldTownKit
 extends RefCounted
 # The Blender-made town buildings and street furniture (tools/blender/town_*.py -> assets/models/town) and the shared painted
 # materials. Callers ask has() first and keep the code-built mesh when the assets are missing. Models never go through
-# MeshMerge (meta "spin" keeps them out: it drops UVs) and never collide: RuleTown.walls is the collision.
+# MeshMerge (meta "spin" keeps them out: it drops UVs) and use the same placements as the rule colliders.
 
 const DIR := "res://assets/models/town/"
 const GLBS := ["town_houses.glb", "town_city.glb", "town_alien.glb", "town_sites.glb", "town_props.glb"]
@@ -212,6 +212,8 @@ static func building(n: Node3D, b: Dictionary, cult: String) -> bool:
 static func scatter(g: Node3D, id: String, xfs: Array, far := 420.0, tints := [0xf2ead8, 0x2f7f8f, 0xd8483a], shadow := true) -> void:
 	if xfs.is_empty():
 		return
+	if g.has_meta("audit"):
+		g.get_meta("audit").append([id, xfs])
 	var mm := MultiMesh.new()
 	mm.transform_format = MultiMesh.TRANSFORM_3D
 	mm.mesh = mesh(id)

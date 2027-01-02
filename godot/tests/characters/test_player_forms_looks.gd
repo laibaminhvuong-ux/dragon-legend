@@ -3,7 +3,7 @@ extends TestCase
 # fighter of each race shows the form (aura, size, hair / skin / horns) and comes back to its own look in base.
 
 const CASES := [["Saiyan", "SSJRose"], ["Saiyan", "Wrathful"], ["Saiyan", "SSJBroly"], ["Saiyan", "SSJBlueEvolved"],
-	["HalfSaiyan", "SSJRose"], ["HalfSaiyan", "Wrathful"], ["FrostDemon", "FirstForm"], ["FrostDemon", "SecondForm"], ["FrostDemon", "ThirdForm"]]
+	["HalfSaiyan", "SSJRose"], ["HalfSaiyan", "Wrathful"]]   # a Frost player: test_frost_body.gd
 
 func _has(f: Fighter, key: String) -> bool:
 	if not Parts._meshes.has(key):
@@ -51,8 +51,8 @@ func test_player_fighters_show_and_drop_each_new_form() -> void:
 			ok(not _has(f, g), "%s %s %s removed" % [race, id, g])
 		f.free()
 
-func test_brolo_keeps_his_own_super_saiyar_and_the_frost_shapes_chain() -> void:
-	var f := Fighter.create(RuleSchema.new().default_look("FrostDemon"))
+func test_brolo_keeps_his_own_super_saiyar_and_the_cast_frost_shapes_chain() -> void:
+	var f := Fighter.create(RuleSchema.new().default_look("FrostDemon").merged({"faceSeed": "an_npc"}))
 	f.set_form("FirstForm")
 	ok(_has(f, "frost_horns"), "first form horns")
 	f.set_form("SecondForm")

@@ -45,7 +45,7 @@ func receive(connection: String,message: Dictionary,now: float) -> Dictionary:
 	var identity: String = session.identity
 	match str(message.get("type","")):
 		"input":
-			if message.get("intents") is Dictionary and (message.get("sequence") is int or message.get("sequence") is float) and is_finite(float(message.sequence)) and absf(message.sequence)<9007199254740991: room.input_for(identity,message.intents,int(message.sequence))
+			if message.get("intents") is Dictionary and (message.get("sequence") is int or message.get("sequence") is float) and is_finite(float(message.sequence)) and absf(message.sequence)<9007199254740991: room.input_for(identity,message.intents,int(message.sequence),message.get("aura",true))
 		"command":
 			var args: Variant = message.get("args",[])
 			if not args is Array: return fail("Invalid command arguments.")

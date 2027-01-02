@@ -598,33 +598,16 @@
       "after": "m38_granolah"
     }
   },
-  "FirstForm": {
-    "id": "FirstForm",
-    "race": "FrostDemon",
-    "name": "First Form",
-    "unlockLevel": 100,
-    "multiplier": 1.15,
-    "kiDrain": 1,
-    "auraColor": 13138175,
-    "hairColor": null,
-    "unlockQuest": "Form_FirstForm"
-  },
   "SecondForm": {
     "id": "SecondForm",
     "race": "FrostDemon",
     "name": "Second Form",
-    "unlockLevel": 150,
+    "unlockLevel": 100,
     "multiplier": 1.25,
     "kiDrain": 1,
     "auraColor": 13138175,
     "hairColor": null,
-    "unlockQuest": "Form_SecondForm",
-    "mastery": {
-      "from": "FirstForm",
-      "key": "FirstForm",
-      "to": "SecondForm",
-      "required": 500
-    }
+    "unlockQuest": "Form_SecondForm"
   },
   "ThirdForm": {
     "id": "ThirdForm",

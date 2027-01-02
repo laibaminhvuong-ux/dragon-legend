@@ -1,5 +1,8 @@
 class_name RuleCollision
 extends RefCounted
+const RADIUS := 0.35
+const HEIGHT := 1.7
+
 static func resolve(entity: Dictionary,zone: RefCounted,previous: Vector3) -> void:
 	if not entity.flying and entity.onGround:
 		var rise: float = zone.height_at(entity.pos.x,entity.pos.z)-previous.y
@@ -21,20 +24,51 @@ static func resolve(entity: Dictionary,zone: RefCounted,previous: Vector3) -> vo
 	if zone.has_method("ceiling") and entity.pos.y>zone.ceiling():   # interiors: no flying through the roof
 		entity.pos.y = zone.ceiling()
 		entity.vel.y = minf(0.0,entity.vel.y)
-	for c: Dictionary in zone.props().near(entity.pos.x,entity.pos.z,0.35):
-		if entity.pos.y>c.top:
+	# A boost can cross the mid-plane of a thin wall in one tick. Take short steps
+	# and keep the push from each, including sliding along rotated faces.
+	var target: Vector3 = entity.pos
+	var delta := target - previous
+	var props: RefCounted = zone.props()
+	if delta.length_squared() <= RADIUS * RADIUS:
+		_push(entity, props, previous)
+		return
+	var steps := ceili(delta.length() / RADIUS)
+	var correction := Vector3.ZERO
+	var last := previous
+	for i in range(1, steps + 1):
+		var at := target if i == steps else previous.lerp(target, float(i) / steps)
+		entity.pos = at + correction
+		_push(entity, props, last)
+		last = entity.pos
+		correction = last - at
+
+static func _push(entity: Dictionary, props: RefCounted, previous: Vector3) -> void:
+	for c: Dictionary in props.near(entity.pos.x,entity.pos.z,RADIUS,entity.pos.y):
+		if entity.pos.y > c.top:
 			continue
+		# A roof/beam only occupies its own height interval. Catch vertical
+		# crossings on its underside or top instead of shoving a flyer sideways.
+		if c.has("bottom"):
+			var ceiling: float = c.bottom - HEIGHT
+			if entity.pos.y <= ceiling:
+				continue
+			if previous.y <= ceiling or previous.y > c.top:
+				if not RuleZone._overlaps(c,entity.pos.x,entity.pos.z,RADIUS):
+					continue
+				entity.pos.y = ceiling if previous.y <= ceiling else c.top + 0.001
+				entity.vel.y = 0.0
+				continue
 		if c.has("hw"):
 			_box(entity,c)
 			continue
 		var dx: float = entity.pos.x-c.x
 		var dz: float = entity.pos.z-c.z
-		var distance: float = maxf(0.000001,sqrt(dx*dx+dz*dz))
-		var minimum: float = c.radius+0.35
+		var distance := sqrt(dx*dx+dz*dz)
+		var minimum: float = c.radius+RADIUS
 		if distance>=minimum:
 			continue
-		var nx: float = dx/distance
-		var nz: float = dz/distance
+		var nx := dx/distance if distance > 0 else 1.0
+		var nz := dz/distance if distance > 0 else 0.0
 		entity.pos.x = c.x+nx*minimum
 		entity.pos.z = c.z+nz*minimum
 		var inward: float = entity.vel.x*nx+entity.vel.z*nz
@@ -50,8 +84,8 @@ static func _box(entity: Dictionary,c: Dictionary) -> void:
 	var dz: float = entity.pos.z-c.z
 	var lx := dx*cs-dz*sn
 	var lz := dx*sn+dz*cs
-	var ex: float = float(c.hw)+0.35
-	var ez: float = float(c.hd)+0.35
+	var ex: float = float(c.hw)+RADIUS
+	var ez: float = float(c.hd)+RADIUS
 	if absf(lx)>=ex or absf(lz)>=ez:
 		return
 	var px := ex-absf(lx)

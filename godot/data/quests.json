@@ -5614,9 +5614,9 @@
     "automatic": true
   },
   {
-    "id": "Form_FirstForm",
+    "id": "Form_SecondForm",
     "saga": "Transformations",
-    "title": "First Form",
+    "title": "Second Form",
     "giver": "king_kai",
     "level": 100,
     "races": [
@@ -5626,7 +5626,7 @@
       "m04_kaioken"
     ],
     "offer": "Your kind keeps its strength locked in shells. Crack the first one open here, where the gravity fights back.",
-    "done": "Horns and all. That is only the first of them.",
+    "done": "Look at the size of you. And that is only the first of them.",
     "steps": [
       {
         "type": "train",
@@ -5638,40 +5638,10 @@
     ],
     "rewards": {
       "forms": [
-        "FirstForm"
+        "SecondForm"
       ],
       "xp": 622701
     }
-  },
-  {
-    "id": "Form_SecondForm",
-    "title": "Second Form",
-    "giver": "king_kai",
-    "level": 150,
-    "races": [
-      "FrostDemon"
-    ],
-    "saga": "Transformations",
-    "after": [
-      "Form_FirstForm"
-    ],
-    "offer": "This form evolves automatically through mastery.",
-    "done": "Unlocked Second Form.",
-    "steps": [
-      {
-        "type": "train",
-        "zone": "king_kai",
-        "seconds": 45,
-        "text": "Train to unlock Second Form",
-        "mode": "charge"
-      }
-    ],
-    "rewards": {
-      "forms": [
-        "SecondForm"
-      ]
-    },
-    "automatic": true
   },
   {
     "id": "Form_ThirdForm",

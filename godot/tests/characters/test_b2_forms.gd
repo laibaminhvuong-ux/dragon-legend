@@ -10,7 +10,7 @@ func _fur(f: Fighter) -> bool:
 
 func test_form_variants() -> void:
 	var forms: Dictionary = Fighter.Tables().form_looks
-	var f := Fighter.create({"race": "Saiyan", "hair": "LongSpiky", "formLooks": {"SSJ": "SSJBroly", "SSJ2": "NoSuchLook"}})
+	var f := Fighter.create({"race": "Saiyan", "hair": "LongSpiky", "faceSeed": "broly", "formLooks": {"SSJ": "SSJBroly", "SSJ2": "NoSuchLook"}})
 	eq(f.form_look("SSJ"), forms.SSJBroly, "formLooks points SSJ at the variant")
 	eq(f.form_look("SSJ2"), forms.SSJ2, "an unknown variant falls back to the shared look")
 	eq(f.form_look("SSJ3"), forms.SSJ3, "forms without a variant use the shared look")

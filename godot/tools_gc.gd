@@ -61,6 +61,13 @@ func put(l: Dictionary, x: float, yaw: float, a := {}, frames := 40) -> Fighter:
 		f.update(1.0 / 30.0, {"speed": 0.0, "onGround": true, "relaxed": true} if a.is_empty() else a)
 	return f
 
+## For "poses": --form=<id> --yaw=<rad>.
+func _formed(l: Dictionary, x: float, a: Dictionary, frames: int) -> Fighter:
+	var f := put(l, x, float(args.get("yaw", "0.8")), {}, 1)
+	if args.has("form"): f.set_form(str(args.form)); f.set_aura_shown(false)
+	for i in frames: f.update(1.0 / 30.0, a)
+	return f
+
 func shot(size: Vector2i, pos: Vector3, at: Vector3, fov: float) -> void:
 	vp.size = size; cam.fov = fov; cam.position = pos; cam.look_at(at)
 	for i in 8: await process_frame
@@ -128,10 +135,10 @@ func _shoot() -> void:
 				{"charging": true, "onGround": true, "speed": 0.0}, {"speed": 3.0, "onGround": true}]
 			var i := 0
 			for p: Dictionary in ps:
-				var f := put(look(), (i - 3) * 1.45, 0.8, p, 47)
+				var f := _formed(look(), (i - 3) * 1.45, p, 47)
 				i += 1
 			for kind: String in ["cross", "spin_kick"]:
-				var f := put(look(), (i - 3) * 1.45, 0.8, {"speed": 0.0, "onGround": true, "inCombat": true}, 20)
+				var f := _formed(look(), (i - 3) * 1.45, {"speed": 0.0, "onGround": true, "inCombat": true}, 20)
 				for n in (5 if kind == "cross" else 7):
 					f.update(1.0 / 30.0, {"speed": 0.0, "onGround": true, "inCombat": true, "attackSerial": 9, "attackKind": kind, "finisher": true})
 				i += 1

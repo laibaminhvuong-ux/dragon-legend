@@ -558,6 +558,65 @@
       "sparkColor": 16756956
     }
   },
+  "SSJ2Player": {
+    "hair": {
+      "style": "ssj2",
+      "color": 16238102,
+      "glow": 0.24
+    },
+    "eyes": 2075023,
+    "aura": {
+      "color": 16763938,
+      "core": 16774336,
+      "size": 1.08,
+      "flicker": 1,
+      "sparks": 0,
+      "sparkColor": 2854143,
+      "bolts": 7
+    }
+  },
+  "SSJ3Player": {
+    "hair": {
+      "style": "surge",
+      "color": 15906828,
+      "glow": 0.2
+    },
+    "eyes": 2075023,
+    "brows": true,
+    "aura": {
+      "color": 16763176,
+      "core": 16774856,
+      "size": 1.18,
+      "flicker": 1,
+      "sparks": 0,
+      "sparkColor": 2854143,
+      "bolts": 4
+    }
+  },
+  "SSJ4Player": {
+    "hair": {
+      "style": "pelt",
+      "color": 4856350,
+      "glow": 0
+    },
+    "eyes": 15774750,
+    "flush": [
+      11806750,
+      0.18
+    ],
+    "aura": {
+      "color": 16726564,
+      "core": 16767120,
+      "size": 1.1,
+      "flicker": 0.9,
+      "sparks": 1,
+      "sparkColor": 16763040
+    },
+    "pelt": [
+      4857880,
+      13208126
+    ]
+  },
   "SSJ4Gogeta": {
     "hair": {
       "style": "ssj4",

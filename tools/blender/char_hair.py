@@ -1,6 +1,6 @@
 """Original hairstyles (task GC) built from big, curved, layered clumps: windswept crop ("short"), tied-back mane
 ("ponytail") and long layered hair ("long"), and the Ridge School fighter's wind-torn crest ("ridge", "ridge_up" when powered up) and the Orbit
-Vanguard's tall breaking wave ("comet", "comet_up").   blender -b --factory-startup -t 6 -P tools/blender/char_hair.py -- <work>
+Vanguard's tall breaking wave ("comet", "comet_up"); the two manes of players' forms ("surge", "pelt").   blender -b --factory-startup -t 6 -P tools/blender/char_hair.py -- <work> [--only=a,b]
 then tools_bake_outfits.gd --hair=<work>. Space = Hair's head space (skull centre about (0, .05, -.008), +Z the face, +X the
 wearer's left). A clump is grown over the skull like combed hair, then leaves it; its section has a sharp ridge, so the cel
 light splits it into a lit and a shadow plane. Vertex colour: R along the lock, G lock tone, B occlusion, A 0.5 = sculpted.
@@ -28,7 +28,15 @@ class Style:
             p = p + d * h; q = (p - C) / (R * (clear + .02 * t)); L = np.linalg.norm(q)
             if L < 1 and t > .12: p = C + (p - C) / L; o = out(p); d = unit(d - o * min(0, d @ o) * 1.05)
             pts.append(p); ups.append(unit(out(p) * .9 + ups[-1] * .5))
-        tone = s.r.uniform(0, 1) if tone is None else tone; P = []
+        s.skin(pts, ups, width, thick, tip, tone, cone)
+    def strand(s, line, width, up=(0, 0, -1), thick=.40, tip=2.3, rings=13, tone=None):
+        """One lock along a smooth curve through the points of `line`; its ridge faces `up`."""
+        L = np.array(line, float); L = np.vstack([2 * L[0] - L[1], L, 2 * L[-1] - L[-2]]); pts = []; m = len(L) - 3
+        for q in np.linspace(0, m, rings):
+            i = min(int(q), m - 1); t = q - i; a, b, c, d = L[i:i + 4]; pts.append(.5 * (2 * b + (c - a) * t + (2 * a - 5 * b + 4 * c - d) * t * t + (3 * b - a - 3 * c + d) * t ** 3))
+        k = [ss(.0, .35, i / (rings - 1)) for i in range(rings)]; s.skin(pts, [unit(out(p) * (1 - f) + unit(np.array(up, float)) * f) for p, f in zip(pts, k)], width, thick, tip, tone)
+    def skin(s, pts, ups, width, thick, tip, tone=None, cone=False):
+        rings = len(pts); tone = s.r.uniform(0, 1) if tone is None else tone; P = []
         for i, (p, o) in enumerate(zip(pts, ups)):
             t = i / (rings - 1); tg = unit(pts[min(i + 1, rings - 1)] - pts[max(i - 1, 0)]); side = unit(np.cross(o, tg)); up = np.cross(tg, side)
             w = width * (1.06 if cone else .62 + .55 * ss(0, .35, t)) * max(0.0, 1 - t ** tip) ** .85 + .0004; th = w * thick
@@ -152,6 +160,62 @@ def comet(up=0.0):
     for sd in (1, -1): s.clump((sd * 74, 82), (0, -1, .15), .060, .014, .08, (0, 0, .1), .1)
     return s.done()
 
-out_ = {"short": short(), "ponytail": ponytail(), "long": long(), "ridge": ridge(), "ridge_up": ridge(1.0), "comet": comet(), "comet_up": comet(1.0)}
+def drape(s, az, pol, a, x, y, z, width, tone=None, sweep=.0, kick=.0, rings=13, thick=.58):
+    """A lock of a mane: from the scalp at (az, pol) over the back of the head and down the back. a = -1..1 across the back,
+    x / z = half width and distance behind the head at the shoulder blades, y = where it ends. The game bends it with the
+    back (characters/mane.gd), so it is shaped for somebody standing straight."""
+    p = scalp(az, pol, .95); q = scalp(az * .5 + 90 * np.sign(az) if abs(az) < 90 else az, min(pol + 42, 96), 1.16); zz = -z - .030 * (1 - a * a)
+    s.strand([p, p * .45 + q * .55 + out(q) * .018, q, (a * x * .88, -.085, zz * .86), (a * x, -.085 + (y + .085) * .38, zz), (a * x * .92 + sweep * .45, -.085 + (y + .085) * .72, zz * .98), (a * x * .70 + sweep, y, zz * .92 - kick)],
+             width, (a * .75 + s.r.uniform(-.75, .75), .15, -1), thick, 2.6, rings, tone)
+
+def hairline(s, roots, L, w):
+    """Small locks that start right on the hairline and lie back, so the scalp's edge never shows as a rim."""
+    for i, (az, pol) in enumerate(roots): a = math.radians(az); s.clump((az, pol + 1.5), (math.sin(a) * .7, 1, .10), L * (1 + .3 * (i % 2)), w, .30, (0, 0, -.35), .15, .5, 1.03, .94, 1.8, 9)
+
+def surge():
+    """Super Saiyar 3: the whole head of hair thrown back off the forehead in rolling waves, then one heavy fall down the
+    back to the waist that swings to the wearer's right and ends in a crescent of points."""
+    s = Style(31); s.cap([(0, 54), (10, 50), (20, 56), (32, 51), (48, 66), (68, 92), (84, 98), (100, 88), (125, 118), (180, 132)])
+    # the fall, three layers deep: an inner one that closes the gaps, a broad one, and the long outer one from the crown
+    for i, a in enumerate(np.linspace(-1, 1, 7)): drape(s, 180 - a * 74, 92, a, .190, -.54 - .05 * (i % 2) + .06 * abs(a), .150, .050, sweep=-.03)
+    for i, a in enumerate(np.linspace(-.92, .92, 6)): drape(s, 180 - a * 84, 66, a, .205, -.62 - .055 * ((i + 1) % 2) + .08 * abs(a), .205, .052, sweep=-.055, kick=.02 + .04 * (i % 2))
+    for i, a in enumerate((-.90, -.52, -.14, .24, .60, .95)): drape(s, 180 - a * 100, 38, a, .185, (-.56, -.68, -.77, -.69, -.58, -.46)[i], .250, (.050, .056, .060, .054, .056, .046)[i], sweep=-.085, kick=(.07, .02, .04, .03, .07, .10)[i], rings=15)
+    # the waves: broad clumps that roll up from the hairline and break backwards, highest left of the middle
+    for az, pol, f, L, w, l in [(-58, 60, (-.60, .70, -.30), .200, .038, .55), (-38, 56, (-.55, 1, -.20), .225, .042, .70), (-17, 53, (-.32, 1, .00), .250, .046, .80), (4, 52, (.10, 1, .05), .275, .048, .86), (24, 54, (.42, 1, .00), .300, .048, .88), (44, 57, (.70, .85, -.20), .235, .042, .70), (62, 61, (.75, .55, -.30), .195, .038, .55)]:
+        s.clump((az, pol), f, L, w, l, (-.05, .02, -.62), .22, .62, 1.03, .90, 1.7, 13, flick=(az * .003, .05, -.25))
+    for az, pol, L, w in [(-70, 30, .215, .050), (-24, 24, .235, .054), (26, 22, .245, .056), (72, 30, .215, .050), (0, 6, .215, .054)]:
+        a = math.radians(az); s.clump((az, pol), (math.sin(a) * .45, .75, -.75), L, w, .50, (0, -.08, -.30), .45, .50, 1.04, .90, 2.0, 12, flick=(math.sin(a) * .15, .12, -.15))
+    hairline(s, [(-50, 63), (-38, 57), (-27, 62), (-15, 54), (-4, 59), (8, 53), (19, 60), (31, 55), (43, 62), (54, 63)], .110, .021)
+    # two thin forelocks fall back over the brow, the longer one on the left
+    s.clump((16, 50), (.25, .55, 1), .165, .017, .62, (.10, -.85, -.10), .7, .45, 1.03, .92, 1.8, 12); s.clump((-9, 50), (-.30, .50, 1), .120, .013, .60, (-.10, -.85, -.10), .7, .45, 1.03, .92, 1.8, 11)
+    # temples: one long lock in front of each ear down to the jaw, a shorter one behind it
+    for sd in (1, -1):
+        s.clump((sd * 66, 72), (sd * .25, -.75, .35), .170 + .015 * sd, .022, .22, (0, 0, -.05), .6, .42, 1.06, .93, 2.4, 11, flick=(sd * .22, .05, .10)); s.clump((sd * 84, 78), (sd * .35, -1, -.10), .150, .024, .15, gravity=.5, clear=1.06, flick=(sd * .20, .05, 0))
+        s.clump((sd * 78, 52), (sd * .8, .15, -.8), .190, .046, .40, (0, -.15, -.2), .5, .5, 1.05, .9, 2.0, 11, flick=(sd * .18, .10, 0))
+    return s.done()
+
+def pelt():
+    """Super Saiyar 4: an animal's coat rather than a haircut: short tiers of pointed locks laid back from a widow's peak, two
+    long tufts swept back from the temples like horns, whiskers down to the jaw and a ruff that ends between the shoulders."""
+    s = Style(44); s.cap([(0, 57), (12, 52), (26, 47), (36, 50), (52, 62), (68, 96), (84, 104), (100, 88), (125, 118), (180, 132)])
+    for i, a in enumerate(np.linspace(-1, 1, 7)): drape(s, 180 - a * 78, 96, a, .165, -.20 - .05 * (i % 2) + .03 * abs(a), .150, .046, kick=.02, rings=11)
+    for i, a in enumerate(np.linspace(-.9, .9, 6)): drape(s, 180 - a * 86, 70, a, .185, -.245 - .055 * ((i + 1) % 2), .195, .050, sweep=a * .05, kick=.06, rings=12)
+    for i, a in enumerate((-.66, -.22, .22, .66)): drape(s, 180 - a * 104, 42, a, .150, (-.17, -.235, -.215, -.19)[i], .232, .052, sweep=a * .06, kick=.10, rings=12)
+    hairline(s, [(-44, 53), (-34, 48), (-24, 54), (-13, 54), (-5, 62), (4, 60), (13, 55), (24, 53), (33, 48), (44, 54)], .100, .021)
+    # the crown in tiers, every lock lying back over the next
+    for az, pol, L, w in [(0, 52, .150, .036), (-20, 47, .165, .040), (20, 47, .165, .040), (-42, 46, .160, .040), (42, 46, .160, .040)]:
+        a = math.radians(az); s.clump((az, pol), (math.sin(a) * .5, .65, -.55), L, w, .42, (0, -.05, -.35), .30, .5, 1.03, .90, 2.0, 11, flick=(0, .16, -.1))
+    for az, pol, L, w in [(-58, 26, .190, .046), (-12, 22, .200, .048), (28, 20, .195, .048), (70, 28, .185, .046), (150, 12, .180, .046), (-130, 18, .180, .046)]:
+        a = math.radians(az); s.clump((az, pol), (math.sin(a) * .5, .45, -.9), L, w, .42, (0, -.05, -.15), .35, .5, 1.03, .90, 1.9, 11, flick=(math.sin(a) * .1, .20, 0))
+    for sd in (1, -1):
+        # the horns: one long tuft over each temple with a smaller one under it
+        s.clump((sd * 62, 52), (sd * .62, .42, -.75), .290 + .02 * sd, .046, .50, (0, .04, -.22), .0, .55, 1.04, .88, 1.6, 13, cone=True, flick=(sd * .06, .14, 0)); s.clump((sd * 78, 64), (sd * .8, .10, -.55), .215, .040, .55, (0, .04, -.25), .0, .5, 1.04, .88, 1.6, 12, cone=True, flick=(0, .16, 0))
+        # whiskers: three locks from the temple along the jaw
+        for az, pol, L, w, y in [(70, 84, .125, .022, -.9), (80, 92, .135, .025, -.8), (92, 96, .140, .027, -.6)]: s.clump((sd * az, pol), (sd * .30, y, .10), L, w, .26, (sd * .05, 0, -.10), .2, .45, 1.05, .92, 2.0, 10, flick=(sd * .22, .04, -.06))
+    return s.done()
+
+MAKERS = {"short": short, "ponytail": ponytail, "long": long, "ridge": ridge, "ridge_up": lambda: ridge(1.0), "comet": comet, "comet_up": lambda: comet(1.0), "surge": surge, "pelt": pelt}
+only = next((a[7:].split(",") for a in sys.argv if a.startswith("--only=")), MAKERS)   # --only=surge,pelt: just these
+out_ = {k: MAKERS[k]() for k in only}
 json.dump(out_, open(f"{WORK}/hair.json", "w"))
 print({k: (v["clumps"], len(v["tri"]) // 3) for k, v in out_.items()})

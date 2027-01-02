@@ -128,7 +128,7 @@ func send(message: Dictionary) -> void:
 func command(name: String,args: Array = []) -> void: send({"type":"command","name":name,"args":args})
 func inputs(it: Dictionary) -> void:
 	_sequence += 1
-	send({"type":"input","sequence":_sequence,"intents":it})
+	send({"type":"input","sequence":_sequence,"intents":it,"aura":Settings.get_value("auraShown")})
 func save_progress() -> bool:
 	if slot_index>=0 and latest.get("slot") is Dictionary:
 		var slot: Dictionary = RuleSchema.new().normalize(latest.slot)

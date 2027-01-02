@@ -47,7 +47,7 @@
     "tools/skill_presentation.mjs": "447b6907ff183affbc451f0cfc6ea987c0e928256f7a3c5f988cc01a5636b322",
     "tools/rift_patrol.mjs": "b0e3323d71ab4d1019f1d9c16821a0f9abb8330b4e3f27ded03ece48475cc998",
     "tools/origins.mjs": "97858b7fdf33c5a81fa201c40e16bd6bc96606f26584eee3347806f7260a6a8e",
-    "tools/godot_additions.mjs": "dbf74ee9c5a5572335e41988dab491bef4371d6ae36a6657a49eb509656d8f12",
+    "tools/godot_additions.mjs": "1509fa451289c6fbe09ec9a538dbb036e70218878cc0992a33768b52a0da84bd",
     "tools/xmas_event.mjs": "e73eef1760b85cff66e3b899caa2587ed5b6362b315ecffaf776e885e062dbde",
     "tools/xmas_looks.mjs": "ec97d8377d0e27298f8349db51b51c6f048ad7c7ef11efb6d1f6978b122d6d82",
     "tools/story_scenes.mjs": "b7e02a580749d66043d10750e315f3420fcb32411d140accabf094e4e979a828",
@@ -62,10 +62,10 @@
       "entries": 5
     },
     "quests.json": {
-      "sha256": "7b9bebd025c9507ee01da61252eed276488e54eef76e2c986ec64578f01b99d6",
-      "bytes": 151442,
+      "sha256": "b31f1c8b0dc712214e2adce37a6195ec67104d4c7e3e24c9fb7e9f71d3d8fe8b",
+      "bytes": 150853,
       "kind": "array",
-      "entries": 147
+      "entries": 146
     },
     "npcs.json": {
       "sha256": "61fb6ebf048268de0df5e7b03d95ac7c6c15d4253970b2766e7bd053bb59a43d",
@@ -92,16 +92,16 @@
       "entries": 2
     },
     "forms.json": {
-      "sha256": "1d91419fc4af10bde35df3779d90c6d499263a865a4fd98cefac535118d5a20c",
-      "bytes": 13578,
+      "sha256": "cf80b1b95f7b0a3fb4ed4454a0499da0bd1ee1fdbbb91e9237c2faf181a1b8b8",
+      "bytes": 13204,
       "kind": "object",
-      "entries": 42
+      "entries": 41
     },
     "mastery_evolutions.json": {
-      "sha256": "b800fae5dfe2b995277e368278d0b9ba4f0f27717fb9bffcad0a8dbc835a0ddf",
-      "bytes": 1042,
+      "sha256": "d6f2995db809f7a2edbae57f3c2bdd54f61d65e01d408e434723db445633c1ee",
+      "bytes": 940,
       "kind": "array",
-      "entries": 10
+      "entries": 9
     },
     "mastery_tuning.json": {
       "sha256": "9afb673d1ca7e1a27c438bbaa8b5c97d05764784f1f83a0373a902130610e740",
@@ -122,8 +122,8 @@
       "entries": 26
     },
     "races.json": {
-      "sha256": "51908d4ca5fffff29c98f9bbe95e4de29feb0ebb37980f2c63a7ef18094601d0",
-      "bytes": 4240,
+      "sha256": "d8afd641ebf1adef6dd6cc4ef316f3ee72e5a502bc87d1bb57d9d4b53aa45c67",
+      "bytes": 4221,
       "kind": "object",
       "entries": 6
     },
@@ -194,10 +194,10 @@
       "entries": 75
     },
     "form_looks.json": {
-      "sha256": "08698817b760dee15e5700edaa2826a97726016be70345f5f52d923534535fc5",
-      "bytes": 17929,
+      "sha256": "7082767ce2baf9437715e66939f2fd8e15cebe9acdfaca0796c3a1f84f4a802f",
+      "bytes": 18947,
       "kind": "object",
-      "entries": 61
+      "entries": 64
     },
     "dragon_hunts.json": {
       "sha256": "eb93fddbfabd21f6b13d19cc113590729836693fc69969616635546d6bafaac9",
@@ -308,8 +308,8 @@
       "entries": 5
     },
     "godot_additions.json": {
-      "sha256": "0fb8587478af7450ddf81ebf52775d0dc6c3e8274e4a1109bfc917002439deda",
-      "bytes": 1233,
+      "sha256": "07536c9dd1c15ad24c4c5bff8bee982c5c6f333543cbb3974b2e76e781ca4574",
+      "bytes": 1216,
       "kind": "object",
       "entries": 3
     },

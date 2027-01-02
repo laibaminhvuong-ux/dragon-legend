@@ -25,7 +25,8 @@ func test_layouts_are_stable_and_leave_roads_and_arrival_clear() -> void:
 func test_buildings_are_solid() -> void:
 	var zone := RuleZone.new("amber_city")
 	var b: Dictionary = RuleTown.layout(_town(zone)).buildings[0]
-	ok(not zone.props().near(float(b.x), float(b.z), 1.0).is_empty(), "a collider at the first building")
+	# A walk-in dome is hollow, so look as far as its wall.
+	ok(not zone.props().near(float(b.x), float(b.z), float(b.w) * 0.5 + 1.0).is_empty(), "walls round the first building")
 
 func test_every_style_draws() -> void:
 	for id: String in TOWNS:

@@ -55,7 +55,12 @@ static func wear(f: Fighter, parts: Dictionary) -> void:
 	var id: String = IDS[str(f.look.outfit)]
 	var file := "%s%s_%s_" % [dir, id, f.hero_body_kind()]
 	var base: ArrayMesh = _loaded.get_or_add(file, load(file + "outfit.res"))
-	f.body_mesh.mesh = bare(f.body_mesh.mesh, float(base.get_meta("show_arm", LEGACY_ARM[id])))
+	var tuck := 0.0
+	if FrostBody.creator_look(f.look):
+		# The wider the neck, the further the trapezius reaches through the shirt.
+		tuck = 0.2 + 0.8 * smoothstep(0.94, 1.15, float(f.sculpt.get("neck", 1.0)))
+		if MajinBody.variant(f.look).begins_with("fat_"): tuck = 1.0
+	f.body_mesh.mesh = bare(f.body_mesh.mesh, float(base.get_meta("show_arm", LEGACY_ARM[id])), tuck, tuck > 0.0 and id == "ridge")
 	var skin := Skin.new()
 	for b: String in base.get_meta("binds"):
 		skin.add_named_bind(b, f.skeleton.get_bone_global_rest(f.skeleton.find_bone(b)).affine_inverse())
@@ -91,9 +96,30 @@ static func below_neck(p: Dictionary) -> Dictionary:
 static func shows(r: Vector3, arm: float) -> bool:
 	return r.y > 1.47 and absf(r.x) < 0.13 or r.y > 1.36 and r.z > 0.0 and absf(r.x) < 0.1 or r.y > 1.2 and absf(r.x) > arm
 
+# Work on the cropped mesh's arrays before upload so the full body, binds and
+# LODs stay intact. Use mannequin coordinates to fade out below the jaw.
+static func _under_collar(arr: Array, rest: PackedFloat32Array, tuck: float, high: bool) -> void:
+	var verts: PackedVector3Array = arr[Mesh.ARRAY_VERTEX]
+	for i in verts.size():
+		var y := rest[i * 4 + 1]
+		if y <= 1.34 or y >= 1.598: continue
+		var x := absf(rest[i * 4])
+		var weight := (1.0 - smoothstep(0.118, 0.165, x)) * smoothstep(1.34, 1.42, y) * (1.0 - smoothstep(1.528, 1.57, y))
+		# RidgeGi's turtleneck reaches above the neck into the jaw's sculpt.
+		# Narrow the sides and back inside its rim, leaving the chin in place.
+		var rim := 0.0
+		if high and y > 1.53:
+			rim = smoothstep(1.53, 1.56, y) * (1.0 - smoothstep(1.578, 1.598, y))
+			rim *= (1.0 - smoothstep(0.016, 0.04, rest[i * 4 + 2])) * (1.0 - smoothstep(0.09, 0.118, x))
+		if weight <= 0.0 and rim <= 0.0: continue
+		var v := verts[i]
+		var inset := Vector3(v.x * 0.33, 0.045, (v.z + 0.025) * 0.32)
+		verts[i] = v - inset * (weight * tuck) - Vector3(v.x, 0.0, v.z + 0.025) * (0.24 * rim * tuck)
+	arr[Mesh.ARRAY_VERTEX] = verts
+
 static var _kept: Dictionary = {}   # [rest hash, arm] -> [indices, lods]: every face of one body kind drops the same triangles
-static func bare(mesh: ArrayMesh, arm: float) -> ArrayMesh:
-	var key := [mesh, arm]
+static func bare(mesh: ArrayMesh, arm: float, tuck := 0.0, high := false) -> ArrayMesh:
+	var key := [mesh, arm, tuck, high]
 	if not _bare.has(key):
 		var arr := mesh.surface_get_arrays(0)
 		var rest: PackedFloat32Array = arr[Mesh.ARRAY_CUSTOM0]
@@ -107,6 +133,7 @@ static func bare(mesh: ArrayMesh, arm: float) -> ArrayMesh:
 				lods[e] = _visible(BodySculpt.lods(mesh)[e], vis)
 			_kept[kind] = [_visible(arr[Mesh.ARRAY_INDEX], vis), lods]
 		arr[Mesh.ARRAY_INDEX] = _kept[kind][0]
+		if tuck > 0.0: _under_collar(arr, rest, tuck, high)
 		var out := ArrayMesh.new()
 		out.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr, [], _kept[kind][1], mesh.surface_get_format(0) & ~Mesh.ARRAY_FLAG_COMPRESS_ATTRIBUTES)
 		out.set_meta("lods", _kept[kind][1])

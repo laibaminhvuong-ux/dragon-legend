@@ -33,6 +33,10 @@ var anim_player: AnimationPlayer
 var body_mesh: MeshInstance3D
 var material: ShaderMaterial
 var hair: MeshInstance3D
+var mane: Mane              # long form hair on its own chain (then `hair` is its mesh and the own hair is hidden)
+var _own_hair: MeshInstance3D
+var undressed: ArrayMesh     # the sculpted body without loose clothes or covered parts left out
+var pelt: Dictionary = {}    # Pelt.put_on: the fur of Super Saiyar 4 while it is worn
 var hair_base := ""       # base hair style ("" = bald)
 var hair_color: Color
 var skin: Color
@@ -49,6 +53,7 @@ var form_aura: Aura
 var charge_aura: Aura
 var kaioken_aura: Aura
 var ape: GreatApe
+var aura_shown := true              # set_aura_shown: the player may fight without the aura of the form
 var presentation: Dictionary = {}
 var _charge_time := 0.0
 var _t := 0.0
@@ -112,6 +117,7 @@ func _build() -> void:
 	var unsculpted: ArrayMesh = body_mesh.mesh
 	body_mesh.mesh = BodySculpt.sculpted(unsculpted, sculpt)
 	_head_xform = BodySculpt.head_xform(sculpt)
+	MajinBody.joints(self)   # a Majin player's limb lengths
 	material = ShaderMaterial.new()
 	material.shader = OUTFIT_SHADER
 	body_mesh.material_override = material
@@ -130,6 +136,7 @@ func _build() -> void:
 	var sculpted_outfit := OutfitMesh.available(self)
 	if sculpted_outfit:   # real clothes: the body under them stays bare and close
 		cloth.merge({"amount": 0.0, "boots": 0.0, "boot_top": Cloth.boot_top(0.0)}, true)
+	undressed = body_mesh.mesh
 	body_mesh.mesh = Cloth.dressed(body_mesh.mesh, unsculpted, cloth)
 	material.set_shader_parameter("cloth", float(cloth.amount))
 	material.set_shader_parameter("sleeve_end", float(cloth.sleeve))
@@ -177,6 +184,7 @@ func _build() -> void:
 		base_scale *= 1.0 / float(hero.height)
 	body.scale = base_scale
 	Parts.dress(self, parts, str(race.get("id", "")), skin)
+	MajinBody.dress(self, parts)
 	CastB4.dress(self, parts)   # Red Ribbon badge, epaulettes, wizard cape collar (outfitParts)
 	var costumes: Variant = look.get("costume", "")
 	var before := skeleton.find_children("*", "MeshInstance3D", true, false)
@@ -266,13 +274,15 @@ func update(dt: float, a: Dictionary = {}) -> void:
 		kaioken_aura.name = "KaiokenAura"
 		body.add_child(kaioken_aura)
 	if kaioken_aura != null:
-		kaioken_aura.visible = kk
-		if kk: kaioken_aura.update(dt)
+		kaioken_aura.visible = kk and aura_shown
+		if kaioken_aura.visible: kaioken_aura.update(dt)
 	if form_aura != null:
 		form_aura.update(dt)
 	if ape != null:
 		ape.update(dt, a)
-	if hair != null:
+	if mane != null:
+		mane.swing(dt, float(a.get("speed", 0.0)), bool(a.get("flying", false)) or bool(a.get("dashing", false)))
+	elif hair != null:
 		if not hair.has_meta("motion_base"):
 			hair.set_meta("motion_base",hair.transform)
 		var hair_rest: Transform3D = hair.get_meta("motion_base")
@@ -316,7 +326,7 @@ func _secondary_motion(dt: float) -> void:
 	var inside := is_inside_tree()
 	if wind != Vector3.ZERO:
 		_wind_local = (global_transform.basis if inside else transform.basis).inverse() * wind
-	if hair == null:
+	if hair == null or mane != null:   # a mane swings on its own springs
 		return
 	if hair_motion == null:
 		hair_motion = Hair.Motion.new()
@@ -344,6 +354,8 @@ func _outline_lod() -> void:
 		g.material_override = garment_mats[0 if on else 1]
 	if hair != null and (hair.material_override == _toon_hair or hair.material_override == _toon_hair_far):
 		hair.material_override = _toon_hair if on else _toon_hair_far
+	elif mane != null and is_anime(): hair.material_override = Mane.material(on)
+	if not pelt.is_empty(): pelt.node.material_override = pelt.mats[0 if on else 1]
 	for mi: MeshInstance3D in find_children("*", "MeshInstance3D", true, false):
 		var src: Variant = _toon_set.get(mi.material_override)
 		if mi.has_meta("ink") and src is Array:
@@ -446,6 +458,7 @@ func socket(socket_name: String) -> Transform3D:
 		n = n.get_parent()
 	var rest := skeleton.get_bone_global_rest(i)
 	var pose := skeleton.get_bone_global_pose(i)
+	rest_point += hero.get("limbs", {}).get(bone, Vector3.ZERO)   # a Majin player's limb lengths
 	return me * to_skeleton * pose * rest.affine_inverse() * Transform3D(Basis.IDENTITY, rest_point)
 
 func _attachment(bone: String) -> BoneAttachment3D:
@@ -603,12 +616,26 @@ const KAIOKEN_LOOKS := {"SSJ": "SuperKaioken", "SSJBlue": "SSJBlueKaioken"}
 static func shown_form(form: String, kaioken: float) -> String:
 	return str(KAIOKEN_LOOKS.get(form, form)) if kaioken > 0.0 else form
 
+## Forms drawn in their own way on players (form_looks entries); the story cast and every other NPC keep the shared look.
+const PLAYER_FORMS := {"SSJ2": "SSJ2Player", "HSSJ2": "SSJ2Player", "SSJ3": "SSJ3Player", "SSJ4": "SSJ4Player"}
+
+## A fighter somebody made in the creator. Play scenes give every NPC its id as faceSeed (characters.json, combat_view,
+## story_view); players have none, their name ("player:") or a rerolled face ("face:").
+func is_player() -> bool:
+	return is_player_seed(str(look.get("faceSeed", "")))
+
+## "maxed:" is on characters of prepared (maxed) profiles; enemies have "enemy:..." or "rift:...", the cast a bare id.
+static func is_player_seed(seed: String) -> bool:
+	return seed == "" or seed.get_slice(":", 0) in ["player", "face", "maxed"] and ":" in seed
+
 ## The form look this fighter shows for a form id: look.formLooks may point a form at its own variant entry
 ## (e.g. {"SSJ": "SSJBroly"}: Brolo's green-gold Super Saiyan), else the shared form_looks entry.
 func form_look(id: String) -> Dictionary:
 	var own: Variant = look.get("formLooks")
 	if own is Dictionary and Tables().form_looks.has(str((own as Dictionary).get(id, ""))):
 		return Tables().form_looks[str(own[id])]
+	if PLAYER_FORMS.has(id) and is_player():
+		id = PLAYER_FORMS[id]
 	return Tables().form_looks.get(id, {})
 
 func set_ki_color(hex: int) -> void:
@@ -626,6 +653,8 @@ func set_form(id: String) -> void:
 		return
 	_clear_form()
 	form_id = id
+	MajinBody.swap(self, id)   # a Majin player: every form is another body
+	FrostBody.swap(self, id)   # a Frost player too
 	anim.set_form(id)
 	var F: Dictionary = form_look(id)
 	if F.is_empty():
@@ -633,7 +662,13 @@ func set_form(id: String) -> void:
 	var fh: Variant = F.get("hair")
 	if fh is Dictionary:
 		var style := Hair.form_style(str(fh.get("style", "same")), hair_base)
-		if hair == null and Hair.race_has_hair(look, race):   # hairless races never grow form hair
+		if style in Hair.MANES and Hair.race_has_hair(look, race):
+			_own_hair = hair
+			if hair != null: hair.visible = false
+			mane = Mane.rig(self, _add_hair(style))
+			hair = mane.mesh
+			_form_nodes.append(mane)
+		elif hair == null and Hair.race_has_hair(look, race):   # hairless races never grow form hair
 			hair = _add_hair(style)
 			_form_nodes.append(hair)
 		elif hair != null:
@@ -660,14 +695,17 @@ func set_form(id: String) -> void:
 				ant.material_override = Parts.material(Parts.hx(F.skin) * 0.9, 0.55)
 			_form_nodes.append(ant)
 	_toonify()
+	if mane != null and is_anime(): hair.material_override = Mane.material(true)
 	var sc := base_scale
 	if F.get("scale") != null: sc = base_scale * float(F.scale)
 	if F.get("bulk") is Array: sc = base_scale * Vector3(float(F.bulk[0]), float(F.bulk[1]), float(F.bulk[2]))
 	if F.get("slim", false): sc = base_scale * Vector3(0.95, 1.01, 0.95)
 	body.scale = sc
-	if F.get("fur") != null:   # Super Saiyan 4: red fur on the arms and chest (form_looks fur colour)
+	if F.get("pelt") is Array and Pelt.available(self):
+		pelt = Pelt.put_on(self, F.pelt)
+	elif F.get("fur") != null:   # Super Saiyan 4: red fur on the arms and chest (form_looks fur colour)
 		_ssj4_fur(Parts.hx(F.fur))
-	elif id == "SSJ4":
+	elif id == "SSJ4":   # no modelled fur for this body (classic look, teens)
 		_ssj4_fur()
 	if id == "Oozaru" or id == "GoldenOozaru":
 		skeleton.visible = false
@@ -679,9 +717,17 @@ func set_form(id: String) -> void:
 		form_aura.name = "FormAura"
 		if ape != null:   # the ape is drawn larger than its form's scale: its aura too
 			form_aura.scale = Vector3.ONE * GreatApe.VISUAL_SCALE
+		form_aura.visible = aura_shown
 		body.add_child(form_aura)
 		form_aura.flare()
 		_form_nodes.append(form_aura)
+
+## Shows or hides the aura of the form (flame, lightning, ground light, wisps, rim light; Kaiyoken's too), now and in every
+## later form. Looks only; charging ki keeps its own aura.
+func set_aura_shown(on: bool) -> void:
+	aura_shown = on
+	if form_aura != null: form_aura.set_shown(on)
+	if kaioken_aura != null and not on: kaioken_aura.visible = false   # update() shows it again
 
 func _ssj4_fur(colour := Color.hex(0xa72437ff)) -> void:
 	var fur := Parts.material(colour, 0.95)
@@ -697,6 +743,13 @@ func _ssj4_fur(colour := Color.hex(0xa72437ff)) -> void:
 		g.sphere(Transform3D(Basis.from_scale(Vector3(2.0, 2.0, 0.5)), Vector3(0, 1.25, -0.08)), 0.11)), fur))
 
 func _clear_form() -> void:
+	if not pelt.is_empty():
+		Pelt.take_off(self, pelt)
+		pelt = {}
+	if mane != null:
+		hair = _own_hair
+		if hair != null: hair.visible = true
+		mane = null; _own_hair = null
 	for n in _form_nodes:
 		if n == hair:
 			hair = null
@@ -710,7 +763,7 @@ func _clear_form() -> void:
 	ape = null
 	skeleton.visible = true
 	if hair != null:
-		hair.mesh = Hair.mesh_for(look, hair_base)
+		if hair_base != "": hair.mesh = Hair.mesh_for(look, hair_base)   # (a Majin player's head growth stays)
 		_set_hair(hair_color, 0.0)
 	_set_skin(skin, 0.0)
 	_set_eyes(base_eyes())

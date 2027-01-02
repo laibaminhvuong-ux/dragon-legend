@@ -26,6 +26,9 @@ func new_profile() -> Dictionary:
 	slots.resize(SLOT_COUNT)
 	return {"version":SCHEMA_VERSION,"slots":slots,"lastSlot":-1}
 
+## look.majinBody, Majin players only: the creator's Slim or Fat, or Classic (a fighter from before there was a choice).
+const MAJIN_BODIES := ["Slim", "Fat", "Classic"]
+
 static func _number(value: Variant) -> bool:
 	return (value is int or value is float) and is_finite(float(value))
 
@@ -93,6 +96,8 @@ func validate_look(look: Variant) -> Variant:
 		return "Enter a valid Ki hex colour, such as #63CFFF."
 	if not _has_id(appearance.BUILDS, look.get("build")):
 		return "Bad build"
+	if look.get("majinBody") != null and (race.id != "Majin" or look.majinBody not in MAJIN_BODIES):
+		return "Bad figure"
 	if not outfits.get(look.get("outfit", ""), {}).get("starter", false) or not outfit_allowed(str(look.get("outfit", "")), race.id):
 		return "That outfit isn't available for this race"
 	if not _index(look.get("outfitTint"), appearance.TINTS):
@@ -148,6 +153,29 @@ func _ensure_story(slot: Dictionary) -> void:
 				if id not in s.unlocked:
 					s.unlocked.append(id)
 
+## 0.1.2: the Frost race's First Form is its base look now, so its save entries count for the Second Form, which took over
+## its level and quest. Nothing is removed or lowered; running it again changes nothing.
+static func _frost_first_form(s: Dictionary) -> void:
+	var q: Dictionary = s.quests if s.get("quests") is Dictionary else {}
+	var was: Variant = q.get("Form_FirstForm")
+	var now: Variant = q.get("Form_SecondForm")
+	if was is Dictionary and (not now is Dictionary or (was.get("status") == "done" and now.get("status") != "done")):
+		q.Form_SecondForm = was.duplicate(true)
+		if was.get("status") == "active":
+			q.erase("Form_FirstForm")   # carried on under the new id: cancelled or finished there
+	if "SecondForm" not in s.forms and ("FirstForm" in s.forms or (was is Dictionary and was.get("status") == "done")):
+		s.forms.append("SecondForm")
+	var points: Variant = s.formMastery.get("FirstForm") if s.get("formMastery") is Dictionary else null
+	if _number(points) and points > 0:
+		var second: Variant = s.formMastery.get("SecondForm")
+		s.formMastery.SecondForm = maxf(float(points), float(second) if _number(second) else 0.0)
+	var pins: Variant = s.loadout.get("favoriteForms")
+	if pins is Array and "FirstForm" in pins:
+		pins[pins.find("FirstForm")] = "SecondForm"   # (a pin that is there twice is dropped below)
+	var story: Variant = s.get("story")
+	if story is Dictionary and story.get("flags") is Dictionary and str(story.flags.get("trackedQuest", "")) == "Form_FirstForm":
+		story.flags.trackedQuest = "Form_SecondForm"
+
 # Per-slot normalization is intentionally CURRENT-version: only migrate(profile) scales v1-v3 levels.
 func normalize(input: Dictionary) -> Dictionary:
 	var s: Dictionary = input.duplicate(true)
@@ -159,6 +187,10 @@ func normalize(input: Dictionary) -> Dictionary:
 	a.kiColorHex = normalize_ki_hex(a.get("kiColorHex"))
 	if not _index(a.get("kiColor"), appearance.KI_COLORS):
 		a.kiColor = 0
+	if s.get("race") != "Majin":
+		a.erase("majinBody")
+	elif a.get("majinBody") not in MAJIN_BODIES:
+		a.majinBody = "Slim"
 	if not s.get("stats") is Dictionary:
 		s.stats = {}
 	for name: String in stats.STAT_NAMES:
@@ -180,6 +212,8 @@ func normalize(input: Dictionary) -> Dictionary:
 		a.accessory = loadout.accessory
 	if loadout.get("formPath") not in ["beast","instinct","ego"]:
 		loadout.formPath = null
+	if s.get("race") == "FrostDemon":
+		_frost_first_form(s)
 	var favs: Array = []
 	var form_table: Dictionary = RuleTables.table("forms")
 	for id: Variant in (loadout.get("favoriteForms") if loadout.get("favoriteForms") is Array else []):

@@ -95,6 +95,8 @@ func _build_player() -> void:
 	player = Fighter.create(look)
 	if str(look.get("race", "")) in ["Saiyan", "HalfSaiyan"]:
 		GreatApe.warm()   # Great Ape bodies ready before the first transformation
+	MajinBody.warm(look, game.slot.forms)   # the same for a Majin's other bodies
+	FrostBody.warm(look, game.slot.forms)   # and a Frost fighter's
 	player.name = "Player"
 	add_child(player)
 	_look_key = _look_signature()
@@ -139,6 +141,9 @@ func intents() -> Dictionary:
 	if input.take("sprint"):
 		fast_mode = not fast_mode
 		Events.emit_named("notify", {"text": ("Fast: running / full-speed flight" if fast_mode else "Walking / slow flight") + " (%s to switch)" % UiKit.key_name("sprint")})
+	if input.take("aura"):   # looks only, no rule reads it
+		var shown: bool = Settings.set_value("auraShown", not bool(Settings.get_value("auraShown")))
+		Events.emit_named("notify", {"text": "Aura %s (%s to switch)" % ["shown" if shown else "hidden", UiKit.key_name("aura")]})
 	it.sprint = fast_mode or (input.last_device == "gamepad" and mv.length() > 0.9)
 	if game.player.flying and mv.y > 0:
 		var tilt := float(Data.camera.pitch) - follow.pitch
@@ -475,6 +480,7 @@ func render(frame_dt: float, alpha: float) -> void:
 	if _last_form != shown_form:
 		_last_form = shown_form
 		player.set_form(_last_form)
+	player.set_aura_shown(bool(Settings.get_value("auraShown")))
 	var vel: Vector3 = p.vel
 	player.update(anim_dt, {"speed": Vector2(vel.x, vel.z).length(), "vy": vel.y, "onGround": p.onGround, "flying": p.flying, "sprint": p.get("sprinting", true),
 		"charging": p.charging, "kaioken": p.kaioken, "dashing": p.dashing, "blocking": p.blocking,
